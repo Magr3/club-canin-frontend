@@ -1,0 +1,212 @@
+<!-- HERO -->
+<section class="hero-compact">
+  <div class="hero-eyebrow">CONTACT</div>
+  <h1>Parlons de votre chien</h1>
+  <p class="hero-subtitle">Une question ? Besoin d'un conseil ? Nous sommes là pour vous.</p>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="contact-section">
+
+  <!-- LEFT: Form -->
+  <div class="form-card">
+    @if (success()) {
+      <div class="success-banner">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="11" fill="#7BAE6E"/>
+          <path d="M6.5 11.5L9.5 14.5L15.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>Votre message a bien été envoyé ! Nous vous répondrons dans les plus brefs délais.</p>
+      </div>
+    }
+
+    <h2>Envoyez-nous un message</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Prénom + Nom -->
+      <div class="form-row-double">
+        <div class="form-group">
+          <label for="prenom">Prénom <span class="req">*</span></label>
+          <input
+            type="text"
+            id="prenom"
+            formControlName="prenom"
+            class="form-input"
+            [class.error]="hasError('prenom')"
+            [attr.aria-invalid]="hasError('prenom')"
+            [attr.aria-describedby]="hasError('prenom') ? 'prenom-error' : null"
+            placeholder="Votre prénom">
+          @if (hasError('prenom')) {
+            <div id="prenom-error" class="error-msg" role="alert">Veuillez saisir votre prénom.</div>
+          }
+        </div>
+        <div class="form-group">
+          <label for="nom">Nom <span class="req">*</span></label>
+          <input
+            type="text"
+            id="nom"
+            formControlName="nom"
+            class="form-input"
+            [class.error]="hasError('nom')"
+            [attr.aria-invalid]="hasError('nom')"
+            [attr.aria-describedby]="hasError('nom') ? 'nom-error' : null"
+            placeholder="Votre nom">
+          @if (hasError('nom')) {
+            <div id="nom-error" class="error-msg" role="alert">Veuillez saisir votre nom.</div>
+          }
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email <span class="req">*</span></label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-input"
+            [class.error]="hasError('email')"
+            [attr.aria-invalid]="hasError('email')"
+            [attr.aria-describedby]="hasError('email') ? 'email-error' : null"
+            placeholder="votre@email.fr">
+          @if (hasError('email')) {
+            <div id="email-error" class="error-msg" role="alert">Veuillez saisir une adresse email valide.</div>
+          }
+        </div>
+      </div>
+
+      <!-- Sujet -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="sujet">Sujet <span class="req">*</span></label>
+          <select
+            id="sujet"
+            formControlName="sujet"
+            class="form-input"
+            [class.error]="hasError('sujet')"
+            [attr.aria-invalid]="hasError('sujet')"
+            [attr.aria-describedby]="hasError('sujet') ? 'sujet-error' : null">
+            <option value="" disabled>Choisissez un sujet</option>
+            @for (s of subjects; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+          @if (hasError('sujet')) {
+            <div id="sujet-error" class="error-msg" role="alert">Veuillez choisir un sujet.</div>
+          }
+        </div>
+      </div>
+
+      <!-- Message -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="message">Message <span class="req">*</span></label>
+          <textarea
+            id="message"
+            formControlName="message"
+            class="form-input"
+            rows="5"
+            [class.error]="hasError('message')"
+            [attr.aria-invalid]="hasError('message')"
+            [attr.aria-describedby]="hasError('message') ? 'message-error' : null"
+            placeholder="Décrivez votre demande..."></textarea>
+          @if (hasError('message')) {
+            <div id="message-error" class="error-msg" role="alert">Veuillez saisir votre message.</div>
+          }
+        </div>
+      </div>
+
+      <!-- RGPD -->
+      <div class="checkbox-row">
+        <input type="checkbox" id="rgpd" formControlName="rgpd">
+        <label for="rgpd">J'accepte que mes données soient utilisées pour répondre à ma demande (RGPD) <span class="req">*</span></label>
+      </div>
+      @if (hasError('rgpd')) {
+        <div class="error-msg rgpd-error" role="alert">Vous devez accepter les conditions pour envoyer le formulaire.</div>
+      }
+
+      <!-- Submit -->
+      <button type="submit" class="btn-submit" [disabled]="form.invalid">Envoyer le message</button>
+    </form>
+  </div>
+
+  <!-- RIGHT: Info -->
+  <aside class="info-sidebar">
+
+    <div class="info-photo">
+      <img src="dogs/jon-sailer-1i0pciBj_hU-unsplash.webp" alt="Club Canin" loading="lazy" decoding="async">
+    </div>
+
+    <!-- Coordonnées -->
+    <div class="info-card">
+      <h3>Nos coordonnées</h3>
+      <div class="info-item">
+        <div class="info-icon">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5C5.24 1.5 3 3.74 3 6.5C3 10.25 8 14.5 8 14.5C8 14.5 13 10.25 13 6.5C13 3.74 10.76 1.5 8 1.5ZM8 8.5C6.9 8.5 6 7.6 6 6.5C6 5.4 6.9 4.5 8 4.5C9.1 4.5 10 5.4 10 6.5C10 7.6 9.1 8.5 8 8.5Z" fill="#D4941A"/></svg>
+        </div>
+        <div>
+          <div class="info-label">Adresse</div>
+          <div class="info-value">12 rue des Chiens, 57000 Metz</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14.5 11.35V13.35C14.5 13.79 14.14 14.15 13.7 14.15C7.26 14.15 2 8.89 2 2.45C2 2.01 2.36 1.65 2.8 1.65H4.8C5.18 1.65 5.51 1.92 5.58 2.3L6.08 4.8C6.14 5.12 6.03 5.44 5.79 5.65L4.62 6.65C5.58 8.72 7.28 10.42 9.35 11.38L10.35 10.21C10.56 9.97 10.88 9.86 11.2 9.92L13.7 10.42C14.08 10.49 14.35 10.82 14.35 11.2L14.5 11.35Z" fill="#D4941A"/></svg>
+        </div>
+        <div>
+          <div class="info-label">Téléphone</div>
+          <div class="info-value">03 87 00 00 00</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="#D4941A" stroke-width="1.3" fill="none"/><path d="M2.5 4L8 8.5L13.5 4" stroke="#D4941A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        </div>
+        <div>
+          <div class="info-label">Email</div>
+          <div class="info-value">contact&#64;clubcanin.fr</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Horaires -->
+    <div class="info-card">
+      <h3>Horaires du secrétariat</h3>
+      <div class="hours-row">
+        <span class="hours-day">Lundi — Vendredi</span>
+        <span class="hours-time">9h00 — 18h00</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Samedi</span>
+        <span class="hours-time">9h00 — 12h00</span>
+      </div>
+      <div class="hours-row">
+        <span class="hours-day">Dimanche</span>
+        <span class="hours-closed">Fermé</span>
+      </div>
+    </div>
+
+    <!-- Map placeholder -->
+    <div class="map-placeholder">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 3C11.03 3 7 7.03 7 12C7 19 16 29 16 29C16 29 25 19 25 12C25 7.03 20.97 3 16 3ZM16 15.5C14.07 15.5 12.5 13.93 12.5 12C12.5 10.07 14.07 8.5 16 8.5C17.93 8.5 19.5 10.07 19.5 12C19.5 13.93 17.93 15.5 16 15.5Z" fill="#6B4226" opacity="0.35"/></svg>
+      <span>Carte interactive</span>
+    </div>
+
+    <!-- Social -->
+    <div class="info-card">
+      <h3>Retrouvez-nous</h3>
+      <div class="social-row">
+        <a href="#" class="social-pill">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M9 2.67H10.67V0.11C10.39 0.08 9.41 0 8.27 0C5.9 0 4.28 1.49 4.28 4.22V6.5H2V9.39H4.28V16H7.18V9.39H9.4L9.79 6.5H7.18V4.53C7.18 3.65 7.42 3.07 8.63 3.07H10V0.14L9 2.67Z" fill="currentColor"/></svg>
+          Facebook
+        </a>
+        <a href="#" class="social-pill">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="12" cy="4" r="0.8" fill="currentColor"/></svg>
+          Instagram
+        </a>
+      </div>
+    </div>
+
+  </aside>
+</div>

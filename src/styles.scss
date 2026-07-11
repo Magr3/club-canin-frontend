@@ -1,1 +1,79 @@
-/* You can add global styles to this file, and also import other style files */
+/* ===== Design system globale ===== */
+:root {
+  --amber: #D4941A;
+  --amber-light: #FAEEDA;
+  --amber-dark: #9A6B0F;
+  --brown: #6B4226;
+  --brown-deep: #3E2415;
+  --green: #7BAE6E;
+  --green-light: #E1F5EE;
+  --green-muted: #5A8F4E;
+  --cream: #FDF6E3;
+  --cream-mid: #F7EFD9;
+  --anthracite: #2C2A25;
+  --text-body: #5C5A52;
+  --white: #FFFFFF;
+  --border: rgba(107, 66, 38, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  color: var(--anthracite);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .serif {
+  font-family: 'DM Serif Display', serif;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Accessibility — focus visible */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ===== Bottoni condivisi ===== */
+.btn-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 36px;
+  border-radius: 50px;
+  background: var(--amber);
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+}
+.btn-amber:hover {
+  background: var(--amber-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(212, 148, 26, 0.25);
+}

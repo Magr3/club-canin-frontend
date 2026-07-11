@@ -4,5 +4,6 @@ type CourseType = {
   description: string;
   ageMin: number;
   ageMax: number;
+  image?: string;
   requiredSkills: Skill[];
 }

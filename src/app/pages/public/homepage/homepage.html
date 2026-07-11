@@ -1,0 +1,252 @@
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">École d'éducation canine</div>
+    <h1>Éduquer,<br>c'est <em>comprendre</em></h1>
+    <p class="hero-desc">Des cours collectifs adaptés à chaque étape de la vie de votre chien. Méthode positive, moniteurs passionnés, résultats visibles.</p>
+    <div class="hero-actions">
+      <a routerLink="/nos-cours" class="btn-dark">Découvrir nos cours</a>
+      <a href="#quiz" class="btn-line">Trouver mon cours →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card hero-card-main">
+      <div class="visual-area">
+        <img src="dogs/treddy-chen-f1Y-IhYCodk-unsplash.webp" alt="Chien heureux au club">
+      </div>
+      <div class="label">Méthode positive</div>
+      <h3>Un chien épanoui, un maître serein</h3>
+      <p>Bienveillance, patience et jeu au cœur de chaque séance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COURSE TYPES -->
+<section class="types">
+  <div class="types-header">
+    <h2>Un programme adapté<br>à chaque âge</h2>
+    <p>Du chiot découvrant le monde au chien adulte perfectionnant son éducation, chaque cours est conçu pour une tranche d'âge spécifique.</p>
+  </div>
+  <div class="types-grid">
+    @for (ct of courseTypes(); track ct.id; let i = $index) {
+      <div class="t-card">
+        <img class="t-card-img" [src]="courseTypeImage(ct)" [alt]="ct.name" loading="lazy" decoding="async">
+        <div class="t-card-num">{{ (i + 1).toString().padStart(2, '0') }}</div>
+        <h3>{{ ct.name }}</h3>
+        <p>{{ ct.description }}</p>
+        <div class="age">{{ formatAgeRange(ct) }}</div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="quiz" id="quiz">
+  <div class="quiz-inner">
+    <div class="quiz-intro">
+      <span class="section-tag">TROUVEZ VOTRE COURS</span>
+      <h2>Quel cours pour votre chien ?</h2>
+      <p>Répondez à 2 questions pour découvrir le cours idéal.</p>
+    </div>
+    <div class="quiz-card">
+      @if (step() === 1) {
+        <div class="quiz-step">
+          <div class="quiz-step-label">Question 1 / 2</div>
+          <h3>Quel âge a votre chien ?</h3>
+          <div class="quiz-options">
+            @for (opt of ageOptions; track opt.value) {
+              <button
+                class="quiz-opt"
+                [class.selected]="selectedAge() === opt.value"
+                (click)="selectAge(opt.value)">
+                <span class="quiz-opt-icon">{{ opt.icon }}</span>
+                <span class="quiz-opt-text">{{ opt.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (step() === 2) {
+        <div class="quiz-step">
+          <div class="quiz-step-label">Question 2 / 2</div>
+          <h3>Quel est votre objectif principal ?</h3>
+          <div class="quiz-options">
+            @for (opt of objectiveOptions; track opt.value) {
+              <button
+                class="quiz-opt"
+                [class.selected]="selectedObjective() === opt.value"
+                (click)="selectObjective(opt.value)">
+                <span class="quiz-opt-icon">{{ opt.icon }}</span>
+                <span class="quiz-opt-text">{{ opt.label }}</span>
+              </button>
+            }
+          </div>
+          <button class="quiz-back" (click)="goBack()">← Retour</button>
+        </div>
+      }
+
+      @if (step() === 'result') {
+        <div class="quiz-step">
+          <div class="quiz-result-badge">Cours recommandé</div>
+          <h3>{{ result().title }}</h3>
+          <p>{{ result().desc }}</p>
+          <div class="quiz-result-tags">
+            @for (tag of result().tags; track tag.text) {
+              <span [style.background]="tag.bg" [style.color]="tag.color">{{ tag.text }}</span>
+            }
+          </div>
+          <div class="quiz-result-actions">
+            <a routerLink="/nos-cours" class="btn-amber">Voir les détails</a>
+            <button class="quiz-back" (click)="reset()">Recommencer le quiz</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- SPLIT: USP + STATS -->
+<section class="split">
+  <div class="split-left">
+    <div class="section-tag">Pourquoi nous choisir</div>
+    <h2>Un club pensé pour vous et votre chien</h2>
+    <p>Chaque détail est conçu pour une expérience simple, efficace et bienveillante.</p>
+    <div class="usp-list">
+      <div class="usp-item">
+        <div class="usp-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <path d="M10 2L12.5 7.5H18L13.5 11L15 17L10 13.5L5 17L6.5 11L2 7.5H7.5Z" fill="#D4941A"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Cours par tranche d'âge</h4>
+          <p>Chiot, ado ou adulte — chaque chien progresse avec des compagnons de son niveau.</p>
+        </div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="7" fill="none" stroke="#D4941A" stroke-width="1.5"/>
+            <path d="M10 6.5V10.5H13" fill="none" stroke="#D4941A" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h4>10 chiens maximum</h4>
+          <p>Des groupes à taille humaine pour un vrai suivi personnalisé par le moniteur.</p>
+        </div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <rect x="3.5" y="5" width="13" height="10" rx="2.5" fill="none" stroke="#D4941A" stroke-width="1.5"/>
+            <path d="M3.5 9H16.5" stroke="#D4941A" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Réservation en ligne</h4>
+          <p>Choisissez votre créneau et réservez en quelques clics, 24h/24.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="split-right">
+    <div class="stat-card">
+      <div class="num">{{ memberCount() }}</div>
+      <div class="lbl">adhérents nous font confiance</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ coachCount() }}</div>
+      <div class="lbl">Moniteurs</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ courseCount() }}</div>
+      <div class="lbl">Cours programmés</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-visual">
+      <div class="about-img-placeholder">
+        <img src="dogs/michael-carruth-RzAsYhF_Joo-unsplash.webp" alt="Cours d'education canine" loading="lazy" decoding="async">
+      </div>
+      <div class="about-year">
+        <div class="about-year-num">2018</div>
+        <div class="about-year-lbl">Année de création</div>
+      </div>
+    </div>
+    <div class="about-content">
+      <span class="section-tag">À PROPOS DU CLUB</span>
+      <h2>Une passion devenue mission</h2>
+      <p>Fondé en 2018 par un groupe de passionnés d'éducation canine positive, le Club Canin de Metz est né d'une conviction simple : un chien bien éduqué est un chien heureux, et inversement.</p>
+      <p>Notre approche repose exclusivement sur la méthode positive — renforcement, patience et respect du rythme de chaque animal. Nous refusons toute forme de coercition.</p>
+      <div class="about-values">
+        <div class="about-value">
+          <div class="about-value-icon"><span>♥</span></div>
+          <div>
+            <strong>Bienveillance</strong>
+            <span>Méthode positive uniquement, zéro coercition</span>
+          </div>
+        </div>
+        <div class="about-value">
+          <div class="about-value-icon"><span>★</span></div>
+          <div>
+            <strong>Expertise</strong>
+            <span>8 moniteurs diplômés et formés en continu</span>
+          </div>
+        </div>
+        <div class="about-value">
+          <div class="about-value-icon"><span>⤳</span></div>
+          <div>
+            <strong>Accessibilité</strong>
+            <span>Tarifs associatifs, ouvert à tous les chiens</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testi">
+  <div class="testi-inner">
+    <div>
+      <div class="testi-quote">
+        Depuis qu'on vient au club, notre chiot a fait d'énormes progrès. Les moniteurs sont bienveillants, les cours bien structurés et on voit vraiment l'évolution.
+      </div>
+      <div class="testi-author">
+        <div class="testi-avatar">S</div>
+        <div>
+          <div class="testi-name">Sophie L.</div>
+          <div class="testi-desc">Nala, berger australien, 8 mois</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-right">
+      <div class="testi-quote">
+        Rex était réactif en laisse avec les autres chiens. Après 6 séances de sociabilisation, il est beaucoup plus calme. Les moniteurs ont su adapter les exercices à son caractère.
+      </div>
+      <div class="testi-author">
+        <div class="testi-avatar blue">M</div>
+        <div>
+          <div class="testi-name">Marc D.</div>
+          <div class="testi-desc">Rex, labrador, 2 ans</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-inner">
+    <div>
+      <h2>Prêt à rejoindre le club ?</h2>
+      <p>Inscription gratuite, premier cours d'essai offert.</p>
+    </div>
+    <a routerLink="/register" class="btn-cream">S'inscrire gratuitement</a>
+  </div>
+</section>
