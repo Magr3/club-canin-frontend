@@ -3,9 +3,10 @@ type Dog = {
   name: string;
   sex: Sex;
   dateOfBirth: string;
+  ageInMonths?: number;
   medicalNotes?: string;
   photo?: string;
-  user?: AppUser;
+  owner?: Member;
   breed: Breed;
   reservations: Reservation[];
 }

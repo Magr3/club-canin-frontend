@@ -1,0 +1,245 @@
+:host {
+  --amber: #d4941a;
+  --amber-dark: #9a6b0f;
+  --brown: #6b4226;
+  --cream: #fdf6e3;
+  --text-body: #5c5a52;
+  --text-muted: #9a9890;
+  --anthracite: #2c2a25;
+  --white: #ffffff;
+  --border: rgba(107, 66, 38, 0.08);
+  --red: #c53030;
+  --red-dark: #791f1f;
+  --red-light: #fef2f2;
+
+  display: block;
+}
+
+.topbar {
+  height: 64px;
+  background: rgba(253, 246, 227, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.topbar h1 {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--anthracite);
+}
+
+.content {
+  padding: 32px 40px;
+  max-width: 1180px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+.page-header h2 {
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--anthracite);
+}
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 50px;
+  background: var(--amber);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-add:hover {
+  background: var(--amber-dark);
+  transform: translateY(-1px);
+}
+
+.alert-error {
+  background: var(--red-light);
+  color: var(--red-dark);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.empty {
+  background: var(--white);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 48px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  color: var(--text-body);
+}
+
+.dog-card {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1px solid rgba(107, 66, 38, 0.08);
+  padding: 28px;
+  display: flex;
+  gap: 28px;
+  margin-bottom: 24px;
+}
+.dog-card-photo {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.dog-card-photo.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  color: var(--amber-dark);
+  font-family: 'DM Serif Display', serif;
+  font-size: 40px;
+}
+.dog-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dog-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dog-card-top h3 {
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--anthracite);
+}
+.badge-status {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-chiot {
+  background: #e1f5ee;
+  color: #5a8f4e;
+}
+.badge-adulte {
+  background: #faeeda;
+  color: #9a6b0f;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px 32px;
+}
+.info-grid .label {
+  font-size: 13px;
+  color: var(--text-body);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+.info-grid .value {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+
+.dog-notes {
+  font-size: 14px;
+  color: var(--text-body);
+  font-style: italic;
+}
+
+.dog-actions {
+  display: flex;
+  gap: 24px;
+  margin-top: 4px;
+}
+.link-danger {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--red-dark);
+  margin-left: auto;
+  transition: color 0.15s;
+}
+.link-danger:hover {
+  color: var(--red);
+}
+
+.info-callout {
+  background: #e6f1fb;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #0c447c;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.info-callout svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 20px;
+  }
+  .content {
+    padding: 20px;
+  }
+  .dog-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .dog-card-top {
+    justify-content: center;
+  }
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  .dog-actions {
+    justify-content: center;
+  }
+  .link-danger {
+    margin-left: 0;
+  }
+  .page-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+}

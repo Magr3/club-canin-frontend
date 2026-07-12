@@ -10,6 +10,9 @@ import { Inscription } from './pages/auth/inscription/inscription';
 import { Page404 } from './pages/page404/page404';
 import { DetailAppuser } from './pages/detail-appuser/detail-appuser';
 import { EditAppuser } from './pages/edit-appuser/edit-appuser';
+import { UserLayout } from './pages/user/user-layout/user-layout';
+import { MesChiens } from './pages/user/mes-chiens/mes-chiens';
+import { AjoutChien } from './pages/user/ajout-chien/ajout-chien';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -29,5 +32,17 @@ export const routes: Routes = [
   { path: 'user/create', component: EditAppuser, canActivate: [authGuard] },
   { path: 'user/update/:id', component: EditAppuser, canActivate: [authGuard] },
   { path: 'user/:id', component: DetailAppuser, canActivate: [authGuard] },
+  // Area proprietario: guscio con sidebar (UserLayout) + pagine figlie protette da authGuard.
+  // Deve restare DOPO il blocco PublicLayout (anch'esso path:'') e PRIMA di '**': se un URL come
+  // /mes-chiens non matcha tra i figli del PublicLayout, il router fa backtracking e lo risolve qui.
+  {
+    path: '',
+    component: UserLayout,
+    canActivate: [authGuard],
+    children: [
+      { path: 'mes-chiens', component: MesChiens },
+      { path: 'ajout-chien', component: AjoutChien },
+    ],
+  },
   { path: '**', component: Page404 },
 ];

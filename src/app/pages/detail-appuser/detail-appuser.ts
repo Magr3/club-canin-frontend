@@ -12,7 +12,8 @@ export class DetailAppuser implements OnInit{
 
   route = inject(ActivatedRoute)
   httpClient = inject(HttpClient)
-  user = signal<AppUser | null>(null)
+  // I cani appartengono solo ai Member (owner): presenti nella risposta solo per un proprietario.
+  user = signal<(AppUser & { dogs?: Dog[] }) | null>(null)
 
 
   ngOnInit(){
@@ -24,7 +25,7 @@ export class DetailAppuser implements OnInit{
         alert('ID non valide')
       } else {
         this.httpClient
-        .get<AppUser>('http://localhost:8080/user/' + id)
+        .get<AppUser & { dogs?: Dog[] }>('http://localhost:8080/user/' + id)
         .subscribe((user) => this.user.set(user))
 
       }
