@@ -8,7 +8,6 @@ type AppUser = {
   photo?: string;
   registrationDate: string;
   isAdmin: boolean;
-  dogs: Dog[];
   sentMessages: Message[];
   receivedMessages: Message[];
 }

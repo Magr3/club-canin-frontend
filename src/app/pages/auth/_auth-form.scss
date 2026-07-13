@@ -1,0 +1,375 @@
+/* Stile delle pagine di autenticazione — ripreso dalle maquette
+   (Maquette/user/connexion.html e inscription.html), charte graphique. */
+:host {
+  --muted: #9a9890;
+  --danger: #e24b4a;
+  --danger-text: #791f1f;
+  --danger-bg: #fef2f2;
+  --success: #27500a;
+  --success-bg: #eaf3de;
+  --border-input: rgba(107, 66, 38, 0.15);
+  --border-light: rgba(107, 66, 38, 0.08);
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--text-body);
+}
+
+/* ── Navbar ── */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--anthracite);
+}
+.navbar-logo .mark {
+  width: 34px;
+  height: 34px;
+  background: var(--brown-deep);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.navbar-logo .mark svg {
+  width: 18px;
+  height: 18px;
+}
+.navbar-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--brown);
+  border: 1.5px solid rgba(107, 66, 38, 0.2);
+  border-radius: 50px;
+  padding: 10px 28px;
+  transition: background 0.2s, color 0.2s;
+}
+.navbar-link:hover {
+  background: var(--brown);
+  color: var(--white);
+}
+
+/* ── Card top logo circle ── */
+.card-logo {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.card-logo .circle {
+  width: 72px;
+  height: 72px;
+  background: var(--brown-deep);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-logo .circle svg {
+  width: 36px;
+  height: 36px;
+}
+
+.card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  color: var(--anthracite);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.card-subtitle {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+/* ── Error alert ── */
+.alert-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border-left: 4px solid var(--danger);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+.alert-error svg {
+  flex-shrink: 0;
+}
+
+/* ── Fields ── */
+.field {
+  margin-bottom: 18px;
+}
+.field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--anthracite);
+  margin-bottom: 6px;
+}
+.field label .required-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex-shrink: 0;
+}
+.field label .optional {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.input-wrap {
+  position: relative;
+}
+.input-wrap input {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  padding: 0 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  color: var(--anthracite);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-wrap input.has-toggle {
+  padding-right: 46px;
+}
+.input-wrap input::placeholder {
+  color: var(--muted);
+}
+.input-wrap input:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(212, 148, 26, 0.12);
+}
+.input-wrap input.valid {
+  border-color: var(--green);
+}
+.input-wrap input.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(226, 75, 74, 0.08);
+}
+
+.state-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.toggle-pw {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toggle-pw:hover {
+  color: var(--brown);
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  line-height: 1.45;
+}
+.field-hint svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.field-error {
+  font-size: 12px;
+  color: var(--danger-text);
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.4;
+}
+.field-error svg {
+  flex-shrink: 0;
+}
+
+/* ── Password strength ── */
+.pw-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pw-strength-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(107, 66, 38, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.pw-strength-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s, background 0.3s;
+}
+.pw-strength-label {
+  font-size: 11px;
+  font-weight: 500;
+  min-width: 42px;
+  text-align: right;
+}
+
+/* ── Checkbox (CGU / remember) ── */
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 24px;
+  margin-top: 4px;
+}
+.checkbox-field input[type='checkbox'] {
+  accent-color: var(--amber);
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.checkbox-field label {
+  font-size: 13px;
+  color: var(--text-body);
+  cursor: pointer;
+  line-height: 1.5;
+}
+.checkbox-field label a {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.checkbox-field label a:hover {
+  color: var(--brown);
+}
+
+/* ── Submit ── */
+.btn-submit {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 50px;
+  background: var(--amber);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s, opacity 0.2s, transform 0.1s;
+}
+.btn-submit:hover:not(:disabled) {
+  background: var(--amber-dark);
+}
+.btn-submit:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.btn-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Divider ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 28px 0;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(107, 66, 38, 0.1);
+}
+.divider span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ── Bottom / footer links ── */
+.bottom-link {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-body);
+}
+.bottom-link a {
+  color: var(--amber);
+  font-weight: 600;
+}
+.bottom-link a:hover {
+  color: var(--brown);
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+  transition: color 0.2s;
+}
+.back-link:hover {
+  color: var(--brown);
+}

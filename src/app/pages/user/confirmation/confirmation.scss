@@ -1,0 +1,276 @@
+:host {
+  --amber: #d4941a;
+  --amber-dark: #9a6b0f;
+  --brown: #6b4226;
+  --green-dark: #5a8f4e;
+  --cream: #fdf6e3;
+  --anthracite: #2c2a25;
+  --text-body: #5c5a52;
+  --text-muted: #9a9890;
+  --white: #ffffff;
+  --border: rgba(107, 66, 38, 0.08);
+  --border-med: rgba(107, 66, 38, 0.15);
+  --purple-light: #eeedfe;
+  --purple: #534ab7;
+  --coral-light: #faece7;
+  --coral-dark: #993c1d;
+  --success-bg: #eaf3de;
+  --success-text: #27500a;
+
+  display: block;
+}
+
+.topbar {
+  height: 64px;
+  background: rgba(253, 246, 227, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.topbar h1 {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--anthracite);
+}
+
+.content {
+  padding: 32px 40px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Bandeau de succès ── */
+.success-banner {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 48px 32px 40px;
+  text-align: center;
+  margin-bottom: 24px;
+  animation: fadeSlideUp 0.5s ease-out both;
+}
+.success-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--success-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+.success-icon svg {
+  width: 36px;
+  height: 36px;
+}
+.success-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  color: var(--anthracite);
+  margin-bottom: 8px;
+}
+.success-subtitle {
+  font-size: 15px;
+  color: var(--text-body);
+}
+
+/* ── Récapitulatif ── */
+.booking-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 28px 24px;
+  margin-bottom: 24px;
+}
+.booking-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.booking-card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--anthracite);
+}
+.booking-ref {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--cream);
+  padding: 5px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+.booking-course-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.booking-course-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--anthracite);
+}
+.badge-coral {
+  background: var(--coral-light);
+  color: var(--coral-dark);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.booking-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.booking-detail-item {
+  padding: 14px;
+  background: var(--cream);
+  border-radius: 10px;
+}
+.booking-detail-item .label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+.booking-detail-item .value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+.booking-dog,
+.booking-coach {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: var(--cream);
+  border-radius: 12px;
+}
+.booking-dog {
+  margin-bottom: 16px;
+}
+.booking-dog-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fbeaf0;
+  color: #72243e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.booking-coach-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--purple-light);
+  color: var(--purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.dog-name,
+.coach-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+.dog-detail,
+.coach-role {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── Actions ── */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 36px;
+  border-radius: 50px;
+  background: var(--amber);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  text-align: center;
+  transition: all 0.2s;
+}
+.btn-primary:hover {
+  background: var(--amber-dark);
+}
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 50px;
+  background: transparent;
+  color: var(--brown);
+  font-size: 14px;
+  font-weight: 500;
+  border: 1.5px solid var(--border-med);
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+}
+.btn-ghost:hover {
+  border-color: var(--brown);
+  background: rgba(107, 66, 38, 0.04);
+}
+.btn-ghost svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Accessibilité — focus visible */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

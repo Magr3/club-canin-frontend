@@ -1,0 +1,345 @@
+:host {
+  --amber: #d4941a;
+  --amber-light: #faeeda;
+  --amber-dark: #9a6b0f;
+  --brown: #6b4226;
+  --green: #7bae6e;
+  --green-light: #e1f5ee;
+  --green-dark: #5a8f4e;
+  --cream: #fdf6e3;
+  --cream-mid: #f7efd9;
+  --anthracite: #2c2a25;
+  --text-body: #5c5a52;
+  --text-muted: #9a9890;
+  --white: #ffffff;
+  --border: rgba(107, 66, 38, 0.08);
+  --border-med: rgba(107, 66, 38, 0.15);
+  --red: #c53030;
+  --red-dark: #791f1f;
+  --red-light: #fef2f2;
+
+  display: block;
+}
+
+.topbar {
+  height: 64px;
+  background: rgba(253, 246, 227, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.topbar h1 {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--anthracite);
+}
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-med);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.back-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.content {
+  padding: 32px 40px;
+}
+.resa-layout {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.state {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  color: var(--text-body);
+}
+.state-error p {
+  margin-bottom: 16px;
+}
+
+/* ── Carte détail de la séance ── */
+.course-detail-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.course-detail-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--green);
+}
+.cd-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  color: var(--anthracite);
+  margin-bottom: 12px;
+}
+.cd-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+.badge-type {
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+.cd-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.cd-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: var(--cream);
+  border-radius: 10px;
+}
+.cd-info-item .label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.cd-info-item .value {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+.places-value {
+  color: var(--green-dark);
+}
+.places-value.full {
+  color: var(--red);
+}
+
+/* ── Panneau de réservation ── */
+.resa-panel {
+  margin-top: 20px;
+}
+.resa-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 28px;
+}
+.resa-card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--anthracite);
+  margin-bottom: 4px;
+}
+.resa-card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.dog-select {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.dog-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-med);
+  background: var(--white);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.dog-option:hover {
+  border-color: var(--amber);
+}
+.dog-option.selected {
+  border-color: var(--amber);
+  background: var(--amber-light);
+}
+.dog-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.dog-avatar-f {
+  background: #fbeaf0;
+  color: #72243e;
+}
+.dog-avatar-m {
+  background: #e6f1fb;
+  color: #0c447c;
+}
+.dog-select-info {
+  flex: 1;
+}
+.dog-select-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+.dog-select-detail {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.dog-select-eligible {
+  margin-top: 4px;
+}
+.eligible-yes {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green-dark);
+}
+.eligible-no {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--red-dark);
+}
+.radio-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-med);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.dog-option.selected .radio-circle {
+  border-color: var(--amber);
+  background: var(--amber);
+}
+.radio-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--white);
+  display: none;
+}
+.dog-option.selected .radio-inner {
+  display: block;
+}
+
+.alert-error {
+  background: var(--red-light);
+  border: 1px solid rgba(197, 48, 48, 0.25);
+  color: var(--red-dark);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.btn-primary {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 50px;
+  background: var(--amber);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: all 0.2s;
+}
+.btn-primary:hover {
+  background: var(--amber-dark);
+}
+.btn-disabled,
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-disabled:hover,
+.btn-primary:disabled:hover {
+  background: var(--amber);
+}
+.btn-ghost {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 50px;
+  background: transparent;
+  color: var(--brown);
+  font-size: 14px;
+  font-weight: 500;
+  border: 1.5px solid var(--border-med);
+  cursor: pointer;
+}
+
+.resa-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.empty {
+  text-align: center;
+  padding: 12px 0 4px;
+}
+.empty p {
+  color: var(--text-body);
+  margin-bottom: 16px;
+}
+.empty .btn-primary {
+  display: inline-block;
+  width: auto;
+  padding: 12px 24px;
+  text-decoration: none;
+}
+
+/* Accessibilité — focus visible */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

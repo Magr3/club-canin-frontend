@@ -1,0 +1,57 @@
+<div class="topbar">
+  <h1>Mes chiens</h1>
+</div>
+
+<div class="content">
+  <div class="page-header">
+    <h2>Mes compagnons</h2>
+    <a routerLink="/ajout-chien" class="btn-add">＋ Ajouter un chien</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert-error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="hint">Chargement…</p>
+  } @else if (dogs().length === 0) {
+    <div class="empty">
+      <p>Vous n'avez pas encore de chien enregistré.</p>
+      <a routerLink="/ajout-chien" class="btn-add">＋ Ajouter mon premier chien</a>
+    </div>
+  } @else {
+    @for (dog of dogs(); track dog.id) {
+      <div class="dog-card">
+        @if (dog.photo) {
+          <img class="dog-card-photo" [src]="dog.photo" [alt]="'Photo de ' + dog.name" />
+        } @else {
+          <div class="dog-card-photo placeholder">{{ initial(dog) }}</div>
+        }
+        <div class="dog-card-body">
+          <div class="dog-card-top">
+            <h3>{{ dog.name }}</h3>
+            <span class="badge-status" [class.badge-chiot]="isPuppy(dog)" [class.badge-adulte]="!isPuppy(dog)">
+              {{ isPuppy(dog) ? 'Chiot' : 'Adulte' }}
+            </span>
+          </div>
+          <div class="info-grid">
+            <div><div class="label">Race</div><div class="value">{{ dog.breed.name }}</div></div>
+            <div><div class="label">Âge</div><div class="value">{{ ageLabel(dog) }}</div></div>
+            <div><div class="label">Sexe</div><div class="value">{{ sexLabel(dog) }}</div></div>
+          </div>
+          @if (dog.medicalNotes) {
+            <div class="dog-notes">Notes médicales : {{ dog.medicalNotes }}</div>
+          }
+          <div class="dog-actions">
+            <button type="button" class="link-danger" (click)="remove(dog)">Supprimer</button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="info-callout">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#0C447C" stroke-width="1.5" fill="none"/><path d="M10 9V14" stroke="#0C447C" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="6.5" r="1" fill="#0C447C"/></svg>
+      L'âge de chaque chien est calculé automatiquement à partir de sa date de naissance : il reste toujours exact.
+    </div>
+  }
+</div>

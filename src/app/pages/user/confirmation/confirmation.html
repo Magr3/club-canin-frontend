@@ -1,0 +1,83 @@
+<div class="topbar">
+  <h1>Confirmation</h1>
+</div>
+
+<div class="content">
+  @if (reservation(); as res) {
+
+    <!-- Bandeau de succès -->
+    <div class="success-banner">
+      <div class="success-icon">
+        <svg viewBox="0 0 36 36" fill="none">
+          <path d="M10 18L16 24L26 12" stroke="#27500A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="success-title">Réservation confirmée !</div>
+      <div class="success-subtitle">Votre place a été réservée avec succès.</div>
+    </div>
+
+    <!-- Récapitulatif -->
+    <div class="booking-card">
+      <div class="booking-card-header">
+        <div class="booking-card-title">Récapitulatif</div>
+        <div class="booking-ref">{{ reference() }}</div>
+      </div>
+
+      @if (item(); as course) {
+        <div class="booking-course-row">
+          <span class="booking-course-name">{{ course.courseType.name }}</span>
+          <span class="badge-coral">{{ course.courseType.name }}</span>
+        </div>
+
+        <div class="booking-details">
+          <div class="booking-detail-item">
+            <div>
+              <div class="label">Date</div>
+              <div class="value">{{ formatDate(course.date) }}</div>
+            </div>
+          </div>
+          <div class="booking-detail-item">
+            <div>
+              <div class="label">Horaire</div>
+              <div class="value">{{ formatTime(course.startTime) }} — {{ formatTime(course.endTime) }}</div>
+            </div>
+          </div>
+          <div class="booking-detail-item">
+            <div>
+              <div class="label">Coach</div>
+              <div class="value">{{ coachName() }}</div>
+            </div>
+          </div>
+        </div>
+
+        @if (dog(); as d) {
+          <div class="booking-dog">
+            <div class="booking-dog-avatar">{{ dogInitial() }}</div>
+            <div class="booking-dog-info">
+              <div class="dog-name">{{ d.name }}</div>
+              <div class="dog-detail">{{ dogDetail() }}</div>
+            </div>
+          </div>
+        }
+
+        <div class="booking-coach">
+          <div class="booking-coach-avatar">{{ coachInitials() }}</div>
+          <div class="booking-coach-info">
+            <div class="coach-name">{{ coachName() }}</div>
+            <div class="coach-role">Moniteur du cours</div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <a routerLink="/catalogue" class="btn-primary">Réserver un autre cours</a>
+      <button type="button" class="btn-ghost" (click)="addToCalendar()">
+        <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M2 7H14" stroke="currentColor" stroke-width="1.3"/><path d="M5 1V4M11 1V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Ajouter au calendrier
+      </button>
+    </div>
+
+  }
+</div>

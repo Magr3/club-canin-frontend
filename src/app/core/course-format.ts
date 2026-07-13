@@ -1,0 +1,40 @@
+/**
+ * Formattazioni condivise per le séance (charte graphique: orari alla francese, date leggibili).
+ * Estratte per evitare la duplicazione tra le pagine che mostrano un corso (catalogue, reservation,
+ * confirmation), sul modello di dog-age.ts.
+ */
+
+/** "09:00:00" → "09h00". */
+export function formatTime(time: string): string {
+  return time.slice(0, 5).replace(':', 'h');
+}
+
+/** "2026-04-15" → "Mercredi 15 avril 2026" (première lettre en majuscule). */
+export function formatDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  return d.charAt(0).toUpperCase() + d.slice(1);
+}
+
+/** "2026-08-01" → "01" (numéro du jour pour la pastille date). */
+export function formatDayNumber(iso: string): string {
+  return iso.slice(8, 10);
+}
+
+/** "2026-08-01" → "Aoû" (mois abrégé français, 3 lettres capitalisées). */
+export function formatMonthShort(iso: string): string {
+  const month = new Date(`${iso}T00:00:00`)
+    .toLocaleDateString('fr-FR', { month: 'short' })
+    .replace('.', '');
+  return month.charAt(0).toUpperCase() + month.slice(1, 3);
+}
+
+/** "2026-08-01" → "Samedi" (jour de la semaine capitalisé). */
+export function formatWeekday(iso: string): string {
+  const weekday = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', { weekday: 'long' });
+  return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+}

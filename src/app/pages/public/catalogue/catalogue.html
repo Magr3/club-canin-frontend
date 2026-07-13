@@ -1,0 +1,91 @@
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">CATALOGUE</div>
+  <h1>Cours disponibles</h1>
+  <p>Consultez les créneaux à venir, les coachs et les places restantes. Réservez en quelques clics.</p>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    @if (loading()) {
+      <div class="state" role="status">Chargement du catalogue…</div>
+    } @else if (error()) {
+      <div class="state state-error" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn-amber" (click)="retry()">Réessayer</button>
+      </div>
+    } @else if (days().length === 0) {
+      <div class="state">Aucune séance programmée pour le moment. Revenez bientôt !</div>
+    } @else {
+
+      <!-- Légende des types de cours -->
+      <div class="legend">
+        @for (entry of legend(); track entry.name) {
+          <div class="legend-item">
+            <span class="legend-dot" [class]="'cb-' + entry.variant"></span>
+            {{ entry.name }}
+          </div>
+        }
+      </div>
+
+      <!-- Statistiques -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="label">Séances programmées</div>
+          <div class="value">{{ totalSeances() }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Places disponibles</div>
+          <div class="value" style="color: var(--green-muted)">{{ totalFreePlaces() }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Prochaine séance</div>
+          <div class="value value-sm">{{ nextSeanceLabel() }}</div>
+        </div>
+      </div>
+
+      <!-- Séances groupées par jour (vue Liste) -->
+      @for (day of days(); track day.date) {
+        <div class="day-group">
+          <h2 class="day-heading">{{ day.label }}</h2>
+          <div class="day-blocks">
+            @for (item of day.items; track item.id) {
+              <article
+                class="course-block"
+                [class]="'cb-' + variant(item)"
+                [class.cb-closed]="!isBookable(item)">
+                <div class="cb-main">
+                  <span class="cb-badge">{{ item.courseType.name }}</span>
+                  <div class="cb-time">{{ formatTime(item.startTime) }} — {{ formatTime(item.endTime) }}</div>
+                  <div class="cb-coach">Coach {{ coachName(item) }}</div>
+                </div>
+
+                <div class="cb-side">
+                  @if (item.courseStatus === 'OPEN') {
+                    <div class="cb-places" [class.cb-places-full]="item.freePlaces === 0">
+                      <span class="cb-places-dot"></span>
+                      @if (item.freePlaces === 0) {
+                        {{ item.maxParticipants }}/{{ item.maxParticipants }} COMPLET
+                      } @else {
+                        {{ item.freePlaces }}/{{ item.maxParticipants }} places
+                      }
+                    </div>
+                  } @else {
+                    <span class="cb-status" [attr.data-status]="item.courseStatus">{{ statusLabel(item) }}</span>
+                  }
+
+                  @if (isBookable(item)) {
+                    <button type="button" class="btn-amber btn-reserve" (click)="reserve(item)">Réserver</button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      }
+
+    }
+
+  </div>
+</section>
