@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogueService } from '../../../core/catalogue.service';
 import { AuthService } from '../../../core/auth.service';
+import { formatTime } from '../../../core/course-format';
 
 /** Variante colore del blocco corso (classi CSS cb-*), sul modello della maquette catalogue-cours. */
 type Variant = 'chiot' | 'educ' | 'social' | 'sport' | 'dressage' | 'adulte' | 'default';
@@ -125,13 +126,10 @@ export class Catalogue {
     return item.courseStatus === 'OPEN' && item.freePlaces > 0;
   }
 
+  readonly formatTime = formatTime;
+
   coachName(item: CatalogueItem): string {
     return `${item.coach.firstName} ${item.coach.lastName}`;
-  }
-
-  /** "09:00:00" → "09h00". */
-  formatTime(time: string): string {
-    return time.slice(0, 5).replace(':', 'h');
   }
 
   /** "2026-04-15" → "mercredi 15 avril". */
@@ -148,8 +146,7 @@ export class Catalogue {
   }
 
   /**
-   * CTA « Réserver ». Cible = page de réservation de la séance (livrée par le ticket 05b :
-   * la route /reservation/:id n'existe pas encore, c'est un placeholder assumé).
+   * CTA « Réserver ». Cible = page de réservation de la séance (route /reservation/:id, ticket 05b).
    * Anonyme → connexion avec returnUrl pour revenir à la réservation après login.
    */
   reserve(item: CatalogueItem): void {

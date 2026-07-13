@@ -1,0 +1,101 @@
+<div class="topbar">
+  <a routerLink="/catalogue" class="back-btn" aria-label="Retour au catalogue">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="#6B4226" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <h1>Réserver un cours</h1>
+</div>
+
+<div class="content">
+  <div class="resa-layout">
+
+    @if (loading()) {
+      <p class="hint" role="status">Chargement de la séance…</p>
+    } @else if (loadError()) {
+      <div class="state state-error" role="alert">
+        <p>{{ loadError() }}</p>
+        <a routerLink="/catalogue" class="btn-ghost">Retour au catalogue</a>
+      </div>
+    } @else if (item(); as course) {
+
+      <!-- Détail de la séance -->
+      <div class="course-detail-card">
+        <div class="cd-title">{{ course.courseType.name }}</div>
+        <span class="cd-badge badge-type">{{ course.courseType.name }}</span>
+
+        <div class="cd-info-grid">
+          <div class="cd-info-item">
+            <span class="label">Date</span>
+            <span class="value">{{ formatDate(course.date) }}</span>
+          </div>
+          <div class="cd-info-item">
+            <span class="label">Horaire</span>
+            <span class="value">{{ formatTime(course.startTime) }} — {{ formatTime(course.endTime) }}</span>
+          </div>
+          <div class="cd-info-item">
+            <span class="label">Coach</span>
+            <span class="value">{{ coachName(course) }}</span>
+          </div>
+          <div class="cd-info-item">
+            <span class="label">Places</span>
+            <span class="value places-value" [class.full]="course.freePlaces === 0">{{ placesLabel(course) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panneau de réservation -->
+      <div class="resa-panel">
+        <div class="resa-card">
+          <div class="resa-card-title">Réserver ce cours</div>
+          <div class="resa-card-desc">Sélectionnez le chien que vous souhaitez inscrire à cette séance.</div>
+
+          @if (dogs().length === 0) {
+            <div class="empty">
+              <p>Vous n'avez pas encore de chien enregistré.</p>
+              <a routerLink="/ajout-chien" class="btn-primary">＋ Ajouter un chien</a>
+            </div>
+          } @else {
+            <div class="dog-select">
+              @for (dog of dogs(); track dog.id) {
+                <button
+                  type="button"
+                  class="dog-option"
+                  [class.selected]="selectedDogId() === dog.id"
+                  (click)="select(dog)">
+                  <div class="dog-avatar" [class]="sexClass(dog)">{{ initial(dog) }}</div>
+                  <div class="dog-select-info">
+                    <div class="dog-select-name">{{ dog.name }}</div>
+                    <div class="dog-select-detail">{{ dogDetail(dog) }}</div>
+                    <div class="dog-select-eligible">
+                      @if (isAgeEligible(dog)) {
+                        <span class="eligible-yes">Âge adapté à ce cours</span>
+                      } @else {
+                        <span class="eligible-no">Âge hors de la tranche du cours</span>
+                      }
+                    </div>
+                  </div>
+                  <span class="radio-circle"><span class="radio-inner"></span></span>
+                </button>
+              }
+            </div>
+
+            @if (bookingError()) {
+              <div class="alert-error" role="alert">{{ bookingError() }}</div>
+            }
+
+            <button
+              type="button"
+              class="btn-primary"
+              [class.btn-disabled]="!canSubmit()"
+              [disabled]="!canSubmit()"
+              (click)="submit()">
+              {{ submitting() ? 'Réservation en cours…' : 'Réserver ce cours' }}
+            </button>
+            <p class="resa-note">La confirmation est immédiate. Vous retrouverez cette réservation dans votre espace.</p>
+          }
+        </div>
+      </div>
+
+    }
+
+  </div>
+</div>

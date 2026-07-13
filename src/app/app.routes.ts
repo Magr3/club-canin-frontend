@@ -14,6 +14,8 @@ import { EditAppuser } from './pages/edit-appuser/edit-appuser';
 import { UserLayout } from './pages/user/user-layout/user-layout';
 import { MesChiens } from './pages/user/mes-chiens/mes-chiens';
 import { AjoutChien } from './pages/user/ajout-chien/ajout-chien';
+import { Reservation } from './pages/user/reservation/reservation';
+import { Confirmation } from './pages/user/confirmation/confirmation';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -44,6 +46,10 @@ export const routes: Routes = [
     children: [
       { path: 'mes-chiens', component: MesChiens },
       { path: 'ajout-chien', component: AjoutChien },
+      // Flusso prenotazione: arrivo dal catalogo con l'id séance (04b → /reservation/:id),
+      // conferma → /confirmation (recap passato via router state).
+      { path: 'reservation/:id', component: Reservation },
+      { path: 'confirmation', component: Confirmation },
     ],
   },
   { path: '**', component: Page404 },
