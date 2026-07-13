@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { PublicLayout } from './pages/public/public-layout/public-layout';
 import { Homepage } from './pages/public/homepage/homepage';
 import { NosCours } from './pages/public/nos-cours/nos-cours';
+import { Catalogue } from './pages/public/catalogue/catalogue';
 import { Contact } from './pages/public/contact/contact';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
@@ -22,6 +23,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: Homepage, pathMatch: 'full' },
       { path: 'nos-cours', component: NosCours },
+      { path: 'catalogue', component: Catalogue },
       { path: 'contact', component: Contact },
     ],
   },

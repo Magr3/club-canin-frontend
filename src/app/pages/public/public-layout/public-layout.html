@@ -17,6 +17,7 @@
     <div class="nav-center">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="scrollToTop()">Accueil</a>
       <a routerLink="/nos-cours" routerLinkActive="active" (click)="closeMobileMenu()">Nos cours</a>
+      <a routerLink="/catalogue" routerLinkActive="active" (click)="closeMobileMenu()">Catalogue</a>
       <a routerLink="/" fragment="about" (click)="closeMobileMenu()">À propos</a>
       <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()">Contact</a>
     </div>
@@ -55,6 +56,7 @@
         <ul>
           <li><a routerLink="/">Accueil</a></li>
           <li><a routerLink="/nos-cours">Nos cours</a></li>
+          <li><a routerLink="/catalogue">Catalogue</a></li>
           <li><a routerLink="/" fragment="about">À propos</a></li>
           <li><a routerLink="/contact">Contact</a></li>
         </ul>

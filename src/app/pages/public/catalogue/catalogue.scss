@@ -1,0 +1,219 @@
+@use 'sass:list';
+
+/* ===== Container ===== */
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 48px);
+}
+
+/* ===== HERO ===== */
+.hero {
+  padding: clamp(110px, 14vw, 140px) clamp(20px, 5vw, 48px) clamp(24px, 4vw, 40px);
+  text-align: center;
+}
+.hero-eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 16px;
+}
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(32px, 5vw, 48px);
+  color: var(--anthracite);
+  margin-bottom: 16px;
+  line-height: 1.15;
+}
+.hero p {
+  font-size: clamp(15px, 1.6vw, 18px);
+  color: var(--text-body);
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ===== Section ===== */
+.section { padding: clamp(24px, 4vw, 40px) 0 clamp(48px, 8vw, 80px); }
+
+/* ===== States (loading / error / empty) ===== */
+.state {
+  text-align: center;
+  padding: clamp(48px, 8vw, 80px) 20px;
+  color: var(--text-body);
+  font-size: 16px;
+}
+.state-error p { margin-bottom: 20px; }
+
+/* ===== Legend ===== */
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-body);
+}
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* ===== Stats ===== */
+.stats-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 22px;
+  flex: 1;
+  min-width: 180px;
+}
+.stat-card .label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-body);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.stat-card .value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  color: var(--anthracite);
+  line-height: 1;
+}
+.stat-card .value-sm { font-size: 20px; }
+
+/* ===== Day groups ===== */
+.day-group { margin-bottom: 32px; }
+.day-heading {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(20px, 2.4vw, 26px);
+  color: var(--anthracite);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.day-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ===== Course block (langage visuel de la maquette catalogue-cours) ===== */
+.course-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 16px 20px 16px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.course-block::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+.course-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(107, 66, 38, 0.08);
+}
+.course-block.cb-closed { opacity: 0.5; }
+.course-block.cb-closed:hover { transform: none; box-shadow: none; }
+
+.cb-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.55);
+  margin-bottom: 6px;
+}
+.cb-time { font-size: 15px; font-weight: 600; }
+.cb-coach { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+.cb-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+.cb-places {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cb-places-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.cb-places-full { color: #791F1F; }
+.cb-places-full .cb-places-dot { background: #791F1F; }
+
+.cb-status {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.btn-reserve { padding: 9px 22px; font-size: 14px; }
+
+/* ===== Couleurs par type (repris de la maquette) ===== */
+$variants: (
+  chiot:    (#E8F5E1, #2E6B1E, #5A8F4E),
+  educ:     (#FFF5E0, #7A5A10, #D4941A),
+  social:   (#FDE8E2, #6B2A14, #D85A30),
+  sport:    (#EDE8FE, #3C2E7A, #534AB7),
+  dressage: (#E0F0FB, #143F6B, #378ADD),
+  adulte:   (#F2E9E1, #5A3A22, #6B4226),
+  default:  (#F7EFD9, #2C2A25, #D4941A),
+);
+
+@each $name, $c in $variants {
+  .course-block.cb-#{$name} {
+    background: list.nth($c, 1);
+    color: list.nth($c, 2);
+    &::before { background: list.nth($c, 3); }
+    .cb-places-dot { background: list.nth($c, 3); }
+  }
+  .legend-dot.cb-#{$name} { background: list.nth($c, 3); }
+}
+
+/* ===== Mobile : le bloc passe en colonne ===== */
+@media (max-width: 600px) {
+  .course-block {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cb-side { justify-content: space-between; }
+}
