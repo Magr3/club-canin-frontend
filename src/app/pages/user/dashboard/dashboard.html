@@ -1,0 +1,86 @@
+<div class="topbar">
+  <h1>Tableau de bord</h1>
+</div>
+
+<div class="content">
+  <!-- ── Prochaines réservations ── -->
+  <div class="section-label">Prochaines réservations</div>
+
+  @if (reservationsLoading()) {
+    <p class="hint">Chargement…</p>
+  } @else if (reservationsError()) {
+    <div class="alert-error">
+      Impossible de charger vos réservations.
+      <button type="button" class="link-retry" (click)="loadUpcoming()">Réessayer</button>
+    </div>
+  } @else if (!hasReservations()) {
+    <div class="empty">
+      <p>Aucune séance à venir pour le moment.</p>
+      <a routerLink="/catalogue" class="btn-add">＋ Réserver une séance</a>
+    </div>
+  } @else {
+    <div class="card">
+      @for (reservation of reservations(); track reservation.id.courseId + '-' + reservation.id.dogId) {
+        <div class="resa-row">
+          <div class="resa-date">
+            <span class="day">{{ dayNumber(reservation.course) }}</span>
+            <span class="month">{{ monthShort(reservation.course) }}</span>
+          </div>
+          <div class="resa-info">
+            <div class="resa-title">{{ reservation.course.courseType.name }}</div>
+            <div class="resa-sub">{{ subLine(reservation) }}</div>
+          </div>
+          <span class="resa-status status-upcoming">À venir</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ── Mes chiens ── -->
+  <div class="card mt-32">
+    <div class="card-header">
+      <h3>Mes chiens</h3>
+      <a routerLink="/mes-chiens" class="card-link">Voir tout</a>
+    </div>
+
+    @if (dogsLoading()) {
+      <p class="hint">Chargement…</p>
+    } @else if (dogsError()) {
+      <div class="alert-error">
+        Impossible de charger vos chiens.
+        <button type="button" class="link-retry" (click)="loadDogs()">Réessayer</button>
+      </div>
+    } @else if (!hasDogs()) {
+      <div class="empty">
+        <p>Vous n'avez pas encore de chien enregistré.</p>
+        <a routerLink="/ajout-chien" class="btn-add">＋ Ajouter mon premier chien</a>
+      </div>
+    } @else {
+      @for (dog of dogs(); track dog.id) {
+        <a routerLink="/mes-chiens" class="dog-row">
+          <div class="dog-avatar">{{ initial(dog) }}</div>
+          <div class="dog-info">
+            <div class="dog-name">{{ dog.name }}</div>
+            <div class="dog-breed">{{ dog.breed.name }}</div>
+            <div class="dog-badges">
+              <span class="badge badge-age">{{ ageLabel(dog) }}</span>
+              <span class="badge" [class.badge-ok]="isPuppy(dog)" [class.badge-adulte]="!isPuppy(dog)">
+                {{ isPuppy(dog) ? 'Chiot' : 'Adulte' }}
+              </span>
+            </div>
+          </div>
+          <span class="dog-arrow">&rsaquo;</span>
+        </a>
+      }
+    }
+  </div>
+
+  <!-- ── CTA catalogue ── -->
+  <a routerLink="/catalogue" class="cta-catalogue">
+    <div class="cta-text">
+      <h4>Envie d'une nouvelle séance ?</h4>
+      <p>Parcourez le catalogue et réservez le prochain cours de votre compagnon.</p>
+    </div>
+    <span class="cta-action">Voir le catalogue ›</span>
+  </a>
+</div>

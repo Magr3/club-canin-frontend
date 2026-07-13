@@ -29,6 +29,15 @@ export class ReservationService {
   }
 
   /**
+   * Le prossime prenotazioni del proprietario per il dashboard (07): solo future
+   * (`course.date ≥ oggi`) e CONFIRMED, ordinate lato server per data/ora crescente.
+   * Sottoinsieme filtrato di getMine(); il feed «upcoming» non contiene passate né annullate.
+   */
+  getUpcoming(): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(`${this.api}/reservation/upcoming`);
+  }
+
+  /**
    * Annulla una propria prenotazione: verbo di dominio esplicito (NON una DELETE fisica), la riga
    * sopravvive come traccia del fatto e transita a CANCELLED. Il proprietario è ricavato dal token.
    * Idempotente: annullare una già CANCELLED è un no-op (204). Nessun body: gli id sono nel path.

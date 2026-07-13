@@ -19,3 +19,22 @@ export function formatDate(iso: string): string {
   });
   return d.charAt(0).toUpperCase() + d.slice(1);
 }
+
+/** "2026-08-01" → "01" (numéro du jour pour la pastille date). */
+export function formatDayNumber(iso: string): string {
+  return iso.slice(8, 10);
+}
+
+/** "2026-08-01" → "Aoû" (mois abrégé français, 3 lettres capitalisées). */
+export function formatMonthShort(iso: string): string {
+  const month = new Date(`${iso}T00:00:00`)
+    .toLocaleDateString('fr-FR', { month: 'short' })
+    .replace('.', '');
+  return month.charAt(0).toUpperCase() + month.slice(1, 3);
+}
+
+/** "2026-08-01" → "Samedi" (jour de la semaine capitalisé). */
+export function formatWeekday(iso: string): string {
+  const weekday = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', { weekday: 'long' });
+  return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+}

@@ -12,6 +12,7 @@ import { Page404 } from './pages/page404/page404';
 import { DetailAppuser } from './pages/detail-appuser/detail-appuser';
 import { EditAppuser } from './pages/edit-appuser/edit-appuser';
 import { UserLayout } from './pages/user/user-layout/user-layout';
+import { Dashboard } from './pages/user/dashboard/dashboard';
 import { MesChiens } from './pages/user/mes-chiens/mes-chiens';
 import { AjoutChien } from './pages/user/ajout-chien/ajout-chien';
 import { Reservation } from './pages/user/reservation/reservation';
@@ -45,6 +46,8 @@ export const routes: Routes = [
     component: UserLayout,
     canActivate: [authGuard],
     children: [
+      // Destination post-connexion de l'espace réservé (07b).
+      { path: 'dashboard', component: Dashboard },
       { path: 'mes-chiens', component: MesChiens },
       { path: 'ajout-chien', component: AjoutChien },
       // Flusso prenotazione: arrivo dal catalogo con l'id séance (04b → /reservation/:id),

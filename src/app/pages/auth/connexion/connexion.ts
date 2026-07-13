@@ -44,7 +44,9 @@ export class Connexion {
 
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: () => this.router.navigateByUrl(this.returnUrl ?? '/home'),
+      // Destinazione predefinita post-login dell'area riservata: il tableau de bord (07b).
+      // Un returnUrl esplicito (deep-link protetto dall'authGuard) resta prioritario.
+      next: () => this.router.navigateByUrl(this.returnUrl ?? '/dashboard'),
       error: (err) => {
         this.submitting.set(false);
         this.error.set(

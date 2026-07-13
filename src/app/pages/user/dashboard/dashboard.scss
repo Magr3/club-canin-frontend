@@ -1,0 +1,317 @@
+:host {
+  --amber: #d4941a;
+  --amber-light: #faeeda;
+  --amber-dark: #9a6b0f;
+  --brown: #6b4226;
+  --cream: #fdf6e3;
+  --green: #7bae6e;
+  --green-light: #e1f5ee;
+  --green-dark: #5a8f4e;
+  --text-body: #5c5a52;
+  --text-muted: #9a9890;
+  --anthracite: #2c2a25;
+  --white: #ffffff;
+  --border: rgba(107, 66, 38, 0.08);
+  --red: #c53030;
+  --red-dark: #791f1f;
+  --red-light: #fef2f2;
+
+  display: block;
+}
+
+.topbar {
+  height: 64px;
+  background: rgba(253, 246, 227, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.topbar h1 {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--anthracite);
+}
+
+.content {
+  padding: 32px 40px;
+  max-width: 1180px;
+}
+
+.mt-32 {
+  margin-top: 32px;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 16px;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.alert-error {
+  background: var(--red-light);
+  color: var(--red-dark);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.link-retry {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--red-dark);
+  text-decoration: underline;
+  margin-left: auto;
+}
+
+.empty {
+  background: var(--white);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  color: var(--text-body);
+}
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 50px;
+  background: var(--amber);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-add:hover {
+  background: var(--amber-dark);
+  transform: translateY(-1px);
+}
+
+.card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 8px 24px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+}
+.card-header h3 {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+.card-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--amber);
+}
+
+/* Réservations — reprise de .resa-row (Maquette/user/dashboard.html) */
+.resa-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.resa-row:last-child {
+  border-bottom: none;
+}
+.resa-date {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.resa-date .day {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--anthracite);
+  line-height: 1;
+}
+.resa-date .month {
+  font-size: 13px;
+  color: var(--text-body);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.resa-info {
+  flex: 1;
+  min-width: 0;
+}
+.resa-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+.resa-sub {
+  font-size: 14px;
+  color: var(--text-body);
+}
+.resa-status {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.status-upcoming {
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+
+/* Chiens — reprise de .dog-row (Maquette/user/dashboard.html) */
+.dog-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  color: inherit;
+}
+.dog-row:last-child {
+  border-bottom: none;
+}
+.dog-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  background: var(--amber-light);
+  color: var(--amber-dark);
+  flex-shrink: 0;
+}
+.dog-info {
+  flex: 1;
+  min-width: 0;
+}
+.dog-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--anthracite);
+}
+.dog-breed {
+  font-size: 14px;
+  color: var(--text-body);
+}
+.dog-badges {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.badge-age {
+  background: var(--amber-light);
+  color: var(--amber-dark);
+}
+.badge-ok {
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+.badge-adulte {
+  background: var(--cream);
+  color: var(--text-body);
+}
+.dog-arrow {
+  color: var(--text-muted);
+  font-size: 20px;
+}
+
+/* CTA catalogue */
+.cta-catalogue {
+  margin-top: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--amber);
+  border-radius: 0 16px 16px 0;
+  padding: 24px 28px;
+  color: inherit;
+  transition: transform 0.15s;
+}
+.cta-catalogue:hover {
+  transform: translateY(-2px);
+}
+.cta-text h4 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--anthracite);
+}
+.cta-text p {
+  font-size: 14px;
+  color: var(--text-body);
+  margin-top: 4px;
+}
+.cta-action {
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 20px;
+  }
+  .content {
+    padding: 20px;
+  }
+  .resa-info {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .cta-catalogue {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

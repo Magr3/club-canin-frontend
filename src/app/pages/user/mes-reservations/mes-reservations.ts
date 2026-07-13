@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { ReservationService } from '../../../core/reservation.service';
-import { formatTime } from '../../../core/course-format';
+import { formatTime, formatDayNumber, formatMonthShort, formatWeekday } from '../../../core/course-format';
 
 /**
  * Liste des réservations du propriétaire connecté (tous statuts), avec l'action « Annuler »
@@ -122,26 +122,18 @@ export class MesReservations {
     return reservation.reservationStatus === 'CONFIRMED' ? 'Confirmée' : 'Annulée';
   }
 
-  /** Numéro du jour pour la pastille date ("2026-03-29" → "29"). */
   dayNumber(course: Course): string {
-    return course.date.slice(8, 10);
+    return formatDayNumber(course.date);
   }
 
-  /** Mois abrégé français capitalisé pour la pastille date ("2026-03-29" → "Mar"). */
   monthShort(course: Course): string {
-    const month = new Date(`${course.date}T00:00:00`)
-      .toLocaleDateString('fr-FR', { month: 'short' })
-      .replace('.', '');
-    return month.charAt(0).toUpperCase() + month.slice(1, 3);
+    return formatMonthShort(course.date);
   }
 
   /** Sous-titre : jour · horaire · chien. Le contrat n'expose pas le coach dans la séance réduite. */
   subLine(reservation: Reservation): string {
     const course = reservation.course;
-    const weekday = new Date(`${course.date}T00:00:00`).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-    });
-    const day = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+    const day = formatWeekday(course.date);
     return `${day} ${formatTime(course.startTime)} — ${formatTime(course.endTime)} · ${reservation.dog.name}`;
   }
 }
