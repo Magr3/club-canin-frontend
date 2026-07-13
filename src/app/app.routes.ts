@@ -16,6 +16,7 @@ import { MesChiens } from './pages/user/mes-chiens/mes-chiens';
 import { AjoutChien } from './pages/user/ajout-chien/ajout-chien';
 import { Reservation } from './pages/user/reservation/reservation';
 import { Confirmation } from './pages/user/confirmation/confirmation';
+import { MesReservations } from './pages/user/mes-reservations/mes-reservations';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -50,6 +51,8 @@ export const routes: Routes = [
       // conferma → /confirmation (recap passato via router state).
       { path: 'reservation/:id', component: Reservation },
       { path: 'confirmation', component: Confirmation },
+      // Liste des réservations du propriétaire, avec annulation (06b).
+      { path: 'mes-reservations', component: MesReservations },
     ],
   },
   { path: '**', component: Page404 },

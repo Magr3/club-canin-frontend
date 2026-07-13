@@ -27,4 +27,14 @@ export class ReservationService {
   getMine(): Observable<Reservation[]> {
     return this.http.get<Reservation[]>(`${this.api}/reservation`);
   }
+
+  /**
+   * Annulla una propria prenotazione: verbo di dominio esplicito (NON una DELETE fisica), la riga
+   * sopravvive come traccia del fatto e transita a CANCELLED. Il proprietario è ricavato dal token.
+   * Idempotente: annullare una già CANCELLED è un no-op (204). Nessun body: gli id sono nel path.
+   * Success: 204 No Content. Errori: 403 (non tua), 404 (inesistente), 401 (senza token).
+   */
+  cancel(courseId: number, dogId: number): Observable<void> {
+    return this.http.post<void>(`${this.api}/reservation/${courseId}/${dogId}/cancel`, null);
+  }
 }

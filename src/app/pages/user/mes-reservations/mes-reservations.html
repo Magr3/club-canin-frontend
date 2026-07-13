@@ -1,0 +1,62 @@
+<div class="topbar">
+  <h1>Mes réservations</h1>
+</div>
+
+<div class="content">
+  <div class="page-header">
+    <h2>Mes cours</h2>
+    <a routerLink="/catalogue" class="btn-add">＋ Réserver une séance</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert-error">
+      {{ error() }}
+      <button type="button" class="link-retry" (click)="retry()">Réessayer</button>
+    </div>
+  }
+
+  @if (actionError()) {
+    <div class="alert-error">{{ actionError() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="hint">Chargement…</p>
+  } @else if (!hasReservations()) {
+    <div class="empty">
+      <p>Vous n'avez pas encore de réservation.</p>
+      <a routerLink="/catalogue" class="btn-add">＋ Découvrir les séances</a>
+    </div>
+  } @else {
+    <div class="card">
+      @for (reservation of reservations(); track reservation.id.courseId + '-' + reservation.id.dogId) {
+        <div class="resa-row" [class.cancelled]="!isConfirmed(reservation)">
+          <div class="resa-date">
+            <span class="day">{{ dayNumber(reservation.course) }}</span>
+            <span class="month">{{ monthShort(reservation.course) }}</span>
+          </div>
+          <div class="resa-info">
+            <div class="resa-title">{{ reservation.course.courseType.name }}</div>
+            <div class="resa-sub">{{ subLine(reservation) }}</div>
+          </div>
+          @if (isConfirmed(reservation)) {
+            <button
+              type="button"
+              class="resa-cancel"
+              [disabled]="isCancelling(reservation)"
+              (click)="cancel(reservation)"
+            >
+              {{ isCancelling(reservation) ? 'Annulation…' : 'Annuler' }}
+            </button>
+          }
+          <span
+            class="resa-status"
+            [class.status-upcoming]="isConfirmed(reservation)"
+            [class.status-cancelled]="!isConfirmed(reservation)"
+          >
+            {{ statusLabel(reservation) }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+</div>
