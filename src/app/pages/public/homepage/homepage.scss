@@ -34,36 +34,7 @@
   font-weight: 300;
 }
 .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-.btn-dark {
-  padding: 16px 40px;
-  border-radius: 50px;
-  background: var(--anthracite);
-  color: var(--cream);
-  font-family: 'Outfit', sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  border: none;
-  cursor: pointer;
-  transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
-  letter-spacing: 0.3px;
-  display: inline-block;
-  text-align: center;
-}
-.btn-dark:hover {
-  background: var(--brown-deep);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(44, 42, 37, 0.2);
-}
-.btn-line {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--brown);
-  padding-bottom: 2px;
-  border-bottom: 1.5px solid var(--brown);
-  transition: color 0.2s, border-color 0.2s;
-  cursor: pointer;
-}
-.btn-line:hover { color: var(--amber); border-color: var(--amber); }
+/* .btn-dark / .btn-line : bottoni della charte, definiti negli stili globali (styles.scss). */
 
 .hero-right { position: relative; height: 100%; min-height: 520px; }
 .hero-card {
@@ -529,23 +500,8 @@
   z-index: 1;
 }
 .cta p { font-size: 16px; color: rgba(253, 246, 227, 0.85); position: relative; z-index: 1; }
-.btn-cream {
-  padding: 16px 44px;
-  border-radius: 50px;
-  background: var(--cream);
-  color: var(--anthracite);
-  font-family: 'Outfit', sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: transform 0.25s, box-shadow 0.25s;
-  position: relative;
-  z-index: 1;
-  white-space: nowrap;
-  text-decoration: none;
-}
-.btn-cream:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+/* .btn-cream : base nella charte globale (styles.scss) ; ici seul l'empilement au-dessus du cercle ::after. */
+.cta-inner .btn-cream { position: relative; z-index: 1; }
 
 /* ===== LAYOUT STACK (unica soglia per layout asimmetrici) ===== */
 @media (max-width: 900px) {
