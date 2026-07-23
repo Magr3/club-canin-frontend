@@ -75,6 +75,42 @@
     }
   </div>
 
+  <!-- ── Mes messages (réutilise GET /thread) ── -->
+  <div class="card mt-32">
+    <div class="card-header">
+      <h3>Mes messages</h3>
+      <a routerLink="/messagerie" class="card-link">Voir tout</a>
+    </div>
+
+    @if (threadsLoading()) {
+      <p class="hint">Chargement…</p>
+    } @else if (threadsError()) {
+      <div class="alert-error">
+        Impossible de charger vos messages.
+        <button type="button" class="link-retry" (click)="loadThreads()">Réessayer</button>
+      </div>
+    } @else if (!hasThreads()) {
+      <div class="empty">
+        <p>Aucune conversation pour le moment.</p>
+        <a routerLink="/messagerie" class="btn-add">＋ Nouvelle conversation</a>
+      </div>
+    } @else {
+      @for (thread of topThreads(); track thread.id) {
+        <a [routerLink]="['/messagerie', thread.id]" class="msg-row">
+          <div class="msg-avatar" [class]="threadAvatarClass(thread)">{{ threadInitials(thread) }}</div>
+          <div class="msg-info">
+            <div class="msg-name" [class.unread]="thread.hasNew">{{ thread.interlocutor.displayName }}</div>
+            <div class="msg-sub">{{ threadSubLine(thread) }}</div>
+          </div>
+          @if (thread.hasNew) {
+            <span class="msg-dot" aria-label="Nouveau message"></span>
+          }
+          <span class="dog-arrow">&rsaquo;</span>
+        </a>
+      }
+    }
+  </div>
+
   <!-- ── CTA catalogue ── -->
   <a routerLink="/catalogue" class="cta-catalogue">
     <div class="cta-text">

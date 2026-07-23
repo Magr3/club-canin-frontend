@@ -193,6 +193,31 @@
   cursor: default;
 }
 
+/* Scorciatoia « Contacter le coach » (08b) : bouton discret sur la charte ambre. */
+.resa-contact {
+  background: none;
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--amber-dark);
+  transition: all 0.15s;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.resa-contact:hover:not(:disabled) {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--white);
+}
+.resa-contact:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
 .resa-status {
   padding: 4px 12px;
   border-radius: 12px;

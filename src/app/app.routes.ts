@@ -14,6 +14,7 @@ import { AjoutChien } from './pages/user/ajout-chien/ajout-chien';
 import { Reservation } from './pages/user/reservation/reservation';
 import { Confirmation } from './pages/user/confirmation/confirmation';
 import { MesReservations } from './pages/user/mes-reservations/mes-reservations';
+import { Messagerie } from './pages/user/messagerie/messagerie';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -47,6 +48,10 @@ export const routes: Routes = [
       { path: 'confirmation', component: Confirmation },
       // Liste des réservations du propriétaire, avec annulation (06b).
       { path: 'mes-reservations', component: MesReservations },
+      // Messagerie à répertoire (08b) : liste des conversations et fil (même composant, deux routes,
+      // pour que le panneau gauche persiste au passage à un fil).
+      { path: 'messagerie', component: Messagerie },
+      { path: 'messagerie/:id', component: Messagerie },
     ],
   },
   { path: '**', component: Page404 },

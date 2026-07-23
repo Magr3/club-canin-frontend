@@ -38,6 +38,14 @@
             <div class="resa-title">{{ reservation.course.courseType.name }}</div>
             <div class="resa-sub">{{ subLine(reservation) }}</div>
           </div>
+          <button
+            type="button"
+            class="resa-contact"
+            [disabled]="isContacting(reservation)"
+            (click)="contactCoach(reservation)"
+          >
+            {{ isContacting(reservation) ? '…' : 'Contacter le coach' }}
+          </button>
           @if (isConfirmed(reservation)) {
             <button
               type="button"
