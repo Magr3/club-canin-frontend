@@ -2,7 +2,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ReservationService } from '../../../core/reservation.service';
 import { DogService } from '../../../core/dog.service';
+import { MessagingService } from '../../../core/messaging.service';
 import { formatTime, formatDayNumber, formatMonthShort, formatWeekday } from '../../../core/course-format';
+import { avatarClassOf, formatConversationWhen, initialsOf } from '../../../core/messaging-format';
 import { formatAge, isPuppy } from '../../../core/dog-age';
 
 /**
@@ -21,6 +23,7 @@ import { formatAge, isPuppy } from '../../../core/dog-age';
 export class Dashboard {
   private readonly reservationService = inject(ReservationService);
   private readonly dogService = inject(DogService);
+  private readonly messagingService = inject(MessagingService);
 
   readonly reservations = signal<Reservation[]>([]);
   readonly reservationsLoading = signal(true);
@@ -32,9 +35,18 @@ export class Dashboard {
   readonly dogsError = signal(false);
   readonly hasDogs = computed(() => this.dogs().length > 0);
 
+  // Card « Mes messages » : réutilise GET /thread (aucun endpoint dédié). On n'affiche que les
+  // premières conversations, un lien mène à la messagerie complète.
+  readonly threads = signal<ThreadSummary[]>([]);
+  readonly threadsLoading = signal(true);
+  readonly threadsError = signal(false);
+  readonly hasThreads = computed(() => this.threads().length > 0);
+  readonly topThreads = computed(() => this.threads().slice(0, 4));
+
   constructor() {
     this.loadUpcoming();
     this.loadDogs();
+    this.loadThreads();
   }
 
   loadUpcoming(): void {
@@ -67,6 +79,21 @@ export class Dashboard {
     });
   }
 
+  loadThreads(): void {
+    this.threadsLoading.set(true);
+    this.threadsError.set(false);
+    this.messagingService.getThreads().subscribe({
+      next: (list) => {
+        this.threads.set(list);
+        this.threadsLoading.set(false);
+      },
+      error: () => {
+        this.threadsError.set(true);
+        this.threadsLoading.set(false);
+      },
+    });
+  }
+
   // ── Helpers d'affichage (langage visuel repris de Maquette/user/dashboard.html) ──
 
   dayNumber(course: Course): string {
@@ -95,5 +122,21 @@ export class Dashboard {
 
   ageLabel(dog: Dog): string {
     return formatAge(dog.ageInMonths);
+  }
+
+  // ── Helpers « Mes messages » ──
+
+  threadInitials(thread: ThreadSummary): string {
+    return initialsOf(thread.interlocutor.displayName);
+  }
+
+  threadAvatarClass(thread: ThreadSummary): string {
+    return avatarClassOf(thread.interlocutor.role);
+  }
+
+  /** Sous-titre : émetteur du dernier message + horodatage (« Vous · 14h30 » / « 22 juil. »). */
+  threadSubLine(thread: ThreadSummary): string {
+    const who = thread.lastMessageFromMe ? 'Vous' : thread.interlocutor.displayName;
+    return `${who} · ${formatConversationWhen(thread.lastMessageAt)}`;
   }
 }

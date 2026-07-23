@@ -38,6 +38,16 @@ export class ReservationService {
   }
 
   /**
+   * Legge una singola prenotazione del proprietario loggato (payload Detail): a differenza di
+   * getMine() qui `course.coach` è presente. Serve alla scorciatoia «Contacter le coach» (08b) per
+   * ricavare il `course.coach.id` da usare come destinatario. Scoping dal token: 403 se non è tua,
+   * 404 se inesistente, 401 senza token.
+   */
+  getDetail(courseId: number, dogId: number): Observable<Reservation> {
+    return this.http.get<Reservation>(`${this.api}/reservation/${courseId}/${dogId}`);
+  }
+
+  /**
    * Annulla una propria prenotazione: verbo di dominio esplicito (NON una DELETE fisica), la riga
    * sopravvive come traccia del fatto e transita a CANCELLED. Il proprietario è ricavato dal token.
    * Idempotente: annullare una già CANCELLED è un no-op (204). Nessun body: gli id sono nel path.

@@ -1,0 +1,164 @@
+<div class="topbar">
+  <h1>Messages</h1>
+</div>
+
+<div class="messaging-layout">
+  <!-- ── Panneau gauche : conversations / répertoire ── -->
+  <div class="conv-panel">
+    @if (!rubricaOpen()) {
+      <div class="conv-header">
+        <div class="conv-header-row">
+          <h2>Conversations</h2>
+          <button type="button" class="btn-new" (click)="openRubrica()">＋ Nouvelle</button>
+        </div>
+      </div>
+
+      <div class="conv-list">
+        @if (threadsLoading()) {
+          <p class="hint">Chargement…</p>
+        } @else if (threadsError()) {
+          <div class="alert-error">
+            Impossible de charger vos conversations.
+            <button type="button" class="link-retry" (click)="loadThreads()">Réessayer</button>
+          </div>
+        } @else if (!hasThreads()) {
+          <div class="empty">
+            <p>Aucune conversation pour le moment.</p>
+            <button type="button" class="btn-add" (click)="openRubrica()">＋ Nouvelle conversation</button>
+          </div>
+        } @else {
+          @for (t of threads(); track t.id) {
+            <button
+              type="button"
+              class="conv-item"
+              [class.active]="isActive(t)"
+              (click)="openConversation(t)"
+            >
+              <div class="conv-item-avatar" [class]="avatarClass(t.interlocutor.role)">
+                {{ initials(t.interlocutor.displayName) }}
+              </div>
+              <div class="conv-item-body">
+                <div class="conv-item-top">
+                  <span class="conv-item-name" [class.unread]="t.hasNew">{{ t.interlocutor.displayName }}</span>
+                </div>
+                <div class="conv-item-role">{{ roleLabel(t.interlocutor.role) }}</div>
+              </div>
+              <div class="conv-item-meta">
+                <span class="conv-item-time">{{ when(t.lastMessageAt) }}</span>
+                @if (t.hasNew) {
+                  <span class="conv-unread-dot" aria-label="Nouveau message"></span>
+                }
+              </div>
+            </button>
+          }
+        }
+      </div>
+    } @else {
+      <!-- Répertoire « Nouvelle conversation » -->
+      <div class="conv-header">
+        <div class="conv-header-row">
+          <button type="button" class="btn-back" (click)="closeRubrica()">‹ Retour</button>
+          <h2>Nouveau</h2>
+        </div>
+      </div>
+
+      <div class="conv-list">
+        @if (contactsLoading()) {
+          <p class="hint">Chargement…</p>
+        } @else if (contactsError()) {
+          <div class="alert-error">
+            Impossible de charger vos contacts.
+            <button type="button" class="link-retry" (click)="loadContacts()">Réessayer</button>
+          </div>
+        } @else if (contacts().length === 0) {
+          <div class="empty"><p>Aucun contact disponible.</p></div>
+        } @else {
+          @for (c of contacts(); track c.id) {
+            <button type="button" class="conv-item" (click)="pickContact(c)">
+              <div class="conv-item-avatar" [class]="avatarClass(c.role)">{{ initials(c.displayName) }}</div>
+              <div class="conv-item-body">
+                <div class="conv-item-top">
+                  <span class="conv-item-name">{{ c.displayName }}</span>
+                </div>
+                <div class="conv-item-role">{{ roleLabel(c.role) }}</div>
+              </div>
+            </button>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ── Panneau droit : fil / composition / vide ── -->
+  <div class="detail-panel">
+    @if (mode() === 'empty') {
+      <div class="detail-placeholder">
+        <p>Sélectionnez une conversation</p>
+        <span>ou démarrez-en une nouvelle depuis « ＋ Nouvelle ».</span>
+      </div>
+    } @else if (mode() === 'thread') {
+      @if (threadError()) {
+        <div class="detail-placeholder">
+          <p>{{ threadError() }}</p>
+        </div>
+      } @else if (threadLoading() && !thread()) {
+        <div class="detail-placeholder"><p>Chargement…</p></div>
+      } @else if (thread(); as t) {
+        <div class="detail-header">
+          <div class="detail-avatar" [class]="avatarClass(t.interlocutor.role)">
+            {{ initials(t.interlocutor.displayName) }}
+          </div>
+          <div class="detail-info">
+            <div class="detail-name">{{ t.interlocutor.displayName }}</div>
+            <div class="detail-role">{{ roleLabel(t.interlocutor.role) }}</div>
+          </div>
+        </div>
+
+        <div class="message-thread">
+          @for (m of t.messages; track m.id) {
+            <div class="message-row" [class.sent]="m.mine" [class.received]="!m.mine">
+              <div class="message-bubble">{{ m.content }}</div>
+              <span class="message-time">{{ messageTime(m.sentAt) }}</span>
+            </div>
+          }
+        </div>
+      }
+    } @else if (compose(); as target) {
+      <div class="detail-header">
+        <div class="detail-avatar" [class]="avatarClass(target.role)">{{ initials(target.displayName) }}</div>
+        <div class="detail-info">
+          <div class="detail-name">{{ target.displayName }}</div>
+          <div class="detail-role">{{ roleLabel(target.role) }}</div>
+        </div>
+      </div>
+
+      <div class="message-thread">
+        <div class="detail-placeholder compose-hint">
+          <p>Démarrez la conversation</p>
+          <span>Votre premier message ouvrira le fil.</span>
+        </div>
+      </div>
+    }
+
+    <!-- Barre de saisie unique, partagée par les modes fil et composition (send() distingue). -->
+    @if (showInput()) {
+      @if (sendError()) {
+        <div class="alert-error input-error">{{ sendError() }}</div>
+      }
+      <form class="message-input-bar" (ngSubmit)="send()">
+        <input
+          type="text"
+          class="message-input"
+          name="draft"
+          placeholder="Écrire un message…"
+          maxlength="2000"
+          [(ngModel)]="draft"
+          [disabled]="sending()"
+        />
+        <button type="submit" class="send-btn" title="Envoyer" aria-label="Envoyer le message" [disabled]="sending()">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M3 10L17 3L13 10L17 17L3 10Z" fill="white"/><path d="M7 10H13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+    }
+  </div>
+</div>

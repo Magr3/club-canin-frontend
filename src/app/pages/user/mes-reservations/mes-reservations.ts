@@ -27,6 +27,8 @@ export class MesReservations {
   readonly actionError = signal<string | null>(null);
   /** Clé de la réservation en cours d'annulation, pour désactiver son bouton. */
   private readonly cancellingKey = signal<string | null>(null);
+  /** Clé de la réservation dont on résout le moniteur (scorciatoia « Contacter le coach »). */
+  private readonly contactingKey = signal<string | null>(null);
 
   readonly hasReservations = computed(() => this.reservations().length > 0);
 
@@ -105,6 +107,45 @@ export class MesReservations {
 
   isCancelling(reservation: Reservation): boolean {
     return this.cancellingKey() === this.keyOf(reservation);
+  }
+
+  /**
+   * Scorciatoia « Contacter le coach » (08b) : le payload de getMine() n'expose pas le coach, on lit
+   * donc le détail (getDetail → course.coach.id) puis on ouvre la messagerie en mode composition, le
+   * moniteur pré-sélectionné. Le 1er message y créera le fil. On gère le 403 côté messagerie.
+   */
+  contactCoach(reservation: Reservation): void {
+    if (this.isContacting(reservation)) {
+      return;
+    }
+    const { courseId, dogId } = reservation.id;
+    this.actionError.set(null);
+    this.contactingKey.set(this.keyOf(reservation));
+    this.reservationService.getDetail(courseId, dogId).subscribe({
+      next: (detail) => {
+        this.contactingKey.set(null);
+        const coach = detail.course.coach;
+        const name = `${coach.firstName} ${coach.lastName}`;
+        this.router.navigate(['/messagerie'], { queryParams: { compose: coach.id, name } });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.contactingKey.set(null);
+        if (err.status === 401) {
+          this.router.navigate(['/connexion'], { queryParams: { returnUrl: '/mes-reservations' } });
+          return;
+        }
+        if (err.status === 404) {
+          this.actionError.set("Cette réservation n'existe plus.");
+          this.load();
+          return;
+        }
+        this.actionError.set('Impossible de contacter le moniteur. Veuillez réessayer.');
+      },
+    });
+  }
+
+  isContacting(reservation: Reservation): boolean {
+    return this.contactingKey() === this.keyOf(reservation);
   }
 
   private keyOf(reservation: Reservation): string {

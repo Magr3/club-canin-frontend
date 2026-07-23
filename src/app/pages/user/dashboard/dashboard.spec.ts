@@ -43,10 +43,11 @@ describe('Dashboard', () => {
 
   afterEach(() => httpMock.verify());
 
-  /** Répond aux deux appels d'init (upcoming + dogs) avec les données fournies. */
-  function flushInit(reservations: Reservation[], dogs: Dog[]): void {
+  /** Répond aux trois appels d'init (upcoming + dogs + threads) avec les données fournies. */
+  function flushInit(reservations: Reservation[], dogs: Dog[], threads: ThreadSummary[] = []): void {
     httpMock.expectOne(`${api}/reservation/upcoming`).flush(reservations);
     httpMock.expectOne(`${api}/dog`).flush(dogs);
+    httpMock.expectOne(`${api}/thread`).flush(threads);
     fixture.detectChanges();
   }
 
@@ -81,6 +82,7 @@ describe('Dashboard', () => {
       statusText: 'Server Error',
     });
     httpMock.expectOne(`${api}/dog`).flush([dog(7, 'Nala')]);
+    httpMock.expectOne(`${api}/thread`).flush([]);
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
