@@ -149,22 +149,12 @@ export class Homepage implements OnInit {
 
   // Dati dal backend
   courseTypes = signal<CourseType[]>([]);
-  memberCount = signal(0);
-  coachCount = signal(0);
   courseCount = signal(0);
 
   ngOnInit() {
     this.httpClient
       .get<CourseType[]>(`${environment.apiUrl}/course-type/list`)
       .subscribe((list) => this.courseTypes.set(list));
-
-    this.httpClient
-      .get<Member[]>(`${environment.apiUrl}/member/list`)
-      .subscribe((list) => this.memberCount.set(list.length));
-
-    this.httpClient
-      .get<Coach[]>(`${environment.apiUrl}/coach/list`)
-      .subscribe((list) => this.coachCount.set(list.length));
 
     this.catalogueService
       .getCatalogue()
