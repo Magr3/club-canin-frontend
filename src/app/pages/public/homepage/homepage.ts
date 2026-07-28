@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { CatalogueService } from '../../../core/catalogue.service';
 
 type QuizAge = 'chiot' | 'jeune' | 'ado' | 'adulte';
 type QuizObjective = 'social' | 'educ' | 'sport';
@@ -119,6 +120,7 @@ const DEFAULT_COURSE_TYPE_IMAGE = 'dogs/james-tiono-0dyNUybCrpY-unsplash.webp';
 })
 export class Homepage implements OnInit {
   private httpClient = inject(HttpClient);
+  private catalogueService = inject(CatalogueService);
 
   readonly ageOptions = [
     { value: 'chiot', icon: '🐶', label: 'Moins de 5 mois' },
@@ -164,9 +166,9 @@ export class Homepage implements OnInit {
       .get<Coach[]>(`${environment.apiUrl}/coach/list`)
       .subscribe((list) => this.coachCount.set(list.length));
 
-    this.httpClient
-      .get<Course[]>(`${environment.apiUrl}/course/list`)
-      .subscribe((list) => this.courseCount.set(list.length));
+    this.catalogueService
+      .getCatalogue()
+      .subscribe((catalogue) => this.courseCount.set(catalogue.length));
   }
 
   courseTypeImage(ct: CourseType): string {
