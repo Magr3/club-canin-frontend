@@ -1,0 +1,85 @@
+<div class="topbar">
+  <h1>Tableau de bord</h1>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="hint">Chargement…</p>
+  } @else if (error()) {
+    <div class="alert-error">
+      Impossible de charger votre planning.
+      <button type="button" class="link-retry" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+    <!-- ── Résumé de la semaine ── -->
+    <div class="section-label">Cette semaine</div>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="num">{{ weekCount() }}</div>
+        <div class="lbl">Séances prévues</div>
+      </div>
+      <div class="stat">
+        <div class="num">{{ weekInscrits() }}</div>
+        <div class="lbl">Chiens inscrits</div>
+      </div>
+      <div class="stat">
+        <div class="num">{{ weekRemplissage() }}%</div>
+        <div class="lbl">Taux de remplissage</div>
+      </div>
+    </div>
+
+    <!-- ── Prochaine séance ── -->
+    <div class="section-label">Prochaine séance</div>
+    @if (nextSession(); as next) {
+      <div class="next-session">
+        <div>
+          <div class="ns-title">{{ next.courseType.name }}</div>
+          <div class="ns-details">
+            <div class="ns-detail">
+              <span class="k">Date</span>
+              <span class="v">{{ subLine(next) }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="ns-right">
+          <div class="ns-places">
+            <div class="num">
+              {{ next.confirmedCount
+              }}<span class="of">/{{ next.maxParticipants }}</span>
+            </div>
+            <div class="lbl">inscrits</div>
+          </div>
+          <div class="ns-bar">
+            <div class="ns-bar-fill" [style.width.%]="fillPercent(next)"></div>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="empty">
+        <p>Aucune séance à venir pour le moment.</p>
+      </div>
+    }
+
+    <!-- ── Planning : les séances à venir ── -->
+    @if (hasUpcoming()) {
+      <div class="card mt-24">
+        <div class="card-header">
+          <h3>Vos prochaines séances</h3>
+        </div>
+        @for (course of upcoming(); track course.id) {
+          <div class="session-item">
+            <div class="session-date">
+              <span class="day">{{ dayNumber(course) }}</span>
+              <span class="month">{{ monthShort(course) }}</span>
+            </div>
+            <div class="session-info">
+              <div class="session-title">{{ course.courseType.name }}</div>
+              <div class="session-sub">{{ subLine(course) }}</div>
+            </div>
+            <span class="session-places" [class]="placesClass(course)">{{ places(course) }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

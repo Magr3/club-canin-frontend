@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth.service';
+import { homeForRole } from '../../../core/role.guard';
 
 @Component({
   selector: 'app-connexion',
@@ -44,9 +45,9 @@ export class Connexion {
 
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      // Destinazione predefinita post-login dell'area riservata: il tableau de bord (07b).
-      // Un returnUrl esplicito (deep-link protetto dall'authGuard) resta prioritario.
-      next: () => this.router.navigateByUrl(this.returnUrl ?? '/dashboard'),
+      // Redirect differenziato per ruolo (homeForRole: COACH→/coach/dashboard, altrimenti /dashboard),
+      // stessa fonte usata dal roleGuard. Un returnUrl esplicito (deep-link) resta prioritario.
+      next: (profile) => this.router.navigateByUrl(this.returnUrl ?? homeForRole(profile.role)),
       error: (err) => {
         this.submitting.set(false);
         this.error.set(

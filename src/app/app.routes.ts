@@ -16,7 +16,10 @@ import { Confirmation } from './pages/user/confirmation/confirmation';
 import { MesReservations } from './pages/user/mes-reservations/mes-reservations';
 import { Messagerie } from './pages/user/messagerie/messagerie';
 import { Profil } from './pages/user/profil/profil';
+import { CoachLayout } from './pages/coach/coach-layout/coach-layout';
+import { CoachDashboard } from './pages/coach/dashboard/dashboard';
 import { authGuard } from './core/auth.guard';
+import { roleGuard } from './core/role.guard';
 
 export const routes: Routes = [
   {
@@ -31,13 +34,15 @@ export const routes: Routes = [
   },
   { path: 'connexion', component: Connexion },
   { path: 'inscription', component: Inscription },
-  // Area proprietario: guscio con sidebar (UserLayout) + pagine figlie protette da authGuard.
+  // Area proprietario: guscio con sidebar (UserLayout) + pagine figlie. authGuard («loggato») +
+  // roleGuard('USER'): un COACH qui è respinto verso /coach/dashboard (simmetrico a /coach/*), un
+  // admin passa (non ha area dedicata). Fine del «coach sulla dashboard membre con 403 ovunque».
   // Deve restare DOPO il blocco PublicLayout (anch'esso path:'') e PRIMA di '**': se un URL come
   // /mes-chiens non matcha tra i figli del PublicLayout, il router fa backtracking e lo risolve qui.
   {
     path: '',
     component: UserLayout,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard('USER')],
     children: [
       // Destination post-connexion de l'espace réservé (07b).
       { path: 'dashboard', component: Dashboard },
@@ -55,6 +60,18 @@ export const routes: Routes = [
       { path: 'messagerie/:id', component: Messagerie },
       // Profilo del membre (13b) : lettura + modifica dei propri dati, con stato di sospensione.
       { path: 'profil', component: Profil },
+    ],
+  },
+  // Area coach: guscio con sidebar (CoachLayout) + pagine figlie. Doppio guard: authGuard («loggato»)
+  // e roleGuard('COACH') («quale ruolo»). Un membre qui è respinto verso /dashboard, un anonimo verso
+  // /connexion. Le pagine planning/séance (21b) e messagerie/profil (21c) si agganciano qui.
+  {
+    path: 'coach',
+    component: CoachLayout,
+    canActivate: [authGuard, roleGuard('COACH')],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: CoachDashboard },
     ],
   },
   { path: '**', component: Page404 },
