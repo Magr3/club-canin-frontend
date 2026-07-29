@@ -1,0 +1,129 @@
+<div class="topbar">
+  <a class="back-btn" routerLink="/coach/planning" aria-label="Retour au planning">
+    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M9 2L4 7L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+  <h1>Détail de la séance</h1>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="hint">Chargement…</p>
+  } @else if (loadError(); as msg) {
+    <div class="alert-error">
+      {{ msg }}
+      <a class="link-retry" routerLink="/coach/planning">Retour au planning</a>
+    </div>
+  } @else if (sheet(); as seance) {
+    <!-- ── En-tête de la séance ── -->
+    <div class="session-header">
+      <div>
+        <span class="sh-badge">{{ seance.courseType.name }}</span>
+        <div class="sh-title">{{ seance.courseType.name }}</div>
+        <div class="sh-date">{{ headerDate() }}</div>
+      </div>
+      <div class="sh-right">
+        <div class="sh-places">
+          <div class="num">{{ occupancy() }}</div>
+          <div class="lbl">inscrits</div>
+        </div>
+        <div class="sh-bar"><div class="sh-bar-fill" [style.width.%]="fillPercent()"></div></div>
+      </div>
+    </div>
+
+    <div class="section-label">Participants ({{ participants().length }})</div>
+
+    @if (participants().length === 0) {
+      <div class="empty"><p>Aucun chien inscrit à cette séance.</p></div>
+    } @else {
+      <div class="participants-list">
+        @for (p of participants(); track p.dogId) {
+          <div class="participant-card">
+            <div class="pc-top">
+              <div class="pc-avatar">{{ p.name.charAt(0) }}</div>
+              <div class="pc-info">
+                <div class="pc-name">{{ p.name }}</div>
+                <div class="pc-detail">{{ p.breed.name }} — {{ sexLabel(p) }} — {{ ageLabel(p) }}</div>
+              </div>
+              <div class="pc-owner">
+                <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <circle cx="6" cy="4" r="2.5" stroke="currentColor" stroke-width="1" />
+                  <path d="M2 11C2 9 3.8 7.5 6 7.5C8.2 7.5 10 9 10 11" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+                </svg>
+                {{ ownerName(p) }}
+              </div>
+              <a
+                class="pc-btn pc-btn-msg"
+                routerLink="/coach/messagerie"
+                [queryParams]="messageQuery(p)"
+              >
+                <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M10 1H2C1.4 1 1 1.4 1 2V8C1 8.6 1.4 9 2 9H3.5L6 11.5L8.5 9H10C10.6 9 11 8.6 11 8V2C11 1.4 10.6 1 10 1Z" stroke="currentColor" stroke-width="1" />
+                </svg>
+                Message
+              </a>
+            </div>
+
+            @if (p.medicalNotes) {
+              <div class="pc-medical">
+                <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2" />
+                  <path d="M7 4.5V8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                  <circle cx="7" cy="10" r="0.6" fill="currentColor" />
+                </svg>
+                Note médicale : {{ p.medicalNotes }}
+              </div>
+            }
+
+            <!-- ── Compétences déjà acquises (lecture seule) ── -->
+            <div class="pc-skills">
+              <div class="pc-skills-label">Compétences acquises</div>
+              @if (p.acquiredSkills.length > 0) {
+                <div class="chips">
+                  @for (s of p.acquiredSkills; track s.skillId) {
+                    <span class="chip">{{ s.name }}</span>
+                  }
+                </div>
+              } @else {
+                <span class="pc-skills-empty">Aucune compétence validée pour le moment.</span>
+              }
+            </div>
+
+            <!-- ── Validation d'une compétence (ADR-0005 : pas de commentaire libre) ── -->
+            <div class="pc-validate">
+              <div class="pc-skills-label">Valider une compétence</div>
+              @if (availableSkills(p).length > 0) {
+                <div class="validate-row">
+                  <select
+                    class="skill-select"
+                    [disabled]="submittingDog() !== null"
+                    (change)="onSelect(p.dogId, $any($event.target).value)"
+                  >
+                    <option value="">Choisir une compétence…</option>
+                    @for (s of availableSkills(p); track s.id) {
+                      <option [value]="s.id" [selected]="selected()[p.dogId] === s.id">{{ s.name }}</option>
+                    }
+                  </select>
+                  <button
+                    type="button"
+                    class="btn-validate"
+                    [disabled]="!canValidate(p.dogId)"
+                    (click)="validate(p)"
+                  >
+                    {{ submittingDog() === p.dogId ? 'Validation…' : 'Valider' }}
+                  </button>
+                </div>
+              } @else {
+                <span class="pc-skills-empty">Toutes les compétences du catalogue sont acquises.</span>
+              }
+              @if (rowErrorOf(p.dogId); as err) {
+                <div class="row-error">{{ err }}</div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

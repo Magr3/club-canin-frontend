@@ -18,6 +18,8 @@ import { Messagerie } from './pages/user/messagerie/messagerie';
 import { Profil } from './pages/user/profil/profil';
 import { CoachLayout } from './pages/coach/coach-layout/coach-layout';
 import { CoachDashboard } from './pages/coach/dashboard/dashboard';
+import { CoachPlanning } from './pages/coach/planning/planning';
+import { CoachSeance } from './pages/coach/seance/seance';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -72,6 +74,10 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: CoachDashboard },
+      // Planning del coach (21b) : elenco delle proprie séance da GET /course/mine.
+      { path: 'planning', component: CoachPlanning },
+      // Scheda séance (21b) : partecipanti + validazione di competenza (POST /acquired-skill).
+      { path: 'seance/:id', component: CoachSeance },
     ],
   },
   { path: '**', component: Page404 },

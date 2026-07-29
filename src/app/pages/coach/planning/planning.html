@@ -1,0 +1,44 @@
+<div class="topbar">
+  <h1>Mon planning</h1>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="hint">Chargement…</p>
+  } @else if (error()) {
+    <div class="alert-error">
+      Impossible de charger votre planning.
+      <button type="button" class="link-retry" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (!hasCourses()) {
+    <div class="empty">
+      <p>Aucune séance à votre planning pour le moment.</p>
+    </div>
+  } @else {
+    @for (day of days(); track day.date) {
+      <div class="day-group">
+        <div class="day-label">{{ dayLabel(day.date) }}</div>
+        <div class="card">
+          @for (course of day.courses; track course.id) {
+            <a class="session-item" [routerLink]="['/coach/seance', course.id]">
+              <div class="session-date">
+                <span class="day">{{ dayNumber(course) }}</span>
+                <span class="month">{{ monthShort(course) }}</span>
+              </div>
+              <div class="session-info">
+                <div class="session-title">{{ course.courseType.name }}</div>
+                <div class="session-sub">{{ timeRange(course) }}</div>
+              </div>
+              <span class="session-places" [class]="placesClass(course)">
+                {{ places(course) }} inscrits
+              </span>
+              <svg class="chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M4 2L9 6L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
