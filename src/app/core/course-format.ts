@@ -9,6 +9,20 @@ export function formatTime(time: string): string {
   return time.slice(0, 5).replace(':', 'h');
 }
 
+/**
+ * Classe couleur de l'occupation d'une séance : complet (sp-full), presque complet (sp-low), sinon
+ * sp-ok. Partagée par le tableau de bord et le planning du coach (mêmes seuils, même charte).
+ */
+export function occupancyClass(confirmedCount: number, maxParticipants: number): string {
+  if (confirmedCount >= maxParticipants) {
+    return 'sp-full';
+  }
+  if (confirmedCount >= maxParticipants - 1) {
+    return 'sp-low';
+  }
+  return 'sp-ok';
+}
+
 /** "2026-04-15" → "Mercredi 15 avril 2026" (première lettre en majuscule). */
 export function formatDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', {

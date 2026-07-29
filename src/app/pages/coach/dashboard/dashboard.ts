@@ -5,6 +5,7 @@ import {
   formatMonthShort,
   formatWeekday,
   formatTime,
+  occupancyClass,
 } from '../../../core/course-format';
 
 /**
@@ -95,13 +96,7 @@ export class CoachDashboard {
 
   /** Classe couleur de l'occupation : complet (rouge), presque complet (corail), sinon vert. */
   placesClass(course: CoachCourse): string {
-    if (course.confirmedCount >= course.maxParticipants) {
-      return 'sp-full';
-    }
-    if (course.confirmedCount >= course.maxParticipants - 1) {
-      return 'sp-low';
-    }
-    return 'sp-ok';
+    return occupancyClass(course.confirmedCount, course.maxParticipants);
   }
 
   /** Largeur de la barre d'occupation, en %. */
