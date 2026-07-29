@@ -20,6 +20,7 @@ import { CoachLayout } from './pages/coach/coach-layout/coach-layout';
 import { CoachDashboard } from './pages/coach/dashboard/dashboard';
 import { CoachPlanning } from './pages/coach/planning/planning';
 import { CoachSeance } from './pages/coach/seance/seance';
+import { CoachProfil } from './pages/coach/profil/profil';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -57,9 +58,10 @@ export const routes: Routes = [
       // Liste des réservations du propriétaire, avec annulation (06b).
       { path: 'mes-reservations', component: MesReservations },
       // Messagerie à répertoire (08b) : liste des conversations et fil (même composant, deux routes,
-      // pour que le panneau gauche persiste au passage à un fil).
-      { path: 'messagerie', component: Messagerie },
-      { path: 'messagerie/:id', component: Messagerie },
+      // pour que le panneau gauche persiste au passage à un fil). `basePath` : base des navigations
+      // internes du composant (réutilisé sous /coach avec une base différente, ticket 21c).
+      { path: 'messagerie', component: Messagerie, data: { basePath: '/messagerie' } },
+      { path: 'messagerie/:id', component: Messagerie, data: { basePath: '/messagerie' } },
       // Profilo del membre (13b) : lettura + modifica dei propri dati, con stato di sospensione.
       { path: 'profil', component: Profil },
     ],
@@ -78,6 +80,13 @@ export const routes: Routes = [
       { path: 'planning', component: CoachPlanning },
       // Scheda séance (21b) : partecipanti + validazione di competenza (POST /acquired-skill).
       { path: 'seance/:id', component: CoachSeance },
+      // Messagerie del coach (21c) : riuso del componente del membre, montato con base /coach/messagerie
+      // (le stesse due rotte lista + fil). Chiude il seam del link «Message» della scheda séance (21b).
+      { path: 'messagerie', component: Messagerie, data: { basePath: '/coach/messagerie' } },
+      { path: 'messagerie/:id', component: Messagerie, data: { basePath: '/coach/messagerie' } },
+      // Profilo del coach (21c) : lettura + modifica su GET/PUT /profile/me, sempre editabile
+      // (nessun banner di sola-lettura : il coach non ha un caso «SUSPENDED»).
+      { path: 'profil', component: CoachProfil },
     ],
   },
   { path: '**', component: Page404 },

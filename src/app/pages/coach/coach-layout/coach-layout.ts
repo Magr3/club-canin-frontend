@@ -4,8 +4,8 @@ import { AuthService } from '../../../core/auth.service';
 
 /**
  * Guscio dell'area coach: sidebar sulla charte (maquette 01_dashboard_coach) + router-outlet per le
- * pagine figlie. Protetto a livello di rotta da authGuard + roleGuard('COACH'). Le voci Planning /
- * Messagerie / Profil restano placeholder finché non arrivano le pagine (21b/21c), come per UserLayout.
+ * pagine figlie. Protetto a livello di rotta da authGuard + roleGuard('COACH'). Tutte le voci sono
+ * attive: dashboard, Planning/séance (21b), Messagerie e Mon profil (21c).
  */
 @Component({
   selector: 'app-coach-layout',

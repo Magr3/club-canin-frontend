@@ -38,6 +38,14 @@ export class Messagerie implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  /**
+   * Base des routes de messagerie sous laquelle ce composant est monté (`/messagerie` pour le membre,
+   * `/coach/messagerie` pour le coach — ticket 21c). Lue depuis les `data` de la route pour que le même
+   * composant, réutilisé sous CoachLayout, navigue vers /coach/messagerie/:id et non vers l'espace membre
+   * (qui rejetterait un coach via roleGuard). Défaut `/messagerie` si non fournie (rétrocompat des tests).
+   */
+  private readonly basePath: string = this.route.snapshot.data['basePath'] ?? '/messagerie';
+
   // ── Liste des conversations (panneau gauche) ──
   readonly threads = signal<ThreadSummary[]>([]);
   readonly threadsLoading = signal(true);
@@ -272,7 +280,7 @@ export class Messagerie implements OnInit, OnDestroy {
         this.draft = '';
         // Le thread existe désormais : on rafraîchit la liste et on navigue vers le fil.
         this.loadThreads();
-        this.router.navigate(['/messagerie', res.threadId]);
+        this.router.navigate([this.basePath, res.threadId]);
       },
       error: (err: HttpErrorResponse) => {
         this.sending.set(false);
@@ -307,7 +315,7 @@ export class Messagerie implements OnInit, OnDestroy {
   // ── Navigation liste ──
 
   openConversation(summary: ThreadSummary): void {
-    this.router.navigate(['/messagerie', summary.id]);
+    this.router.navigate([this.basePath, summary.id]);
   }
 
   isActive(summary: ThreadSummary): boolean {
@@ -344,7 +352,7 @@ export class Messagerie implements OnInit, OnDestroy {
   /** 401 (token absent/expiré) : on renvoie vers la connexion. Retourne true si redirigé. */
   private redirectIfUnauthorized(err: HttpErrorResponse): boolean {
     if (err.status === 401) {
-      this.router.navigate(['/connexion'], { queryParams: { returnUrl: '/messagerie' } });
+      this.router.navigate(['/connexion'], { queryParams: { returnUrl: this.basePath } });
       return true;
     }
     return false;
