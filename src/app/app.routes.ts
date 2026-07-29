@@ -15,6 +15,7 @@ import { Reservation } from './pages/user/reservation/reservation';
 import { Confirmation } from './pages/user/confirmation/confirmation';
 import { MesReservations } from './pages/user/mes-reservations/mes-reservations';
 import { Messagerie } from './pages/user/messagerie/messagerie';
+import { Profil } from './pages/user/profil/profil';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -52,6 +53,8 @@ export const routes: Routes = [
       // pour que le panneau gauche persiste au passage à un fil).
       { path: 'messagerie', component: Messagerie },
       { path: 'messagerie/:id', component: Messagerie },
+      // Profilo del membre (13b) : lettura + modifica dei propri dati, con stato di sospensione.
+      { path: 'profil', component: Profil },
     ],
   },
   { path: '**', component: Page404 },
