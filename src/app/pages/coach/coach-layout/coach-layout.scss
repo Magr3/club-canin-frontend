@@ -95,24 +95,6 @@
   height: 20px;
   flex-shrink: 0;
 }
-.nav-item.disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-.nav-item.disabled:hover {
-  background: none;
-  color: var(--text-body);
-}
-.soon {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: var(--cream);
-  padding: 2px 8px;
-  border-radius: 10px;
-}
-
 .sidebar-user {
   padding: 16px 20px;
   border-top: 1px solid var(--border);
@@ -182,9 +164,6 @@
     flex: 1 1 100%;
   }
   .nav-section {
-    display: none;
-  }
-  .soon {
     display: none;
   }
   .main {

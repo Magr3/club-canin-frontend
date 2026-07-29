@@ -12,25 +12,23 @@
       <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="11" y="3" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.4"/><rect x="3" y="11" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.4"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.4"/></svg>
       Tableau de bord
     </a>
-    <!-- Planning + scheda séance (21b). Voci in arrivo: messagerie/profil (21c), ancora placeholder. -->
+    <!-- Planning + scheda séance (21b), messagerie + profil (21c). -->
     <a routerLink="/coach/planning" routerLinkActive="active" class="nav-item">
       <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M3 8H17" stroke="currentColor" stroke-width="1.3"/><path d="M7 4V2M13 4V2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
       Mon planning
     </a>
 
     <div class="nav-section">Communication</div>
-    <span class="nav-item disabled" aria-disabled="true">
+    <a routerLink="/coach/messagerie" routerLinkActive="active" class="nav-item">
       <svg viewBox="0 0 20 20" fill="none"><path d="M17 3H3C2.4 3 2 3.4 2 4V14C2 14.6 2.4 15 3 15H6L10 18L14 15H17C17.6 15 18 14.6 18 14V4C18 3.4 17.6 3 17 3Z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
       Messagerie
-      <span class="soon">Bientôt</span>
-    </span>
+    </a>
 
     <div class="nav-section">Compte</div>
-    <span class="nav-item disabled" aria-disabled="true">
+    <a routerLink="/coach/profil" routerLinkActive="active" class="nav-item">
       <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="4" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 17C3 14 6 12 10 12C14 12 17 14 17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
       Mon profil
-      <span class="soon">Bientôt</span>
-    </span>
+    </a>
   </nav>
 
   <div class="sidebar-user">
