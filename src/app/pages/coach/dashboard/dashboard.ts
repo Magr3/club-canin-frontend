@@ -1,0 +1,133 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { CourseService, CoachCourse } from '../../../core/course.service';
+import {
+  formatDayNumber,
+  formatMonthShort,
+  formatWeekday,
+  formatTime,
+} from '../../../core/course-format';
+
+/**
+ * Tableau de bord du coach (maquette 01_dashboard_coach), destination post-connexion d'un COACH.
+ * Alimenté par le seul GET /course/mine (planning scoped par le token) : prochaine séance + résumé de
+ * la semaine + liste des séances. Les cartes « participants » / « commentaires » de la maquette
+ * relèvent d'endpoints ultérieurs (ticket 19) : hors périmètre 21a, assumé.
+ */
+@Component({
+  selector: 'app-coach-dashboard',
+  templateUrl: './dashboard.html',
+  styleUrl: './dashboard.scss',
+})
+export class CoachDashboard {
+  private readonly courseService = inject(CourseService);
+
+  readonly courses = signal<CoachCourse[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal(false);
+
+  /**
+   * Séances à venir (date ≥ aujourd'hui), pour le tableau de bord. Le Contrat API garantit l'ordre
+   * croissant par date/heure mais PAS le filtre sur le futur : on filtre ici pour ne pas présenter une
+   * séance passée comme « prochaine ». L'ordre du serveur est conservé.
+   */
+  readonly upcoming = computed(() => {
+    const today = this.toIso(new Date());
+    return this.courses().filter((c) => c.date >= today);
+  });
+  readonly hasUpcoming = computed(() => this.upcoming().length > 0);
+  /** Prochaine séance : la première séance à venir. */
+  readonly nextSession = computed<CoachCourse | null>(() => this.upcoming()[0] ?? null);
+
+  /** Séances de la semaine courante (lun→dim), pour le résumé « Cette semaine ». */
+  readonly weekCourses = computed(() => {
+    const [from, to] = this.weekBounds();
+    return this.courses().filter((c) => c.date >= from && c.date <= to);
+  });
+  readonly weekCount = computed(() => this.weekCourses().length);
+  readonly weekInscrits = computed(() =>
+    this.weekCourses().reduce((sum, c) => sum + c.confirmedCount, 0),
+  );
+  readonly weekRemplissage = computed(() => {
+    const capacity = this.weekCourses().reduce((sum, c) => sum + c.maxParticipants, 0);
+    if (capacity === 0) {
+      return 0;
+    }
+    return Math.round((this.weekInscrits() / capacity) * 100);
+  });
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(false);
+    this.courseService.getMine().subscribe({
+      next: (list) => {
+        this.courses.set(list);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  // ── Helpers d'affichage (langage visuel repris de Maquette/coach/01_dashboard_coach.html) ──
+
+  dayNumber(course: CoachCourse): string {
+    return formatDayNumber(course.date);
+  }
+
+  monthShort(course: CoachCourse): string {
+    return formatMonthShort(course.date);
+  }
+
+  /** Sous-titre d'une séance : jour · horaire. */
+  subLine(course: CoachCourse): string {
+    return `${formatWeekday(course.date)} ${formatTime(course.startTime)} — ${formatTime(course.endTime)}`;
+  }
+
+  places(course: CoachCourse): string {
+    return `${course.confirmedCount}/${course.maxParticipants}`;
+  }
+
+  /** Classe couleur de l'occupation : complet (rouge), presque complet (corail), sinon vert. */
+  placesClass(course: CoachCourse): string {
+    if (course.confirmedCount >= course.maxParticipants) {
+      return 'sp-full';
+    }
+    if (course.confirmedCount >= course.maxParticipants - 1) {
+      return 'sp-low';
+    }
+    return 'sp-ok';
+  }
+
+  /** Largeur de la barre d'occupation, en %. */
+  fillPercent(course: CoachCourse): number {
+    if (course.maxParticipants === 0) {
+      return 0;
+    }
+    return Math.min(100, Math.round((course.confirmedCount / course.maxParticipants) * 100));
+  }
+
+  /** Bornes ISO (lundi, dimanche) de la semaine courante. */
+  private weekBounds(): [string, string] {
+    const now = new Date();
+    const offset = (now.getDay() + 6) % 7; // lundi = 0
+    const monday = new Date(now);
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(now.getDate() - offset);
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    return [this.toIso(monday), this.toIso(sunday)];
+  }
+
+  private toIso(d: Date): string {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+}
