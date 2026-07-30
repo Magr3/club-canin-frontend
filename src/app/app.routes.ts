@@ -21,6 +21,8 @@ import { CoachDashboard } from './pages/coach/dashboard/dashboard';
 import { CoachPlanning } from './pages/coach/planning/planning';
 import { CoachSeance } from './pages/coach/seance/seance';
 import { CoachProfil } from './pages/coach/profil/profil';
+import { AdminLayout } from './pages/admin/admin-layout/admin-layout';
+import { AdminDashboard } from './pages/admin/dashboard/dashboard';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -87,6 +89,20 @@ export const routes: Routes = [
       // Profilo del coach (21c) : lettura + modifica su GET/PUT /profile/me, sempre editabile
       // (nessun banner di sola-lettura : il coach non ha un caso «SUSPENDED»).
       { path: 'profil', component: CoachProfil },
+    ],
+  },
+  // Area admin: guscio con sidebar (AdminLayout) + router-outlet. Doppio guard: authGuard («loggato») e
+  // roleGuard('ADMIN') («quale ruolo»). Un membre qui è respinto verso /dashboard, un coach verso
+  // /coach/dashboard, un anonimo verso /connexion. Da 37a l'admin non è più superuser: il suo unico
+  // ingresso è /admin/*, e un suo tentativo su /dashboard o /coach/* lo riporta a /admin/dashboard.
+  // In 37a è attiva la sola dashboard (placeholder); le pagine 37b–37k si agganciano come figlie qui.
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [authGuard, roleGuard('ADMIN')],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: AdminDashboard },
     ],
   },
   { path: '**', component: Page404 },

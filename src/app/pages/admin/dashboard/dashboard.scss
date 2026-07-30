@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  padding: 32px 40px;
+}
+
+.page-head h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  color: #3e2415;
+  margin: 0;
+}
+.page-head .subtitle {
+  color: #9a9890;
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+
+.placeholder {
+  margin-top: 32px;
+  padding: 40px;
+  border: 1px dashed rgba(107, 66, 38, 0.15);
+  border-radius: 12px;
+  color: #9a9890;
+  text-align: center;
+}

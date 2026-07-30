@@ -74,6 +74,12 @@ describe('Connexion — redirect post-login', () => {
     expect(nav).toHaveBeenCalledWith('/dashboard');
   });
 
+  it('envoie un admin vers /admin/dashboard', () => {
+    mount();
+    const nav = login('ADMIN');
+    expect(nav).toHaveBeenCalledWith('/admin/dashboard');
+  });
+
   it('donne la priorité à un returnUrl explicite, même pour un coach', () => {
     mount('/coach/dashboard/deep');
     const nav = login('COACH');
