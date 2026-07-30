@@ -45,8 +45,9 @@ export class Connexion {
 
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      // Redirect differenziato per ruolo (homeForRole: COACH→/coach/dashboard, altrimenti /dashboard),
-      // stessa fonte usata dal roleGuard. Un returnUrl esplicito (deep-link) resta prioritario.
+      // Redirect differenziato per ruolo (homeForRole: COACH→/coach/dashboard, ADMIN→/admin/dashboard,
+      // altrimenti /dashboard), stessa fonte usata dal roleGuard. Un returnUrl esplicito (deep-link)
+      // resta prioritario.
       next: (profile) => this.router.navigateByUrl(this.returnUrl ?? homeForRole(profile.role)),
       error: (err) => {
         this.submitting.set(false);

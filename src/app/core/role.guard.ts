@@ -3,15 +3,30 @@ import { CanActivateFn, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from './auth.service';
 
-/** Home di un utente secondo il suo ruolo: il coach ha la propria casa, tutti gli altri l'area membre. */
+/** Home di un utente secondo il suo ruolo: coach e admin hanno la propria casa, il membre l'area réservée. */
 export function homeForRole(role: Role | null): string {
-  return role === 'COACH' ? '/coach/dashboard' : '/dashboard';
+  switch (role) {
+    case 'COACH':
+      return '/coach/dashboard';
+    case 'ADMIN':
+      return '/admin/dashboard';
+    default:
+      return '/dashboard';
+  }
 }
 
 /**
  * Guard parametrico sul ruolo atteso. `authGuard` risponde a «loggato sì/no»; questo aggiunge «quale
  * ruolo». Un anonimo va a /connexion (con returnUrl); un loggato del ruolo sbagliato è rimandato alla
  * propria home. Il ruolo è recuperato da AuthService (da /profile/me se ignoto dopo un hard-reload).
+ *
+ * Niente clausola superuser: solo `role === expected` passa. In 21a l'admin passava qualunque area
+ * perché non aveva un'area FE propria — homeForRole(ADMIN) rientrava nell'area membre, che l'avrebbe
+ * respinto di nuovo: redirect infinito. Da 37a l'admin ha `/admin/*` (e homeForRole(ADMIN) =
+ * /admin/dashboard), quindi la premessa è caduta: l'admin è confinato alla sua casa e un suo ingresso
+ * in /dashboard o /coach/* viene rediretto verso /admin/dashboard (raggiungibile via roleGuard('ADMIN'),
+ * dove `role === expected`: nessun rimbalzo). Scelta voluta — l'admin non ha cani né prenotazioni:
+ * l'area membre gli darebbe 403 su ogni pannello.
  */
 export function roleGuard(expected: Role): CanActivateFn {
   return (_route, state) => {
@@ -24,11 +39,7 @@ export function roleGuard(expected: Role): CanActivateFn {
 
     return auth.ensureRole().pipe(
       map((role) => {
-        // L'admin passa qualunque area. Non è una scorciatoia: l'admin non ha un'area FE dedicata
-        // (nessun /admin/*), quindi respingerlo sia dall'area membre sia da quella coach lo lascerebbe
-        // senza destinazione — homeForRole(ADMIN) rientra nell'area membre, che lo respingerebbe di
-        // nuovo: redirect infinito. Il giorno in cui nasce /admin/*, questa clausola va rivista.
-        if (role === expected || role === 'ADMIN') {
+        if (role === expected) {
           return true;
         }
         return router.createUrlTree([homeForRole(role)]);
