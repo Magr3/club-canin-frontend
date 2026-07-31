@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import {
@@ -61,6 +62,15 @@ export class AdminSeancesListe {
 
   readonly filter = signal<SeanceFilter>('toutes');
   readonly search = signal('');
+
+  /** Séance ciblée par le flux d'annulation (dialog ouvert), ou `null` (dialog fermé). */
+  readonly cancelTarget = signal<AdminCourseItem | null>(null);
+  /** PUT d'annulation en vol : verrouille les boutons du dialog. */
+  readonly cancelling = signal(false);
+  /** Riscontro reale (dal 30) : le prenotazioni annullate a cascata restituite dal PUT, o `null` avant. */
+  readonly cancelResult = signal<number | null>(null);
+  /** Message d'échec de l'annulation (409 séance passée, ou erreur générique). */
+  readonly cancelError = signal<string | null>(null);
 
   /** Oggi in formato ISO (YYYY-MM-DD), per il confronto lessicografico con `date`. */
   private readonly today = new Date().toLocaleDateString('en-CA');
@@ -129,10 +139,58 @@ export class AdminSeancesListe {
   }
 
   /**
-   * Azione «Annuler» di una riga : il flusso di conferma con cascata (dialog + PUT /course/{id}) è il
-   * deliverable del ticket 37h, che si aggancia qui. Seam volutamente vuoto in 37f (lista sola lettura).
+   * Azione «Annuler» di una riga : apre il dialog di conferma con cascata (ticket 37h). Mostra prima
+   * l'impatto (`confirmedCount` della séance, dal 34) e conferma solo dopo. Reset dell'esito/errore d'una
+   * eventuale annulation précédente.
    */
-  annuler(_course: AdminCourseItem): void {}
+  annuler(course: AdminCourseItem): void {
+    this.cancelResult.set(null);
+    this.cancelError.set(null);
+    this.cancelTarget.set(course);
+  }
+
+  /** Ferme le dialog d'annulation (renonciation avant confirmation, ou après avoir lu le riscontro/erreur). */
+  closeCancel(): void {
+    this.cancelTarget.set(null);
+    this.cancelResult.set(null);
+    this.cancelError.set(null);
+  }
+
+  /**
+   * Confirme l'annulation : `PUT /course/{id}` avec `CANCELLED` (cascade du 30). En 200 on affiche le riscontro
+   * **réel** (`cancelledReservations`, pas le `confirmedCount` de la preview) et on met la ligne à jour sur place
+   * (statut «Annulé», occupation vidée) — sans naviguer. En 409 (séance déjà passée) on montre le message dédié
+   * et rien ne change.
+   */
+  confirmCancel(): void {
+    const target = this.cancelTarget();
+    if (target === null || this.cancelling()) {
+      return;
+    }
+    this.cancelling.set(true);
+    this.cancelError.set(null);
+    this.courseService.cancelCourse(target).subscribe({
+      next: (result) => {
+        this.cancelling.set(false);
+        this.cancelResult.set(result.cancelledReservations);
+        // La séance passe «Annulé» et son occupation est vidée (les CONFIRMED sont désormais CANCELLED).
+        this.courses.update((list) =>
+          list.map((c) =>
+            c.id === target.id ? { ...c, courseStatus: 'CANCELLED', confirmedCount: 0 } : c,
+          ),
+        );
+      },
+      error: (err: HttpErrorResponse) => {
+        this.cancelling.set(false);
+        // Sur 409 (séance passée) on affiche le message dédié du backend (ApiError), avec repli local si absent.
+        this.cancelError.set(
+          err.status === 409
+            ? (err.error?.message ?? `Annulation impossible : la séance #${target.id} est déjà passée.`)
+            : "L'annulation a échoué. Veuillez réessayer.",
+        );
+      },
+    });
+  }
 
   // ── Helpers d'affichage (langage visuel repris de la maquette 04) ──
 

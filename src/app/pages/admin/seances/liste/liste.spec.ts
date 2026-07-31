@@ -185,6 +185,90 @@ describe('AdminSeancesListe', () => {
     expect(btn?.disabled).toBe(true);
   });
 
+  // ── Flux d'annulation avec cascade (37h) ──
+
+  /** Ouvre le dialog d'annulation en cliquant le bouton « Annuler » de la (première) ligne. */
+  function openCancel(): void {
+    (
+      (fixture.nativeElement as HTMLElement).querySelector('.action-btn-danger') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+  }
+
+  /** Confirme l'annulation dans le dialog (clic « Confirmer »). */
+  function confirmCancel(): void {
+    ((fixture.nativeElement as HTMLElement).querySelector('.btn-danger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+  }
+
+  it('le dialog affiche le nombre de réservations confirmées (confirmedCount) avant le PUT', () => {
+    fixture.detectChanges();
+    flush([course({ id: 12, confirmedCount: 3, maxParticipants: 8 })]);
+
+    openCancel();
+
+    expect(text()).toContain('3 réservations');
+    // Aucun PUT tant qu'on n'a pas confirmé.
+    httpMock.expectNone(`${api}/course/12`);
+  });
+
+  it('confirmer envoie PUT CANCELLED et affiche le riscontro réel (cancelledReservations)', () => {
+    fixture.detectChanges();
+    flush([course({ id: 12, confirmedCount: 3 })]);
+
+    openCancel();
+    confirmCancel();
+
+    const req = httpMock.expectOne(`${api}/course/12`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body.courseStatus).toBe('CANCELLED');
+    req.flush({ id: 12, courseStatus: 'CANCELLED', cancelledReservations: 3 });
+    fixture.detectChanges();
+
+    expect(text()).toContain('Séance annulée');
+    expect(text()).toContain('3 réservations annulées');
+  });
+
+  it('affiche la valeur POST (réelle) quand elle diffère du confirmedCount de la preview', () => {
+    fixture.detectChanges();
+    flush([course({ id: 12, confirmedCount: 5 })]);
+
+    openCancel();
+    // La preview annonce 5.
+    expect(text()).toContain('5 réservations');
+
+    confirmCancel();
+    httpMock
+      .expectOne(`${api}/course/12`)
+      .flush({ id: 12, courseStatus: 'CANCELLED', cancelledReservations: 2 });
+    fixture.detectChanges();
+
+    // Le riscontro montre la valeur réelle (2), pas la preview (5).
+    expect(text()).toContain('2 réservations annulées');
+    expect(text()).not.toContain('5 réservations annulées');
+  });
+
+  it('409 (séance passée) affiche le message dédié et ne change pas la ligne', () => {
+    fixture.detectChanges();
+    flush([course({ id: 12, confirmedCount: 3, courseStatus: 'OPEN' })]);
+
+    openCancel();
+    confirmCancel();
+
+    httpMock
+      .expectOne(`${api}/course/12`)
+      .flush(
+        { message: 'Annulation impossible : la séance #12 est déjà passée.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    fixture.detectChanges();
+
+    expect(text()).toContain('la séance #12 est déjà passée');
+    // La ligne reste inchangée : toujours « Ouvert », occupation 3/8.
+    expect(text()).toContain('Ouvert');
+    expect(text()).toContain('3/8');
+  });
+
   it('affiche un message d’erreur si le chargement échoue', () => {
     fixture.detectChanges();
     // course-type/list résout d'abord ; l'erreur sur course/list fait échouer le forkJoin sans
