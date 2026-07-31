@@ -1,0 +1,110 @@
+<div class="topbar">
+  <h1>Chiens</h1>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="state-msg">Chargement des chiens…</p>
+  } @else if (error()) {
+    <p class="state-msg state-error">
+      Impossible de charger les chiens.
+      <button type="button" class="link-retry" (click)="load()">Réessayer</button>
+    </p>
+  } @else {
+    <div class="toolbar">
+      <input
+        #searchBox
+        class="search-box"
+        type="text"
+        placeholder="Rechercher par nom, race, propriétaire…"
+        (input)="onSearch(searchBox.value)"
+      />
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'tous'"
+        (click)="setFilter('tous')"
+      >
+        Tous
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'chiot'"
+        (click)="setFilter('chiot')"
+      >
+        Chiots (&lt; 5 mois)
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'junior'"
+        (click)="setFilter('junior')"
+      >
+        Juniors (5 mois – 2 ans)
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'adulte'"
+        (click)="setFilter('adulte')"
+      >
+        Adultes (2 ans +)
+      </button>
+      <span class="count-label">
+        {{ filtered().length }} chien{{ filtered().length > 1 ? 's' : '' }}
+      </span>
+    </div>
+
+    <div class="table-card">
+      @if (hasDogs()) {
+        <table>
+          <thead>
+            <tr>
+              <th>Chien</th>
+              <th>Sexe</th>
+              <th>Âge</th>
+              <th>Catégorie</th>
+              <th>Propriétaire</th>
+              <th>Notes médicales</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (dog of filtered(); track dog.id) {
+              <tr>
+                <td>
+                  <div class="dog-cell">
+                    <div class="dog-avatar" [class]="dogAvatarClass(dog)">{{ dogInitial(dog) }}</div>
+                    <div>
+                      <div class="dog-name">{{ dog.name }}</div>
+                      <div class="dog-race">{{ dog.breed.name }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ sexLabel(dog) }}</td>
+                <td>{{ age(dog) }}</td>
+                <td><span class="badge" [class]="categoryClass(dog)">{{ categoryLabel(dog) }}</span></td>
+                <td>
+                  <a class="owner-link" [routerLink]="['/admin/adherents', dog.owner.id]">
+                    {{ ownerName(dog) }}
+                  </a>
+                </td>
+                <td class="medical-note">{{ dog.medicalNotes || '—' }}</td>
+                <td>
+                  <!-- Sola lettura (37j) : seule la consultation. Modifier/Supprimer de la maquette ne sont
+                       pas proposés — l'admin ne modifie ni ne supprime un chien (RGPD delete = axe D6). -->
+                  <div class="actions-cell">
+                    <a class="action-btn" [routerLink]="['/admin/chiens', dog.id]" title="Voir">Voir</a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="state-msg empty">Aucun chien ne correspond à ce filtre.</p>
+      }
+    </div>
+  }
+</div>

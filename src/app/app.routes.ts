@@ -31,6 +31,8 @@ import { AdminAdherentsFormulaire } from './pages/admin/adherents/formulaire/for
 import { AdminCoachsListe } from './pages/admin/coachs/liste/liste';
 import { AdminCoachsFiche } from './pages/admin/coachs/fiche/fiche';
 import { AdminCoachsFormulaire } from './pages/admin/coachs/formulaire/formulaire';
+import { AdminChiensListe } from './pages/admin/chiens/liste/liste';
+import { AdminChiensFiche } from './pages/admin/chiens/fiche/fiche';
 import { AdminReservationsListe } from './pages/admin/reservations/liste/liste';
 import { AdminProfil } from './pages/admin/profil/profil';
 import { authGuard } from './core/auth.guard';
@@ -120,6 +122,11 @@ export const routes: Routes = [
       { path: 'adherents/nouveau', component: AdminAdherentsFormulaire },
       { path: 'adherents/:id/modifier', component: AdminAdherentsFormulaire },
       { path: 'adherents/:id', component: AdminAdherentsFiche },
+      // Chiens : liste (maq 11) et fiche detail (maq 11b), en lecture seule (37j). Alimentées par la
+      // superficie cani admin du ticket 33 (GET /dog/list, GET /dog/detail/{id}). Le lien propriétaire
+      // pointe vers la fiche adhérent (/admin/adherents/:id, 37c).
+      { path: 'chiens', component: AdminChiensListe },
+      { path: 'chiens/:id', component: AdminChiensFiche },
       // Coachs : liste (maq 06), fiche detail + planning (maq 06b), formulaire création/modification (37e).
       // Même ordre impératif : `nouveau` et `:id/modifier` (littéraux) AVANT `:id`, sinon « nouveau »
       // matcherait le paramètre `:id`.

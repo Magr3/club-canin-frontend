@@ -1,0 +1,227 @@
+:host {
+  display: block;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  height: 64px;
+  background: rgba(253, 246, 227, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--anthracite);
+  }
+}
+
+/* ===== Content ===== */
+.content {
+  padding: 32px 40px;
+}
+.state-msg {
+  color: var(--text-body);
+  font-size: 14px;
+  padding: 24px 0;
+}
+.state-error {
+  color: #791f1f;
+}
+.link-retry {
+  background: none;
+  border: none;
+  color: var(--amber-dark);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ===== Toolbar (recherche + filtres) ===== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.search-box {
+  flex: 1;
+  max-width: 320px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--anthracite);
+  outline: none;
+  background: var(--white);
+}
+.filter-pill {
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  color: var(--text-body);
+  background: var(--white);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--amber);
+  }
+  &.active {
+    background: var(--amber);
+    color: var(--white);
+    border-color: var(--amber);
+  }
+}
+.count-label {
+  font-size: 12px;
+  color: var(--text-muted, #9a9890);
+  margin-left: auto;
+}
+
+/* ===== Tableau ===== */
+.table-card {
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted, #9a9890);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--anthracite);
+  border-bottom: 1px solid var(--border);
+}
+tr:last-child td {
+  border-bottom: none;
+}
+tbody tr:hover {
+  background: var(--cream);
+}
+
+/* ===== Cellule chien (avatar + nom + race) ===== */
+.dog-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dog-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.dog-avatar-f {
+  background: #fbeaf0;
+  color: #72243e;
+}
+.dog-avatar-m {
+  background: #e6f1fb;
+  color: #0c447c;
+}
+.dog-name {
+  font-weight: 500;
+}
+.dog-race {
+  font-size: 11px;
+  color: var(--text-muted, #9a9890);
+}
+
+/* ===== Badges de catégorie (dérivés de l'âge, maquette 11) ===== */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.badge-chiot {
+  background: var(--green-light);
+  color: #5a8f4e;
+}
+.badge-junior {
+  background: var(--amber-light);
+  color: var(--amber-dark);
+}
+.badge-adulte {
+  background: #eeedfe;
+  color: #534ab7;
+}
+
+/* ===== Propriétaire ===== */
+.owner-link {
+  color: #378add;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ===== Notes médicales ===== */
+.medical-note {
+  font-size: 12px;
+  color: var(--text-muted, #9a9890);
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== Actions ===== */
+.actions-cell {
+  display: flex;
+  gap: 6px;
+}
+.action-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  background: var(--white);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-body);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--amber);
+    background: var(--amber-light);
+  }
+}
+
+.empty {
+  text-align: center;
+}
