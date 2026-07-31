@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -135,10 +135,15 @@ export class CourseService {
 
   /**
    * Tutte le séance nella vista di gestione dell'admin (passate e future, ogni stato), ordinate per
-   * data/ora decrescente dal server. ADMIN: 403 se autenticato non-admin, 401 se anonimo.
+   * data/ora decrescente dal server. Con `coachId` restringe al planning di quel coach (fiche coach, 37e) :
+   * tutte le sue séance, passate e future, ogni stato. ADMIN: 403 se autenticato non-admin, 401 se anonimo.
    */
-  getAdminList(): Observable<AdminCourseItem[]> {
-    return this.http.get<AdminCourseItem[]>(`${this.api}/course/list`);
+  getAdminList(filters: { coachId?: number } = {}): Observable<AdminCourseItem[]> {
+    let params = new HttpParams();
+    if (filters.coachId !== undefined) {
+      params = params.set('coachId', filters.coachId);
+    }
+    return this.http.get<AdminCourseItem[]>(`${this.api}/course/list`, { params });
   }
 
   /** I tipi di corso referenziali (endpoint pubblico), per le card «Types de cours». */

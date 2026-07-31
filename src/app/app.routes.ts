@@ -28,6 +28,9 @@ import { AdminSeancesFormulaire } from './pages/admin/seances/formulaire/formula
 import { AdminAdherentsListe } from './pages/admin/adherents/liste/liste';
 import { AdminAdherentsFiche } from './pages/admin/adherents/fiche/fiche';
 import { AdminAdherentsFormulaire } from './pages/admin/adherents/formulaire/formulaire';
+import { AdminCoachsListe } from './pages/admin/coachs/liste/liste';
+import { AdminCoachsFiche } from './pages/admin/coachs/fiche/fiche';
+import { AdminCoachsFormulaire } from './pages/admin/coachs/formulaire/formulaire';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -115,6 +118,13 @@ export const routes: Routes = [
       { path: 'adherents/nouveau', component: AdminAdherentsFormulaire },
       { path: 'adherents/:id/modifier', component: AdminAdherentsFormulaire },
       { path: 'adherents/:id', component: AdminAdherentsFiche },
+      // Coachs : liste (maq 06), fiche detail + planning (maq 06b), formulaire création/modification (37e).
+      // Même ordre impératif : `nouveau` et `:id/modifier` (littéraux) AVANT `:id`, sinon « nouveau »
+      // matcherait le paramètre `:id`.
+      { path: 'coachs', component: AdminCoachsListe },
+      { path: 'coachs/nouveau', component: AdminCoachsFormulaire },
+      { path: 'coachs/:id/modifier', component: AdminCoachsFormulaire },
+      { path: 'coachs/:id', component: AdminCoachsFiche },
       // Lista séance con storico + card «Types de cours» (37f). Le rotte del form (37g) e il flusso
       // d'annullamento (37h) si agganciano da qui via /admin/seances/nouvelle e /:id/modifier.
       { path: 'seances', component: AdminSeancesListe },
