@@ -78,6 +78,43 @@ export type SeanceParticipants = {
   participants: SeanceParticipant[];
 };
 
+/**
+ * Un coach nella lista referenziale d'assegnazione (GET /coach/list, `@IsAdmin`, ticket 16). `status`
+ * distingue gli assegnabili (`ACTIVE`) dai disattivati (`INACTIVE`) : il form del planning popola il select
+ * coi soli `ACTIVE` — un `INACTIVE` assegnato lato server risponde 422.
+ */
+export type CoachOption = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  status: 'ACTIVE' | 'INACTIVE';
+};
+
+/**
+ * Il payload di pianificazione di una séance (POST /course, PUT /course/{id}). `courseType` e `coach` sono
+ * riferimenti per id ; il `courseStatus` in pianificazione è ristretto a `OPEN`/`COMPLETED` (l'annullamento
+ * — cascata del 30 — è deferito al 37h). In modifica il server preserva `courseType`.
+ */
+export type CoursePayload = {
+  courseType: { id: number };
+  coach: { id: number };
+  date: string;
+  startTime: string;
+  endTime: string;
+  maxParticipants: number;
+  courseStatus: CourseStatus;
+};
+
+/**
+ * La risposta di POST/PUT /course (contratto 34/30) : lo stato risultante e il numero di prenotazioni
+ * annullate a cascata (`0` per un update non-annullante ; ≠ 0 solo per l'annullamento del 37h).
+ */
+export type CourseMutationResult = {
+  id: number;
+  courseStatus: CourseStatus;
+  cancelledReservations: number;
+};
+
 @Injectable({ providedIn: 'root' })
 export class CourseService {
   private readonly http = inject(HttpClient);
@@ -107,5 +144,24 @@ export class CourseService {
   /** I tipi di corso referenziali (endpoint pubblico), per le card «Types de cours». */
   getTypes(): Observable<AdminCourseTypeItem[]> {
     return this.http.get<AdminCourseTypeItem[]>(`${this.api}/course-type/list`);
+  }
+
+  /** I coach assegnabili (referenziale admin). Il chiamante filtra i `status == 'ACTIVE'`. 403 se non-admin. */
+  getCoaches(): Observable<CoachOption[]> {
+    return this.http.get<CoachOption[]>(`${this.api}/coach/list`);
+  }
+
+  /** Crea una séance (POST /course → 201). 422 se il coach è `INACTIVE`, 403 se non-admin. */
+  createCourse(payload: CoursePayload): Observable<CourseMutationResult> {
+    return this.http.post<CourseMutationResult>(`${this.api}/course`, payload);
+  }
+
+  /**
+   * Modifica una séance (PUT /course/{id} → 200). Il server preserva `courseType` ; qui non si annulla
+   * (`courseStatus` resta `OPEN`/`COMPLETED`), quindi `cancelledReservations` è sempre `0`. 422 su coach
+   * `INACTIVE`.
+   */
+  updateCourse(id: number, payload: CoursePayload): Observable<CourseMutationResult> {
+    return this.http.put<CourseMutationResult>(`${this.api}/course/${id}`, { id, ...payload });
   }
 }

@@ -6,7 +6,7 @@ import {
   AdminCourseTypeItem,
   CourseService,
 } from '../../../../core/course.service';
-import { formatTime, occupancyClass, variantOf } from '../../../../core/course-format';
+import { ageLabel, formatTime, occupancyClass, variantOf } from '../../../../core/course-format';
 
 /** I quattro filtri della barra (maq 04) : «Toutes / À venir / Passées / Complètes». */
 type SeanceFilter = 'toutes' | 'avenir' | 'passees' | 'completes';
@@ -74,7 +74,7 @@ export class AdminSeancesListe {
     return this.types().map((type) => ({
       type,
       variant: variantOf(type.name),
-      ageLabel: this.ageLabel(type),
+      ageLabel: ageLabel(type.ageMin, type.ageMax),
       count: counts[type.id] ?? 0,
     }));
   });
@@ -135,13 +135,6 @@ export class AdminSeancesListe {
   annuler(_course: AdminCourseItem): void {}
 
   // ── Helpers d'affichage (langage visuel repris de la maquette 04) ──
-
-  /** Tranche d'âge : «6 – 24 mois», oppure «6 mois et plus» quando `ageMax` è null. */
-  private ageLabel(type: AdminCourseTypeItem): string {
-    return type.ageMax === null
-      ? `${type.ageMin} mois et plus`
-      : `${type.ageMin} – ${type.ageMax} mois`;
-  }
 
   /** "2026-03-29" → "Sam. 29 mars" (jour abrégé + jour + mois, sans année, comme la maquette). */
   rowDate(course: AdminCourseItem): string {
