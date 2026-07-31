@@ -24,6 +24,7 @@ import { CoachProfil } from './pages/coach/profil/profil';
 import { AdminLayout } from './pages/admin/admin-layout/admin-layout';
 import { AdminDashboard } from './pages/admin/dashboard/dashboard';
 import { AdminSeancesListe } from './pages/admin/seances/liste/liste';
+import { AdminSeancesFormulaire } from './pages/admin/seances/formulaire/formulaire';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -107,6 +108,10 @@ export const routes: Routes = [
       // Lista séance con storico + card «Types de cours» (37f). Le rotte del form (37g) e il flusso
       // d'annullamento (37h) si agganciano da qui via /admin/seances/nouvelle e /:id/modifier.
       { path: 'seances', component: AdminSeancesListe },
+      // Formulaire de planification (37g) : création et modification d'une séance (maquette 05).
+      // `nouvelle` avant `:id/modifier` (sinon «nouvelle» matcherait le paramètre `:id`).
+      { path: 'seances/nouvelle', component: AdminSeancesFormulaire },
+      { path: 'seances/:id/modifier', component: AdminSeancesFormulaire },
     ],
   },
   { path: '**', component: Page404 },

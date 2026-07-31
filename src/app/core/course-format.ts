@@ -10,6 +10,15 @@ export function formatTime(time: string): string {
 }
 
 /**
+ * Tranche d'âge d'un type de cours : «6 – 24 mois», ou «6 mois et plus» quand `ageMax` est `null` (pas de
+ * limite supérieure). Unica sorgente della formattazione, condivisa dalla lista séance admin (cartes «Types
+ * de cours») e dal formulaire de planification (age-preview en lecture seule).
+ */
+export function ageLabel(ageMin: number, ageMax: number | null): string {
+  return ageMax === null ? `${ageMin} mois et plus` : `${ageMin} – ${ageMax} mois`;
+}
+
+/**
  * Classe couleur de l'occupation d'une séance : complet (sp-full), presque complet (sp-low), sinon
  * sp-ok. Partagée par le tableau de bord et le planning du coach (mêmes seuils, même charte).
  */

@@ -1,0 +1,139 @@
+<div class="topbar">
+  <a routerLink="/admin/seances" class="back-btn" aria-label="Retour à la liste des séances">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="#6B4226" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <h1>{{ isEdit() ? 'Modifier une séance' : 'Planifier une séance' }}</h1>
+  <span class="topbar-breadcrumb">
+    Cours &amp; Séances &rsaquo; <span>{{ isEdit() ? 'Modification' : 'Nouvelle séance' }}</span>
+  </span>
+</div>
+
+<div class="content">
+  <div class="info-callout">
+    <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#378ADD" stroke-width="1.5"/><path d="M10 9V14" stroke="#378ADD" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="6.5" r="1" fill="#378ADD"/></svg>
+    <p>
+      Ce formulaire gère la planification (ouverture, remplissage). L'<strong>annulation</strong> d'une
+      séance — qui annule les réservations en cascade — se fait depuis la liste, avec confirmation.
+    </p>
+  </div>
+
+  @if (error()) {
+    <div class="alert-error">{{ error() }}</div>
+  }
+
+  @if (blocked()) {
+    <a routerLink="/admin/seances" class="btn-ghost">Retour à la liste</a>
+  } @else {
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-card">
+      <div class="form-title">Type et détails du cours</div>
+      <div class="required-hint"><span>*</span> Champs obligatoires</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="courseType">Type de cours <span class="required">*</span></label>
+          <select id="courseType" class="form-select" formControlName="courseTypeId">
+            <option [ngValue]="null">Sélectionner un type</option>
+            @for (type of types(); track type.id) {
+              <option [ngValue]="type.id">{{ type.name }}</option>
+            }
+          </select>
+          @if (isEdit()) {
+            <span class="form-hint">Le type de cours n'est pas modifiable après création.</span>
+          }
+          @if (agePreviewLabel()) {
+            <div class="age-preview">
+              <div class="age-preview-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="white" stroke-width="1.4"/><path d="M10 6.5V10.5" stroke="white" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="13.5" r="0.7" fill="white"/></svg></div>
+              <div class="age-preview-text">
+                <h4>Tranche d'âge : {{ agePreviewLabel() }}</h4>
+                <p>Contrainte d'âge portée par le type de cours (lecture seule).</p>
+              </div>
+            </div>
+          }
+          @if (form.controls.courseTypeId.touched && form.controls.courseTypeId.invalid) {
+            <div class="field-error">Veuillez sélectionner un type de cours.</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="maxParticipants">Nombre de places max <span class="required">*</span></label>
+          <input id="maxParticipants" class="form-input" type="number" min="1" formControlName="maxParticipants" />
+          @if (form.controls.maxParticipants.touched && form.controls.maxParticipants.invalid) {
+            <div class="field-error">Le nombre de places doit être d'au moins 1.</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">Date et horaire</div>
+      <div class="form-desc">Définissez le créneau de la séance.</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="date">Date <span class="required">*</span></label>
+          <input id="date" class="form-input" type="date" formControlName="date" />
+          @if (form.controls.date.touched && form.controls.date.invalid) {
+            <div class="field-error">La date est obligatoire.</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="statut">Statut</label>
+          <select id="statut" class="form-select" formControlName="courseStatus">
+            <option value="OPEN">Ouvert aux inscriptions</option>
+            <option value="COMPLETED">Terminé</option>
+          </select>
+          <span class="form-hint">L'annulation se fait depuis la liste des séances.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="startTime">Heure de début <span class="required">*</span></label>
+          <input id="startTime" class="form-input" type="time" formControlName="startTime" />
+          @if (form.controls.startTime.touched && form.controls.startTime.invalid) {
+            <div class="field-error">L'heure de début est obligatoire.</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="endTime">Heure de fin <span class="required">*</span></label>
+          <input id="endTime" class="form-input" type="time" formControlName="endTime" />
+          @if (form.controls.endTime.touched && form.controls.endTime.invalid) {
+            <div class="field-error">L'heure de fin est obligatoire.</div>
+          } @else if (form.hasError('timeOrder') && form.controls.endTime.touched) {
+            <div class="field-error">L'heure de fin doit être postérieure à l'heure de début.</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">Coach assigné</div>
+      <div class="form-desc">Sélectionnez le moniteur qui animera cette séance.</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="coach">Coach <span class="required">*</span></label>
+          <select id="coach" class="form-select" formControlName="coachId">
+            <option [ngValue]="null">Sélectionner un coach</option>
+            @for (coach of activeCoaches(); track coach.id) {
+              <option [ngValue]="coach.id">{{ coach.firstName }} {{ coach.lastName }}</option>
+            }
+          </select>
+          <span class="form-hint">Seuls les coachs actifs sont assignables.</span>
+          @if (form.controls.coachId.touched && form.controls.coachId.invalid) {
+            <div class="field-error">Veuillez sélectionner un coach.</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a routerLink="/admin/seances" class="btn-ghost">Annuler</a>
+      <button type="submit" class="btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Enregistrement…' : isEdit() ? 'Enregistrer les modifications' : 'Publier la séance' }}
+      </button>
+    </div>
+  </form>
+  }
+</div>
