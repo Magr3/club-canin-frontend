@@ -2,7 +2,10 @@ type Sex = "MALE" | "FEMALE";
 
 type MemberStatus = "ACTIVE" | "SUSPENDED" | "BANNED";
 
-type CourseStatus = "OPEN" | "FULL" | "COMPLETED" | "CANCELLED";
+// Ciclo di vita gestionale del corso, deciso manualmente dall'admin (ADR-0004): la pienezza NON è uno
+// stato ma un fatto derivato (confirmedCount >= maxParticipants), quindi niente FULL. Rispecchia l'enum
+// backend CourseStatus (OPEN/COMPLETED/CANCELLED).
+type CourseStatus = "OPEN" | "COMPLETED" | "CANCELLED";
 
 type ReservationStatus = "CONFIRMED" | "CANCELLED";
 

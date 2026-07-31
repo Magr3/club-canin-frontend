@@ -23,6 +23,7 @@ import { CoachSeance } from './pages/coach/seance/seance';
 import { CoachProfil } from './pages/coach/profil/profil';
 import { AdminLayout } from './pages/admin/admin-layout/admin-layout';
 import { AdminDashboard } from './pages/admin/dashboard/dashboard';
+import { AdminSeancesListe } from './pages/admin/seances/liste/liste';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -103,6 +104,9 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminDashboard },
+      // Lista séance con storico + card «Types de cours» (37f). Le rotte del form (37g) e il flusso
+      // d'annullamento (37h) si agganciano da qui via /admin/seances/nouvelle e /:id/modifier.
+      { path: 'seances', component: AdminSeancesListe },
     ],
   },
   { path: '**', component: Page404 },

@@ -2,10 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogueService } from '../../../core/catalogue.service';
 import { AuthService } from '../../../core/auth.service';
-import { formatTime } from '../../../core/course-format';
-
-/** Variante colore del blocco corso (classi CSS cb-*), sul modello della maquette catalogue-cours. */
-type Variant = 'chiot' | 'educ' | 'social' | 'sport' | 'dressage' | 'adulte' | 'default';
+import { formatTime, variantOf, Variant } from '../../../core/course-format';
 
 /** Séance raggruppate per giorno (vista « Liste »). */
 type Day = { date: string; label: string; items: CatalogueItem[] };
@@ -15,22 +12,9 @@ type LegendEntry = { name: string; variant: Variant };
 
 const STATUS_LABELS: Record<CourseStatus, string> = {
   OPEN: 'Ouvert',
-  FULL: 'Complet',
   COMPLETED: 'Terminé',
   CANCELLED: 'Annulé',
 };
-
-/** Deduce la variante colore dal nome del tipo di corso (fallback neutro). */
-function variantOf(typeName: string): Variant {
-  const n = typeName.toLowerCase();
-  if (n.includes('chiot')) return 'chiot';
-  if (n.includes('adulte')) return 'adulte';
-  if (n.includes('éduc') || n.includes('educ')) return 'educ';
-  if (n.includes('social')) return 'social';
-  if (n.includes('agility') || n.includes('sport') || n.includes('parcours')) return 'sport';
-  if (n.includes('dressage')) return 'dressage';
-  return 'default';
-}
 
 /**
  * Catalogue public des séances (vue « Liste » groupée par jour).
