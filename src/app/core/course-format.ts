@@ -52,3 +52,21 @@ export function formatWeekday(iso: string): string {
   const weekday = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', { weekday: 'long' });
   return weekday.charAt(0).toUpperCase() + weekday.slice(1);
 }
+
+/** Variante colore del tipo di corso (classi CSS per pastille/blocchi), sul modello delle maquette. */
+export type Variant = 'chiot' | 'educ' | 'social' | 'sport' | 'dressage' | 'adulte' | 'default';
+
+/**
+ * Deduce la variante colore dal nome del tipo di corso (fallback neutro). Condivisa dal catalogue public
+ * e dalla lista séance admin: unica sorgente della corrispondenza nome → colore.
+ */
+export function variantOf(typeName: string): Variant {
+  const n = typeName.toLowerCase();
+  if (n.includes('chiot')) return 'chiot';
+  if (n.includes('adulte')) return 'adulte';
+  if (n.includes('éduc') || n.includes('educ')) return 'educ';
+  if (n.includes('social')) return 'social';
+  if (n.includes('agility') || n.includes('sport') || n.includes('parcours')) return 'sport';
+  if (n.includes('dressage')) return 'dressage';
+  return 'default';
+}

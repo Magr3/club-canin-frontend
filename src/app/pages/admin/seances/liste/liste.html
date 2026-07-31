@@ -1,0 +1,145 @@
+<div class="topbar">
+  <h1>Cours &amp; Séances</h1>
+  <div class="topbar-btns">
+    <button type="button" class="btn-outline" disabled title="Gestion des types de cours à venir">
+      Nouveau type de cours
+    </button>
+    <a routerLink="/admin/seances/nouvelle" class="btn-primary">Planifier une séance</a>
+  </div>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="state-msg">Chargement des séances…</p>
+  } @else if (error()) {
+    <p class="state-msg state-error">
+      Impossible de charger les séances.
+      <button type="button" class="link-retry" (click)="load()">Réessayer</button>
+    </p>
+  } @else {
+    <div class="section-label">Types de cours</div>
+    <div class="types-grid">
+      @for (card of typeCards(); track card.type.id) {
+        <div class="type-card">
+          <div class="type-dot" [class]="'type-' + card.variant"></div>
+          <div class="type-name">{{ card.type.name }}</div>
+          <div class="type-age">{{ card.ageLabel }}</div>
+          <div class="type-count">{{ card.count }}</div>
+          <div class="type-lbl">séance{{ card.count > 1 ? 's' : '' }}</div>
+        </div>
+      }
+    </div>
+
+    <div class="section-label">Séances planifiées</div>
+    <div class="toolbar">
+      <input
+        #searchBox
+        class="search-box"
+        type="text"
+        placeholder="Rechercher…"
+        (input)="onSearch(searchBox.value)"
+      />
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'toutes'"
+        (click)="setFilter('toutes')"
+      >
+        Toutes
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'avenir'"
+        (click)="setFilter('avenir')"
+      >
+        À venir
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'passees'"
+        (click)="setFilter('passees')"
+      >
+        Passées
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'completes'"
+        (click)="setFilter('completes')"
+      >
+        Complètes
+      </button>
+      <span class="count-label">
+        {{ filtered().length }} séance{{ filtered().length > 1 ? 's' : '' }}
+      </span>
+    </div>
+
+    <div class="table-card">
+      @if (hasCourses()) {
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Horaire</th>
+              <th>Coach</th>
+              <th>Places</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (course of filtered(); track course.id) {
+              <tr>
+                <td>
+                  <span class="type-indicator" [class]="'type-' + typeVariant(course)"></span>
+                  {{ course.courseType.name }}
+                </td>
+                <td>{{ rowDate(course) }}</td>
+                <td>{{ timeRange(course) }}</td>
+                <td>
+                  <div class="coach-mini">
+                    <div class="coach-mini-avatar">{{ coachInitials(course) }}</div>
+                    {{ coachName(course) }}
+                  </div>
+                </td>
+                <td><span [class]="placesClass(course)">{{ places(course) }}</span></td>
+                <td><span class="badge" [class]="statusClass(course)">{{ statusLabel(course) }}</span></td>
+                <td>
+                  <div class="actions-cell">
+                    <a
+                      class="action-btn"
+                      [routerLink]="['/admin/seances', course.id, 'modifier']"
+                      title="Voir"
+                    >
+                      Voir
+                    </a>
+                    <a
+                      class="action-btn"
+                      [routerLink]="['/admin/seances', course.id, 'modifier']"
+                      title="Modifier"
+                    >
+                      Modifier
+                    </a>
+                    <button
+                      type="button"
+                      class="action-btn action-btn-danger"
+                      title="Annuler"
+                      (click)="annuler(course)"
+                    >
+                      Annuler
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="state-msg empty">Aucune séance ne correspond à ce filtre.</p>
+      }
+    </div>
+  }
+</div>

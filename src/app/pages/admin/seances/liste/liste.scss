@@ -1,0 +1,320 @@
+:host {
+  display: block;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  height: 64px;
+  background: rgba(253, 246, 227, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--anthracite);
+  }
+}
+.topbar-btns {
+  display: flex;
+  gap: 8px;
+}
+.btn-primary {
+  padding: 8px 20px;
+  border-radius: 50px;
+  background: var(--amber);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+}
+.btn-outline {
+  padding: 8px 20px;
+  border-radius: 50px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-body);
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* ===== Content ===== */
+.content {
+  padding: 32px 40px;
+}
+.state-msg {
+  color: var(--text-body);
+  font-size: 14px;
+  padding: 24px 0;
+}
+.state-error {
+  color: #791f1f;
+}
+.link-retry {
+  background: none;
+  border: none;
+  color: var(--amber-dark);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 12px;
+}
+
+/* ===== Card «Types de cours» ===== */
+.types-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.type-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  border: 1.5px solid transparent;
+}
+.type-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin: 0 auto 10px;
+}
+.type-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--anthracite);
+  margin-bottom: 2px;
+}
+.type-age {
+  font-size: 11px;
+  color: var(--text-muted, #9a9890);
+}
+.type-count {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--anthracite);
+  margin-top: 8px;
+}
+.type-lbl {
+  font-size: 10px;
+  color: var(--text-muted, #9a9890);
+}
+
+/* ===== Toolbar (recherche + filtres) ===== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.search-box {
+  flex: 1;
+  max-width: 280px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--anthracite);
+  outline: none;
+  background: var(--white);
+}
+.filter-pill {
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  color: var(--text-body);
+  background: var(--white);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+
+  &:hover {
+    border-color: var(--amber);
+  }
+  &.active {
+    background: var(--amber);
+    color: var(--white);
+    border-color: var(--amber);
+  }
+}
+.count-label {
+  font-size: 12px;
+  color: var(--text-muted, #9a9890);
+  margin-left: auto;
+}
+
+/* ===== Tableau ===== */
+.table-card {
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted, #9a9890);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--anthracite);
+  border-bottom: 1px solid var(--border);
+}
+tr:last-child td {
+  border-bottom: none;
+}
+tbody tr:hover {
+  background: var(--cream);
+}
+.type-indicator {
+  display: inline-block;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* ===== Badges de statut ===== */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.badge-open {
+  background: var(--green-light);
+  color: #5a8f4e;
+}
+.badge-done {
+  background: var(--cream-mid);
+  color: var(--text-muted, #9a9890);
+}
+.badge-cancelled {
+  background: #f2e9e1;
+  color: #8a7a6a;
+}
+
+/* ===== Occupation (mêmes seuils que occupancyClass) ===== */
+.sp-ok {
+  color: #5a8f4e;
+}
+.sp-low {
+  color: #d85a30;
+}
+.sp-full {
+  color: #791f1f;
+  font-weight: 600;
+}
+
+/* ===== Coach ===== */
+.coach-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.coach-mini-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 600;
+  background: #eeedfe;
+  color: #534ab7;
+}
+
+/* ===== Actions ===== */
+.actions-cell {
+  display: flex;
+  gap: 6px;
+}
+.action-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(107, 66, 38, 0.15);
+  background: var(--white);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-body);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--amber);
+    background: var(--amber-light);
+  }
+}
+.action-btn-danger:hover {
+  border-color: #e24b4a;
+  background: #fef2f2;
+  color: #791f1f;
+}
+
+.empty {
+  text-align: center;
+}
+
+/* ===== Couleurs par type (pastille / indicateur), reprises de la charte catalogue ===== */
+.type-chiot {
+  background: #5a8f4e;
+}
+.type-educ {
+  background: #d4941a;
+}
+.type-social {
+  background: #d85a30;
+}
+.type-sport {
+  background: #534ab7;
+}
+.type-dressage {
+  background: #378add;
+}
+.type-adulte {
+  background: #6b4226;
+}
+.type-default {
+  background: #d4941a;
+}

@@ -18,6 +18,34 @@ export type CoachCourse = {
   maxParticipants: number;
 };
 
+/**
+ * Una séance nella vista di gestione dell'admin, come serializzata da GET /course/list (ticket 34).
+ * Rispetto a CoachCourse espone anche il coach titolare (per la colonna «Coach» della lista admin) e
+ * copre séance passate e future, in ogni stato. Nessun dato dei partecipanti/proprietari.
+ */
+export type AdminCourseItem = {
+  id: number;
+  courseType: { id: number; name: string };
+  date: string;
+  startTime: string;
+  endTime: string;
+  coach: { id: number; firstName: string; lastName: string };
+  confirmedCount: number;
+  maxParticipants: number;
+  courseStatus: CourseStatus;
+};
+
+/**
+ * Un tipo di corso nella lista referenziale (GET /course-type/list, pubblico): la sola forma utile alle
+ * card «Types de cours» — nome e tranche d'âge. `ageMax` è `null` per i type senza limite superiore.
+ */
+export type AdminCourseTypeItem = {
+  id: number;
+  name: string;
+  ageMin: number;
+  ageMax: number | null;
+};
+
 /** Una competenza già validata di un cane, come proiettata in ParticipantView (skillId + nome). */
 export type ParticipantSkill = {
   skillId: number;
@@ -66,5 +94,18 @@ export class CourseService {
    */
   getParticipants(id: number): Observable<SeanceParticipants> {
     return this.http.get<SeanceParticipants>(`${this.api}/course/${id}/participants`);
+  }
+
+  /**
+   * Tutte le séance nella vista di gestione dell'admin (passate e future, ogni stato), ordinate per
+   * data/ora decrescente dal server. ADMIN: 403 se autenticato non-admin, 401 se anonimo.
+   */
+  getAdminList(): Observable<AdminCourseItem[]> {
+    return this.http.get<AdminCourseItem[]>(`${this.api}/course/list`);
+  }
+
+  /** I tipi di corso referenziali (endpoint pubblico), per le card «Types de cours». */
+  getTypes(): Observable<AdminCourseTypeItem[]> {
+    return this.http.get<AdminCourseTypeItem[]>(`${this.api}/course-type/list`);
   }
 }
