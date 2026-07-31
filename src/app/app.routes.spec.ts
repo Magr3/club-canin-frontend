@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth.service';
+import { Messagerie } from './pages/user/messagerie/messagerie';
 
 /**
  * Test d'intégration du CÂBLAGE (pas de la fonction). Les tests unitaires de roleGuard prouvent que la
@@ -37,5 +38,32 @@ describe('app.routes — câblage du guard sur /admin/*', () => {
 
     // roleGuard('ADMIN') du bloc renvoie le membre vers homeForRole('USER') : il n'entre pas dans /admin.
     expect(TestBed.inject(Router).url).toBe('/dashboard');
+  });
+});
+
+/**
+ * Câblage de la réutilisation de la messagerie sous /admin (37k). Le composant `Messagerie` n'a pas de
+ * variante admin : il est réutilisé tel quel, la base de ses navigations internes venant des `data` de
+ * la route (`basePath`). Ce test vérifie que la route admin monte bien `Messagerie` avec la bonne base —
+ * un `basePath` erroné (ou une réécriture du composant) casserait les liens sans qu'un test unitaire du
+ * composant ne le voie, puisqu'il reçoit sa base par injection.
+ */
+describe('app.routes — messagerie admin réutilisée avec basePath (37k)', () => {
+  function adminChildren() {
+    return routes.find((r) => r.path === 'admin')?.children ?? [];
+  }
+
+  it('monte le composant Messagerie sur /admin/messagerie et /admin/messagerie/:id', () => {
+    const list = adminChildren().find((r) => r.path === 'messagerie');
+    const fil = adminChildren().find((r) => r.path === 'messagerie/:id');
+    expect(list?.component).toBe(Messagerie);
+    expect(fil?.component).toBe(Messagerie);
+  });
+
+  it("passe basePath '/admin/messagerie' aux deux routes (base des navigations internes)", () => {
+    const list = adminChildren().find((r) => r.path === 'messagerie');
+    const fil = adminChildren().find((r) => r.path === 'messagerie/:id');
+    expect(list?.data?.['basePath']).toBe('/admin/messagerie');
+    expect(fil?.data?.['basePath']).toBe('/admin/messagerie');
   });
 });

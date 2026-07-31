@@ -31,6 +31,7 @@ import { AdminAdherentsFormulaire } from './pages/admin/adherents/formulaire/for
 import { AdminCoachsListe } from './pages/admin/coachs/liste/liste';
 import { AdminCoachsFiche } from './pages/admin/coachs/fiche/fiche';
 import { AdminCoachsFormulaire } from './pages/admin/coachs/formulaire/formulaire';
+import { AdminProfil } from './pages/admin/profil/profil';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -132,6 +133,14 @@ export const routes: Routes = [
       // `nouvelle` avant `:id/modifier` (sinon «nouvelle» matcherait le paramètre `:id`).
       { path: 'seances/nouvelle', component: AdminSeancesFormulaire },
       { path: 'seances/:id/modifier', component: AdminSeancesFormulaire },
+      // Messagerie de l'admin (37k) : réutilisation directe du composant Messagerie (comme coach 21c),
+      // monté avec `basePath = '/admin/messagerie'` — les mêmes deux routes (liste + fil) pour que le
+      // panneau gauche persiste. La matrice de contacts est gérée côté serveur (MessagePolicy).
+      { path: 'messagerie', component: Messagerie, data: { basePath: '/admin/messagerie' } },
+      { path: 'messagerie/:id', component: Messagerie, data: { basePath: '/admin/messagerie' } },
+      // Profil de l'admin (37k) : lecture + modification sur GET/PUT /profile/me (17), changement de mot
+      // de passe (14) ; danger-zone RGPD dont la suppression est désactivée pour l'admin responsable.
+      { path: 'profil', component: AdminProfil },
     ],
   },
   { path: '**', component: Page404 },
