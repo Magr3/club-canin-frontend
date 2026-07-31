@@ -46,6 +46,44 @@ export type AdminMemberItem = {
  */
 export type AdminMemberDetail = AdminMemberItem;
 
+/**
+ * Corpo di POST /member (creazione di un adhérent da parte dell'admin, `@IsAdmin`). Il server forza
+ * `id=null`, `isAdmin=false`, `memberStatus=ACTIVE` e cifra la password (BCrypt) : il socio nasce sempre
+ * propriétaire attivo. La password viaggia **solo** in questa richiesta e non è mai restituita dal server.
+ */
+export type CreateMemberPayload = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber?: string;
+  password: string;
+};
+
+/**
+ * Corpo di PUT /member/{id} (modifica anagrafica **o** sospensione/ban/riattivazione). Si invia
+ * l'anagrafica corrente + il `memberStatus` desiderato ; il server preserva `email/password/
+ * registrationDate/isAdmin`. Per una sanzione l'anagrafica resta invariata (rimandata identica), è il
+ * solo `memberStatus` a cambiare.
+ */
+export type UpdateMemberPayload = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string | null;
+  memberStatus: MemberStatus;
+};
+
+/**
+ * Risposta data-minimized di PUT /member/{id} (record dedicato `MemberUpdateResult`, mai il grafo
+ * `Member`). `cancelledReservations` è il **consuntivo reale** delle prenotazioni future annullate dalla
+ * cascata (ticket 31) : 0 per una modifica anagrafica o una riattivazione, > 0 possibile per una sanzione.
+ */
+export type MemberUpdateResult = {
+  id: number;
+  memberStatus: MemberStatus;
+  cancelledReservations: number;
+};
+
 @Injectable({ providedIn: 'root' })
 export class MemberService {
   private readonly http = inject(HttpClient);
@@ -69,5 +107,27 @@ export class MemberService {
   /** La fiche di un adhérent per l'admin (`@IsAdmin`). 404 se inesistente, 403 se non-admin. */
   getAdminDetail(id: number): Observable<AdminMemberDetail> {
     return this.http.get<AdminMemberDetail>(`${this.api}/member/${id}`);
+  }
+
+  /** Crea un adhérent (`@IsAdmin`). 201 se ok, 409 se l'email esiste già, 403 se non-admin. */
+  createMember(payload: CreateMemberPayload): Observable<void> {
+    return this.http.post<void>(`${this.api}/member`, payload);
+  }
+
+  /**
+   * Modifica un adhérent (`@IsAdmin`) : anagrafica o sanzione, stessa shape. Restituisce il consuntivo
+   * reale delle prenotazioni annullate (`cancelledReservations`, ticket 31). 404 se inesistente, 403 se
+   * non-admin.
+   */
+  updateMember(payload: UpdateMemberPayload): Observable<MemberUpdateResult> {
+    return this.http.put<MemberUpdateResult>(`${this.api}/member/${payload.id}`, payload);
+  }
+
+  /**
+   * Elimina un adhérent (`@IsAdmin`). 204 se ok, **409** se referenziato da vincoli FK (cani/prenotazioni)
+   * : in tal caso la via pulita è il ban, non la delete fisica. 403 se non-admin.
+   */
+  deleteMember(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/member/${id}`);
   }
 }

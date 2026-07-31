@@ -149,14 +149,16 @@ describe('AdminAdherentsListe', () => {
     expect(link?.getAttribute('href')).toBe('/admin/adherents/42');
   });
 
-  it('les actions de écriture (Modifier/Supprimer) lient vers 37d', () => {
+  it('« Modifier » ouvre le formulaire ; la liste ne propose ni suspension ni suppression (37d)', () => {
     fixture.detectChanges();
     flush([member({ id: 42 })]);
 
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('a.action-btn');
-    // Voir → fiche ; Modifier et Supprimer → route du formulaire (37d).
+    // Deux actions seulement : Voir → fiche, Modifier → formulaire. Pas de « Supprimer » : sanction et
+    // suppression (conséquences) se décident depuis la fiche.
+    expect(links.length).toBe(2);
     expect(links[1].getAttribute('href')).toBe('/admin/adherents/42/modifier');
-    expect(links[2].getAttribute('href')).toBe('/admin/adherents/42/modifier');
+    expect(text()).not.toContain('Supprimer');
   });
 
   it('affiche un message d’erreur si le chargement échoue', () => {

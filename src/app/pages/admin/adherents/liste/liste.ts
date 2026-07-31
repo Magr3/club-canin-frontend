@@ -18,7 +18,8 @@ type StatusFilter = 'tous' | MemberStatus;
  * chiens dérivé client-side de la superficie cani admin (GET /dog/list, ticket 33) — le contrat de
  * /member/list ne garantit pas ce nombre. Search sur nom/email et filtre par statut réel.
  *
- * Sola lettura : «Ajouter», «Modifier», «Supprimer» ne soumettent rien ici — ils lient vers 37d.
+ * «Ajouter» et «Modifier» ouvrent le formulaire 37d (`/admin/adherents/nouveau`, `/:id/modifier`) ; la
+ * suspension/ban et la suppression, qui ont des conséquences, se font depuis la fiche (37d), pas d'ici.
  */
 @Component({
   selector: 'app-admin-adherents-liste',

@@ -9,8 +9,17 @@
   @if (!loading() && !loadError()) {
     <div class="topbar-btns">
       <a routerLink="/admin/messagerie" class="btn-outline">Envoyer un message</a>
+      @if (canReactivate()) {
+        <button type="button" class="btn-outline" (click)="openAction('reactivate')">Réactiver</button>
+      }
+      @if (canSuspend()) {
+        <button type="button" class="btn-warning" (click)="openAction('suspend')">Suspendre</button>
+      }
+      @if (canBan()) {
+        <button type="button" class="btn-danger" (click)="openAction('ban')">Bannir</button>
+      }
       <a [routerLink]="['/admin/adherents', member()!.id, 'modifier']" class="btn-primary">Modifier</a>
-      <a [routerLink]="['/admin/adherents', member()!.id, 'modifier']" class="btn-danger">Supprimer</a>
+      <button type="button" class="btn-danger" (click)="openAction('delete')">Supprimer</button>
     </div>
   }
 </div>
@@ -103,3 +112,85 @@
     </div>
   }
 </div>
+
+@if (actionTarget(); as kind) {
+  <div class="modal-overlay" (click)="closeAction()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      @if (actionResult(); as result) {
+        <!-- Consuntivo réel (ticket 31) : le nombre RENVOYÉ par le PUT, pas la pré-estimation. -->
+        @switch (kind) {
+          @case ('suspend') { <h2 class="modal-title">Adhérent suspendu</h2> }
+          @case ('ban') { <h2 class="modal-title">Adhérent banni</h2> }
+          @case ('reactivate') { <h2 class="modal-title">Adhérent réactivé</h2> }
+        }
+        @if (kind === 'reactivate') {
+          <p class="modal-text">
+            L'adhérent est de nouveau actif. Les réservations déjà annulées ne sont pas rétablies.
+          </p>
+        } @else {
+          <p class="modal-text">
+            {{ result.cancelledReservations }} réservation{{ result.cancelledReservations > 1 ? 's' : '' }}
+            à venir annulée{{ result.cancelledReservations > 1 ? 's' : '' }}.
+          </p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" (click)="closeAction()">Fermer</button>
+        </div>
+      } @else if (actionError(); as err) {
+        <h2 class="modal-title">Action impossible</h2>
+        <p class="modal-text modal-text-error">{{ err }}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" (click)="closeAction()">Fermer</button>
+        </div>
+      } @else {
+        <!-- Pré-confirmation, distincte par action : les conséquences ne sont PAS symétriques. -->
+        @switch (kind) {
+          @case ('suspend') {
+            <h2 class="modal-title">Suspendre l'adhérent ?</h2>
+            <p class="modal-text">
+              L'adhérent pourra toujours se connecter, mais son espace passera en
+              <strong>lecture seule</strong> : il ne pourra plus réserver. D'après cette page,
+              <strong>{{ aVenir() }}</strong> réservation{{ aVenir() > 1 ? 's' : '' }} à venir
+              ser{{ aVenir() > 1 ? 'ont' : 'a' }} annulée{{ aVenir() > 1 ? 's' : '' }} (estimation).
+            </p>
+          }
+          @case ('ban') {
+            <h2 class="modal-title">Bannir l'adhérent ?</h2>
+            <p class="modal-text">
+              L'adhérent sera <strong>banni</strong> : il ne pourra <strong>plus se connecter du tout</strong>.
+              D'après cette page, <strong>{{ aVenir() }}</strong> réservation{{ aVenir() > 1 ? 's' : '' }} à venir
+              ser{{ aVenir() > 1 ? 'ont' : 'a' }} annulée{{ aVenir() > 1 ? 's' : '' }} (estimation).
+            </p>
+          }
+          @case ('reactivate') {
+            <h2 class="modal-title">Réactiver l'adhérent ?</h2>
+            <p class="modal-text">
+              L'adhérent redeviendra <strong>actif</strong> et pourra de nouveau se connecter et réserver.
+              Ses réservations déjà annulées ne seront pas rétablies.
+            </p>
+          }
+          @case ('delete') {
+            <h2 class="modal-title">Supprimer l'adhérent ?</h2>
+            <p class="modal-text">
+              Cette action est <strong>définitive</strong>. Si l'adhérent a des chiens ou des réservations,
+              la suppression sera refusée — <strong>bannissez-le</strong> plutôt pour conserver son historique.
+            </p>
+          }
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" [disabled]="submitting()" (click)="closeAction()">
+            Retour
+          </button>
+          <button
+            type="button"
+            [class]="kind === 'reactivate' ? 'btn-primary' : 'btn-danger'"
+            [disabled]="submitting()"
+            (click)="confirmAction()"
+          >
+            {{ submitting() ? 'Traitement…' : confirmLabel() }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
