@@ -1,0 +1,112 @@
+<div class="topbar">
+  <a routerLink="/admin/coachs" class="back-btn" aria-label="Retour à la liste des coachs">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="#6B4226" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <h1>{{ isEdit() ? 'Modifier le coach' : 'Ajouter un coach' }}</h1>
+  <span class="topbar-breadcrumb">
+    Coachs &rsaquo; <span>{{ isEdit() ? 'Modification' : 'Nouveau' }}</span>
+  </span>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="state-msg">Chargement…</p>
+  } @else if (blocked()) {
+    <div class="alert-error">{{ error() }}</div>
+    <a routerLink="/admin/coachs" class="btn-ghost">Retour à la liste</a>
+  } @else {
+    <div class="info-callout">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#378ADD" stroke-width="1.5"/><path d="M10 9V14" stroke="#378ADD" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="6.5" r="1" fill="#378ADD"/></svg>
+      <p>
+        @if (isEdit()) {
+          Vous modifiez les coordonnées du coach. La <strong>désactivation</strong> (Retirer) se fait depuis
+          sa fiche, où son planning à venir est visible.
+        } @else {
+          Le nouveau coach est créé comme <strong>actif</strong>. Il pourra ensuite être assigné à des séances.
+        }
+      </p>
+    </div>
+
+    @if (error()) {
+      <div class="alert-error">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-card">
+        <div class="form-title">Informations personnelles</div>
+        <div class="required-hint"><span>*</span> Champs obligatoires</div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="firstName">Prénom <span class="required">*</span></label>
+            <input id="firstName" class="form-input" type="text" formControlName="firstName" placeholder="Ex : Marie" />
+            @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+              <div class="field-error">Le prénom est obligatoire.</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="lastName">Nom <span class="required">*</span></label>
+            <input id="lastName" class="form-input" type="text" formControlName="lastName" placeholder="Ex : Dupont" />
+            @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+              <div class="field-error">Le nom est obligatoire.</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email <span class="required">*</span></label>
+            <input id="email" class="form-input" type="email" formControlName="email" placeholder="marie.dupont@email.com" />
+            @if (isEdit()) {
+              <span class="form-hint">L'adresse email ne se modifie pas ici.</span>
+            } @else if (form.controls.email.touched && form.controls.email.invalid) {
+              <div class="field-error">Une adresse email valide est obligatoire.</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phoneNumber">Téléphone</label>
+            <input id="phoneNumber" class="form-input" type="tel" formControlName="phoneNumber" placeholder="06 12 34 56 78" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Rôle</label>
+            <div class="role-fixed">Coach / Moniteur</div>
+            <span class="form-hint">Ce formulaire ne crée que des coachs.</span>
+          </div>
+        </div>
+      </div>
+
+      @if (!isEdit()) {
+        <div class="form-card">
+          <div class="form-title">Mot de passe initial</div>
+          <div class="form-desc">Le coach pourra le modifier ensuite depuis son profil.</div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="password">Mot de passe <span class="required">*</span></label>
+              <input id="password" class="form-input" type="password" formControlName="password" placeholder="Min. 8 caractères" />
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <div class="field-error">Le mot de passe doit comporter au moins 8 caractères.</div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="passwordConfirm">Confirmer <span class="required">*</span></label>
+              <input id="passwordConfirm" class="form-input" type="password" formControlName="passwordConfirm" placeholder="Confirmer le mot de passe" />
+              @if (form.controls.passwordConfirm.touched && form.hasError('passwordMismatch')) {
+                <div class="field-error">Les deux mots de passe ne correspondent pas.</div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="form-actions">
+        <a routerLink="/admin/coachs" class="btn-ghost">Annuler</a>
+        <button type="submit" class="btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enregistrement…' : isEdit() ? 'Enregistrer les modifications' : 'Créer le coach' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

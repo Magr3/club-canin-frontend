@@ -1,0 +1,165 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <a routerLink="/admin/coachs" class="back-btn" title="Retour">‹</a>
+    <h1>{{ loading() || loadError() ? 'Fiche coach' : fullName() }}</h1>
+    @if (!loading() && !loadError()) {
+      <span class="topbar-breadcrumb">Coachs › <span>{{ fullName() }}</span></span>
+    }
+  </div>
+  @if (!loading() && !loadError()) {
+    <div class="topbar-btns">
+      <a routerLink="/admin/messagerie" class="btn-outline">Envoyer un message</a>
+      @if (canReactivate()) {
+        <button type="button" class="btn-primary" (click)="openAction('reactivate')">Réactiver</button>
+      }
+      @if (canDeactivate()) {
+        <!-- Anticipation du 409 : désactivation impossible tant qu'il reste des séances à venir. Le bouton est
+             désactivé (avec explication) plutôt que de laisser l'admin subir le refus (voir fiche.ts). -->
+        <button
+          type="button"
+          class="btn-warning"
+          [disabled]="hasUpcoming()"
+          [title]="hasUpcoming() ? 'Réassignez d’abord les séances à venir de ce coach.' : 'Désactiver ce coach'"
+          (click)="openAction('deactivate')"
+        >
+          Retirer
+        </button>
+      }
+      <a [routerLink]="['/admin/coachs', coach()!.id, 'modifier']" class="btn-primary">Modifier</a>
+      <button type="button" class="btn-danger" (click)="openAction('delete')">Supprimer</button>
+    </div>
+  }
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="state-msg">Chargement de la fiche…</p>
+  } @else if (loadError()) {
+    <p class="state-msg state-error">
+      {{ loadError() }}
+      <a routerLink="/admin/coachs" class="link-retry">Retour à la liste</a>
+    </p>
+  } @else if (coach(); as c) {
+    <div class="profile-header">
+      <div class="profile-avatar">{{ initials() }}</div>
+      <div class="profile-info">
+        <div class="profile-name">{{ fullName() }}</div>
+        <div class="profile-meta">Membre de l'équipe depuis le {{ inscription() }}</div>
+        <div class="profile-badges">
+          <span class="badge badge-role">Coach / Moniteur</span>
+          <span class="badge" [class]="statusClass()">{{ statusLabel() }}</span>
+        </div>
+      </div>
+    </div>
+
+    @if (canDeactivate() && hasUpcoming()) {
+      <div class="notice">
+        Ce coach a <strong>{{ upcomingSeances().length }}</strong>
+        séance{{ upcomingSeances().length > 1 ? 's' : '' }} à venir.
+        Réassignez-{{ upcomingSeances().length > 1 ? 'les' : 'la' }} avant de le désactiver.
+      </div>
+    }
+
+    <div class="section-label">Coordonnées</div>
+    <div class="card">
+      <div class="info-grid">
+        <div class="info-item"><span class="label">Prénom</span><span class="value">{{ c.firstName }}</span></div>
+        <div class="info-item"><span class="label">Nom</span><span class="value">{{ c.lastName }}</span></div>
+        <div class="info-item"><span class="label">Email</span><span class="value value-email">{{ c.email }}</span></div>
+        <div class="info-item"><span class="label">Téléphone</span><span class="value">{{ c.phoneNumber || '—' }}</span></div>
+        <div class="info-item"><span class="label">Date d'inscription</span><span class="value">{{ inscription() }}</span></div>
+        <div class="info-item"><span class="label">Statut</span><span class="value">{{ statusLabel() }}</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">Planning ({{ planning().length }})</div>
+    <div class="card">
+      @if (planning().length > 0) {
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Cours</th><th>Occupation</th></tr>
+          </thead>
+          <tbody>
+            @for (course of planning(); track course.id) {
+              <tr>
+                <td class="cell-date">{{ rowDate(course) }}</td>
+                <td>
+                  <span class="type-dot" [class]="'type-' + typeVariant(course)"></span>
+                  {{ course.courseType.name }}
+                </td>
+                <td><span class="occ" [class]="occupancyClass(course)">{{ occupancy(course) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="state-msg empty">Aucune séance planifiée pour ce coach.</p>
+      }
+    </div>
+  }
+</div>
+
+@if (actionTarget(); as kind) {
+  <div class="modal-overlay" (click)="closeAction()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      @if (actionDone()) {
+        @switch (kind) {
+          @case ('deactivate') { <h2 class="modal-title">Coach désactivé</h2> }
+          @case ('reactivate') { <h2 class="modal-title">Coach réactivé</h2> }
+        }
+        @if (kind === 'reactivate') {
+          <p class="modal-text">Le coach est de nouveau actif : il peut être assigné à des séances.</p>
+        } @else {
+          <p class="modal-text">
+            Le coach est passé <strong>Inactif</strong> : il n'apparaîtra plus dans la liste d'assignation.
+          </p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" (click)="closeAction()">Fermer</button>
+        </div>
+      } @else if (actionError(); as err) {
+        <h2 class="modal-title">Action impossible</h2>
+        <p class="modal-text modal-text-error">{{ err }}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" (click)="closeAction()">Fermer</button>
+        </div>
+      } @else {
+        @switch (kind) {
+          @case ('deactivate') {
+            <h2 class="modal-title">Retirer le coach ?</h2>
+            <p class="modal-text">
+              Le coach passera <strong>Inactif</strong> : il ne pourra plus être assigné à de nouvelles
+              séances. Ses séances passées restent dans l'historique. Vous pourrez le réactiver à tout moment.
+            </p>
+          }
+          @case ('reactivate') {
+            <h2 class="modal-title">Réactiver le coach ?</h2>
+            <p class="modal-text">
+              Le coach redeviendra <strong>Actif</strong> et pourra de nouveau être assigné à des séances.
+            </p>
+          }
+          @case ('delete') {
+            <h2 class="modal-title">Supprimer le coach ?</h2>
+            <p class="modal-text">
+              Cette action est <strong>définitive</strong>. Si le coach a animé une séance, la suppression
+              sera refusée — <strong>désactivez-le</strong> plutôt (Inactif) pour conserver l'historique.
+            </p>
+          }
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" [disabled]="submitting()" (click)="closeAction()">
+            Retour
+          </button>
+          <button
+            type="button"
+            [class]="kind === 'reactivate' ? 'btn-primary' : kind === 'delete' ? 'btn-danger' : 'btn-warning'"
+            [disabled]="submitting()"
+            (click)="confirmAction()"
+          >
+            {{ submitting() ? 'Traitement…' : confirmLabel() }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
