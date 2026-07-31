@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AdminAdherentsFiche } from './fiche';
@@ -55,13 +55,15 @@ const reservation = (overrides: Partial<AdminReservationItem> = {}): AdminReserv
 
 describe('AdminAdherentsFiche', () => {
   let fixture: ComponentFixture<AdminAdherentsFiche>;
+  let component: AdminAdherentsFiche;
   let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AdminAdherentsFiche],
       providers: [
-        provideRouter([]),
+        // Rotta stub : la redirection post-suppression vers /admin/adherents doit se résoudre.
+        provideRouter([{ path: 'admin/adherents', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         {
@@ -72,6 +74,7 @@ describe('AdminAdherentsFiche', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(AdminAdherentsFiche);
+    component = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
   });
 
@@ -162,16 +165,15 @@ describe('AdminAdherentsFiche', () => {
     expect(stats[2].textContent?.trim()).toBe('1'); // À venir
   });
 
-  it('les boutons d’écriture lient vers 37d / 37k (aucune soumission)', () => {
+  it('« Modifier » ouvre le formulaire et « Envoyer un message » la messagerie (37d/37k)', () => {
     fixture.detectChanges();
     flush(member());
 
-    const html = (fixture.nativeElement as HTMLElement);
+    const html = fixture.nativeElement as HTMLElement;
     expect(html.querySelector('.btn-outline')?.getAttribute('href')).toBe('/admin/messagerie');
-    expect(html.querySelector('.btn-primary')?.getAttribute('href')).toBe(`/admin/adherents/${MEMBER_ID}/modifier`);
-    expect(html.querySelector('.btn-danger')?.getAttribute('href')).toBe(`/admin/adherents/${MEMBER_ID}/modifier`);
-    // Lecture seule : aucun formulaire n'est rendu.
-    expect(html.querySelector('form')).toBeNull();
+    expect(html.querySelector('.btn-primary')?.getAttribute('href')).toBe(
+      `/admin/adherents/${MEMBER_ID}/modifier`,
+    );
   });
 
   it('un 404 sur le membre affiche un message dédié', () => {
@@ -179,5 +181,120 @@ describe('AdminAdherentsFiche', () => {
     flush({ error: 404 });
 
     expect(text()).toContain('Adhérent introuvable');
+  });
+
+  // ── Actions de gestion (suspension / ban / réactivation / suppression) ──
+
+  it('un adhérent ACTIF propose Suspendre et Bannir, pas Réactiver', () => {
+    fixture.detectChanges();
+    flush(member({ memberStatus: 'ACTIVE' }));
+
+    expect(component.canSuspend()).toBe(true);
+    expect(component.canBan()).toBe(true);
+    expect(component.canReactivate()).toBe(false);
+    expect(text()).toContain('Suspendre');
+    expect(text()).toContain('Bannir');
+  });
+
+  it('un adhérent BANNI propose Réactiver, ni Suspendre ni Bannir', () => {
+    fixture.detectChanges();
+    flush(member({ memberStatus: 'BANNED' }));
+
+    expect(component.canSuspend()).toBe(false);
+    expect(component.canBan()).toBe(false);
+    expect(component.canReactivate()).toBe(true);
+  });
+
+  it('la pré-confirmation de suspension montre une estimation ; le PUT affiche le consuntivo réel', () => {
+    fixture.detectChanges();
+    // 2 réservations CONFIRMED à venir en page → estimation = 2.
+    flush(member({ memberStatus: 'ACTIVE' }), [], [
+      reservation({ course: { id: 1, courseType: { name: 'A' }, date: isoOffset(5), startTime: '10:00:00' } }),
+      reservation({ course: { id: 2, courseType: { name: 'B' }, date: isoOffset(9), startTime: '11:00:00' } }),
+    ]);
+
+    component.openAction('suspend');
+    fixture.detectChanges();
+    expect(text()).toContain('estimation');
+    expect(text()).toContain('lecture seule');
+    expect(text()).toContain('2');
+
+    component.confirmAction();
+    // Le serveur renvoie le consuntivo RÉEL (3, distinct de l'estimation 2 : quelqu'un a réservé entre-temps).
+    const req = httpMock.expectOne(`${api}/member/${MEMBER_ID}`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toMatchObject({ id: MEMBER_ID, memberStatus: 'SUSPENDED' });
+    req.flush({ id: MEMBER_ID, memberStatus: 'SUSPENDED', cancelledReservations: 3 });
+    fixture.detectChanges();
+
+    expect(text()).toContain('Adhérent suspendu');
+    expect(text()).toContain('3 réservations à venir annulées');
+    // Le badge est passé à Suspendu.
+    expect(component.member()?.memberStatus).toBe('SUSPENDED');
+  });
+
+  it('le ban explique la conséquence (plus de connexion) et fait un PUT BANNED', () => {
+    fixture.detectChanges();
+    flush(member({ memberStatus: 'ACTIVE' }));
+
+    component.openAction('ban');
+    fixture.detectChanges();
+    expect(text()).toContain('plus se connecter');
+
+    component.confirmAction();
+    const req = httpMock.expectOne(`${api}/member/${MEMBER_ID}`);
+    expect(req.request.body).toMatchObject({ memberStatus: 'BANNED' });
+    req.flush({ id: MEMBER_ID, memberStatus: 'BANNED', cancelledReservations: 0 });
+    fixture.detectChanges();
+
+    expect(text()).toContain('Adhérent banni');
+  });
+
+  it('la réactivation ne promet aucun rétablissement et renvoie 0', () => {
+    fixture.detectChanges();
+    flush(member({ memberStatus: 'SUSPENDED' }));
+
+    component.openAction('reactivate');
+    fixture.detectChanges();
+    expect(text()).toContain('ne seront pas rétablies');
+
+    component.confirmAction();
+    const req = httpMock.expectOne(`${api}/member/${MEMBER_ID}`);
+    expect(req.request.body).toMatchObject({ memberStatus: 'ACTIVE' });
+    req.flush({ id: MEMBER_ID, memberStatus: 'ACTIVE', cancelledReservations: 0 });
+    fixture.detectChanges();
+
+    expect(text()).toContain('Adhérent réactivé');
+    expect(component.member()?.memberStatus).toBe('ACTIVE');
+  });
+
+  it('la suppression réussie (204) redirige vers la liste', () => {
+    fixture.detectChanges();
+    flush(member());
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
+
+    component.openAction('delete');
+    component.confirmAction();
+    const req = httpMock.expectOne(`${api}/member/${MEMBER_ID}`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(navigate).toHaveBeenCalledWith('/admin/adherents');
+  });
+
+  it('la suppression refusée (409 FK) affiche un message et suggère le ban', () => {
+    fixture.detectChanges();
+    flush(member());
+
+    component.openAction('delete');
+    component.confirmAction();
+    httpMock
+      .expectOne(`${api}/member/${MEMBER_ID}`)
+      .flush(null, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+
+    expect(text()).toContain('Suppression impossible');
+    expect(text()).toContain('Bannissez-le');
+    expect(component.submitting()).toBe(false);
   });
 });

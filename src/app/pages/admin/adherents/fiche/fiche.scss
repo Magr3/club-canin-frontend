@@ -57,6 +57,7 @@
 }
 .btn-outline,
 .btn-primary,
+.btn-warning,
 .btn-danger {
   padding: 8px 18px;
   border-radius: 50px;
@@ -65,6 +66,11 @@
   cursor: pointer;
   font-family: 'Outfit', sans-serif;
   text-decoration: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 .btn-outline {
   background: transparent;
@@ -75,6 +81,11 @@
   background: var(--amber);
   color: var(--white);
   border: none;
+}
+.btn-warning {
+  background: transparent;
+  color: var(--amber-dark, #9a6b0f);
+  border: 1px solid var(--amber, #d4941a);
 }
 .btn-danger {
   background: transparent;
@@ -368,4 +379,49 @@ tr:last-child td {
 }
 .type-default {
   background: #d4941a;
+}
+
+/* ===== Dialog d'action (suspension / ban / réactivation / suppression, 37d) ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 34, 28, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 24px;
+}
+.modal {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(43, 34, 28, 0.25);
+}
+.modal-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--anthracite);
+  margin-bottom: 12px;
+}
+.modal-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-body);
+  margin-bottom: 24px;
+}
+.modal-text strong {
+  color: var(--anthracite);
+  font-weight: 600;
+}
+.modal-text-error {
+  color: #791f1f;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

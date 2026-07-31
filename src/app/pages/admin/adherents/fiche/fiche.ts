@@ -1,8 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
-import { AdminMemberDetail, MemberService } from '../../../../core/member.service';
+import {
+  AdminMemberDetail,
+  MemberService,
+  MemberUpdateResult,
+} from '../../../../core/member.service';
 import { AdminDogItem, DogService } from '../../../../core/dog.service';
 import { AdminReservationItem, ReservationService } from '../../../../core/reservation.service';
 import {
@@ -19,6 +23,13 @@ type HistoryRow = {
   statusLabel: string;
   statusClass: string;
 };
+
+/**
+ * Les quatre actions de gestion depuis la fiche (37d). Séparées à dessein : `suspend`/`ban`/`reactivate`
+ * ne sont **pas** symétriques (un BANNED ne se connecte plus, un SUSPENDED oui mais en lecture seule), un
+ * select à deux valeurs le masquerait. `delete` est physique (409 si FK).
+ */
+type ActionKind = 'suspend' | 'ban' | 'reactivate' | 'delete';
 
 /**
  * Fiche détail d'un adhérent pour l'admin (maquette 08_adherent_fiche_detail), en lecture seule (37c).
@@ -44,6 +55,7 @@ export class AdminAdherentsFiche {
   private readonly dogService = inject(DogService);
   private readonly reservationService = inject(ReservationService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   private readonly memberId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -53,6 +65,31 @@ export class AdminAdherentsFiche {
   readonly loading = signal(true);
   /** Message d'erreur du chargement du membre (404 introuvable) ; null si ok. */
   readonly loadError = signal<string | null>(null);
+
+  // ── État du flux d'action (suspension / ban / réactivation / suppression) ──
+  /** Action ciblée par le dialog ouvert, ou `null` (dialog fermé). */
+  readonly actionTarget = signal<ActionKind | null>(null);
+  /** Requête en vol : verrouille les boutons du dialog. */
+  readonly submitting = signal(false);
+  /**
+   * Consuntivo **réel** renvoyé par le PUT (ticket 31) après une sanction : `cancelledReservations` est le
+   * nombre effectif de réservations annulées, à distinguer de la pré-estimation affichée avant confirmation
+   * (elles peuvent diverger si un socio réserve entre-temps). `null` avant confirmation.
+   */
+  readonly actionResult = signal<MemberUpdateResult | null>(null);
+  /** Message d'échec de l'action (409 FK sur suppression, ou erreur générique). */
+  readonly actionError = signal<string | null>(null);
+
+  /** Actions proposées selon l'état courant (jamais un select simmetrico : chaque transition est distincte). */
+  readonly canSuspend = computed(() => this.member()?.memberStatus === 'ACTIVE');
+  readonly canBan = computed(() => {
+    const s = this.member()?.memberStatus;
+    return s === 'ACTIVE' || s === 'SUSPENDED';
+  });
+  readonly canReactivate = computed(() => {
+    const s = this.member()?.memberStatus;
+    return s === 'SUSPENDED' || s === 'BANNED';
+  });
 
   private readonly today = new Date().toLocaleDateString('en-CA');
 
@@ -140,6 +177,95 @@ export class AdminAdherentsFiche {
   statusClass(): string {
     const m = this.member();
     return m ? MEMBER_STATUS_CLASSES[m.memberStatus] : '';
+  }
+
+  // ── Flux d'action (suspension / ban / réactivation / suppression) ──
+
+  /** Ouvre le dialog de confirmation pour l'action donnée (reset du résultat/erreur précédents). */
+  openAction(kind: ActionKind): void {
+    this.actionResult.set(null);
+    this.actionError.set(null);
+    this.actionTarget.set(kind);
+  }
+
+  /** Libellé du bouton de confirmation, selon l'action ciblée. */
+  confirmLabel(): string {
+    switch (this.actionTarget()) {
+      case 'suspend':
+        return 'Suspendre';
+      case 'ban':
+        return 'Bannir';
+      case 'reactivate':
+        return 'Réactiver';
+      case 'delete':
+        return 'Supprimer';
+      default:
+        return '';
+    }
+  }
+
+  /** Ferme le dialog (renonciation avant confirmation, ou après avoir lu le riscontro/erreur). */
+  closeAction(): void {
+    this.actionTarget.set(null);
+    this.actionResult.set(null);
+    this.actionError.set(null);
+  }
+
+  /**
+   * Confirme l'action ciblée. Pour une sanction (suspend/ban) ou une réactivation : `PUT /member/{id}`
+   * avec le `memberStatus` voulu, l'anagrafica renvoyée inchangée. En 200 on affiche le **consuntivo réel**
+   * (`cancelledReservations`, pas la pré-estimation) et on met à jour le badge en place, sans quitter la
+   * fiche. Pour la suppression : `DELETE /member/{id}` → retour à la liste en 204, message dédié en 409
+   * (FK : chiens/prenotazioni → la voie propre est le ban).
+   */
+  confirmAction(): void {
+    const kind = this.actionTarget();
+    const m = this.member();
+    if (kind === null || m === null || this.submitting()) {
+      return;
+    }
+    this.submitting.set(true);
+    this.actionError.set(null);
+
+    if (kind === 'delete') {
+      this.memberService.deleteMember(m.id).subscribe({
+        next: () => this.router.navigateByUrl('/admin/adherents'),
+        error: (err: HttpErrorResponse) => {
+          this.submitting.set(false);
+          this.actionError.set(
+            err.status === 409
+              ? 'Suppression impossible : cet adhérent a des chiens ou des réservations. Bannissez-le plutôt pour conserver son historique.'
+              : 'La suppression a échoué. Veuillez réessayer.',
+          );
+        },
+      });
+      return;
+    }
+
+    const newStatus: MemberStatus =
+      kind === 'suspend' ? 'SUSPENDED' : kind === 'ban' ? 'BANNED' : 'ACTIVE';
+    this.memberService
+      .updateMember({
+        id: m.id,
+        firstName: m.firstName,
+        lastName: m.lastName,
+        phoneNumber: m.phoneNumber,
+        memberStatus: newStatus,
+      })
+      .subscribe({
+        next: (result) => {
+          this.submitting.set(false);
+          this.actionResult.set(result);
+          // Le badge passe au nouvel état ; les actions proposées se recalculent (computed).
+          this.member.update((cur) =>
+            cur ? { ...cur, memberStatus: result.memberStatus } : cur,
+          );
+        },
+        error: () => {
+          this.submitting.set(false);
+          this.actionError.set("L'action a échoué. Veuillez réessayer.");
+        },
+      });
   }
 
   /** "2026-01-15" → "15 janvier 2026" (format long de la maquette). */
