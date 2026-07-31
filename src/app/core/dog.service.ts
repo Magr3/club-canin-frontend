@@ -12,6 +12,21 @@ export type DogPayload = {
   breed: { id: number };
 };
 
+/**
+ * Una voce della superficie cani admin, come serializzata da GET /dog/list (projection AdminDogItem,
+ * `@IsAdmin`, ticket 33). Mai l'entità `Dog` nuda : solo i campi della maquette 11 + il proprietario per
+ * il collegamento alla fiche adhérent. `medicalNotes` è `null` (serializzato) se assente.
+ */
+export type AdminDogItem = {
+  id: number;
+  name: string;
+  breed: { name: string };
+  sex: Sex;
+  ageInMonths: number;
+  medicalNotes: string | null;
+  owner: { id: number; firstName: string; lastName: string };
+};
+
 @Injectable({ providedIn: 'root' })
 export class DogService {
   private readonly http = inject(HttpClient);
@@ -20,6 +35,15 @@ export class DogService {
   /** I soli cani del proprietario loggato (scoping lato server dal token). */
   getMyDogs(): Observable<Dog[]> {
     return this.http.get<Dog[]>(`${this.api}/dog`);
+  }
+
+  /**
+   * Tutti i cani del club per l'admin (superficie separata dallo scoping owner, ticket 33). L'admin li
+   * conta per proprietario (lista adhérents 37c) o li filtra per owner (card «Chiens» della fiche 37c).
+   * `@IsAdmin` : 403 se autenticato non-admin, 401 se anonimo.
+   */
+  getAdminList(): Observable<AdminDogItem[]> {
+    return this.http.get<AdminDogItem[]>(`${this.api}/dog/list`);
   }
 
   create(payload: DogPayload): Observable<Dog> {

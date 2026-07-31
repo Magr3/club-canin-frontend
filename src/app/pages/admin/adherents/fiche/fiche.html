@@ -1,0 +1,105 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <a routerLink="/admin/adherents" class="back-btn" title="Retour">‹</a>
+    <h1>{{ loading() ? 'Fiche adhérent' : loadError() ? 'Fiche adhérent' : fullName() }}</h1>
+    @if (!loading() && !loadError()) {
+      <span class="topbar-breadcrumb">Adhérents › <span>{{ fullName() }}</span></span>
+    }
+  </div>
+  @if (!loading() && !loadError()) {
+    <div class="topbar-btns">
+      <a routerLink="/admin/messagerie" class="btn-outline">Envoyer un message</a>
+      <a [routerLink]="['/admin/adherents', member()!.id, 'modifier']" class="btn-primary">Modifier</a>
+      <a [routerLink]="['/admin/adherents', member()!.id, 'modifier']" class="btn-danger">Supprimer</a>
+    </div>
+  }
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="state-msg">Chargement de la fiche…</p>
+  } @else if (loadError()) {
+    <p class="state-msg state-error">
+      {{ loadError() }}
+      <a routerLink="/admin/adherents" class="link-retry">Retour à la liste</a>
+    </p>
+  } @else if (member(); as m) {
+    <div class="profile-header">
+      <div class="profile-avatar">{{ initials() }}</div>
+      <div class="profile-info">
+        <div class="profile-name">{{ fullName() }}</div>
+        <div class="profile-meta">
+          Inscrit le {{ inscription() }} — {{ chiensCount() }} chien{{ chiensCount() > 1 ? 's' : '' }} enregistré{{ chiensCount() > 1 ? 's' : '' }}
+        </div>
+        <div class="profile-badges">
+          <span class="badge badge-role">Propriétaire</span>
+          <span class="badge" [class]="statusClass()">{{ statusLabel() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="num">{{ chiensCount() }}</div><div class="lbl">Chiens</div></div>
+      <div class="stat"><div class="num">{{ coursSuivis() }}</div><div class="lbl">Cours suivis</div></div>
+      <div class="stat"><div class="num">{{ aVenir() }}</div><div class="lbl">À venir</div></div>
+      <div class="stat"><div class="num">{{ ancienneteMois() }}</div><div class="lbl">Mois d'ancienneté</div></div>
+    </div>
+
+    <div class="section-label">Coordonnées</div>
+    <div class="card">
+      <div class="info-grid">
+        <div class="info-item"><span class="label">Prénom</span><span class="value">{{ m.firstName }}</span></div>
+        <div class="info-item"><span class="label">Nom</span><span class="value">{{ m.lastName }}</span></div>
+        <div class="info-item"><span class="label">Email</span><span class="value value-email">{{ m.email }}</span></div>
+        <div class="info-item"><span class="label">Téléphone</span><span class="value">{{ m.phoneNumber || '—' }}</span></div>
+        <div class="info-item"><span class="label">Inscription</span><span class="value">{{ inscription() }}</span></div>
+        <div class="info-item"><span class="label">Statut</span><span class="value">{{ statusLabel() }}</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">Chiens ({{ chiensCount() }})</div>
+    @if (chiensCount() > 0) {
+      @for (dog of dogs(); track dog.id) {
+        <div class="dog-card">
+          <div class="dog-avatar" [class]="dogAvatarClass(dog)">{{ dogInitial(dog) }}</div>
+          <div class="dog-info">
+            <div class="dog-name">{{ dog.name }}</div>
+            <div class="dog-detail">{{ dogSubtitle(dog) }}</div>
+            <div class="dog-badges"><span class="dog-badge dog-badge-age">{{ dogAgeBadge(dog) }}</span></div>
+            @if (dog.medicalNotes) {
+              <div class="dog-medical">Note médicale : {{ dog.medicalNotes }}</div>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <p class="state-msg empty">Aucun chien enregistré.</p>
+    }
+
+    <div class="section-label">Historique des réservations</div>
+    <div class="card">
+      @if (history().length > 0) {
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Cours</th><th>Chien</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            @for (row of history(); track $index) {
+              <tr>
+                <td class="cell-date">{{ rowDate(row.reservation) }}</td>
+                <td>
+                  <span class="type-dot" [class]="'type-' + typeVariant(row.reservation)"></span>
+                  {{ row.reservation.course.courseType.name }}
+                </td>
+                <td>{{ row.reservation.dog.name }}</td>
+                <td><span class="status-badge" [class]="row.statusClass">{{ row.statusLabel }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="state-msg empty">Aucune réservation.</p>
+      }
+    </div>
+  }
+</div>

@@ -25,6 +25,8 @@ import { AdminLayout } from './pages/admin/admin-layout/admin-layout';
 import { AdminDashboard } from './pages/admin/dashboard/dashboard';
 import { AdminSeancesListe } from './pages/admin/seances/liste/liste';
 import { AdminSeancesFormulaire } from './pages/admin/seances/formulaire/formulaire';
+import { AdminAdherentsListe } from './pages/admin/adherents/liste/liste';
+import { AdminAdherentsFiche } from './pages/admin/adherents/fiche/fiche';
 import { authGuard } from './core/auth.guard';
 import { roleGuard } from './core/role.guard';
 
@@ -105,6 +107,11 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminDashboard },
+      // Adhérents : liste (maq 02) e fiche detail (maq 08), sola lettura (37c). Le rotte di scrittura
+      // (nouveau / :id/modifier) arrivano col 37d ; `:id` è numerico ma qui non collide (nessun literal
+      // fratello ancora). Quando 37d aggiungerà `adherents/nouveau`, dovrà precedere `adherents/:id`.
+      { path: 'adherents', component: AdminAdherentsListe },
+      { path: 'adherents/:id', component: AdminAdherentsFiche },
       // Lista séance con storico + card «Types de cours» (37f). Le rotte del form (37g) e il flusso
       // d'annullamento (37h) si agganciano da qui via /admin/seances/nouvelle e /:id/modifier.
       { path: 'seances', component: AdminSeancesListe },
