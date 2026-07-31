@@ -27,6 +27,53 @@ export type AdminDogItem = {
   owner: { id: number; firstName: string; lastName: string };
 };
 
+/**
+ * Una voce dello storico dei corsi di un cane, come serializzata dalla projection di GET /dog/detail/{id}
+ * (ticket 33). Due stati DISTINTI, mai fusi : `courseStatus` è lo stato della séance (OPEN/COMPLETED/
+ * CANCELLED), `reservationStatus` è quello della prenotazione del cane (CONFIRMED/CANCELLED). Le
+ * prenotazioni CANCELLED NON sono filtrate dal backend : la storia è completa (logica del ticket 22), è
+ * la fiche che le qualifica visivamente (partecipazione ≠ disdetta), non il payload che le nasconde.
+ * `courseTypeName` è piatto (non `courseType.name`).
+ */
+export type AdminDogCourseHistoryItem = {
+  courseId: number;
+  date: string;
+  courseTypeName: string;
+  coach: { firstName: string; lastName: string };
+  courseStatus: CourseStatus;
+  reservationStatus: ReservationStatus;
+};
+
+/**
+ * Una competenza acquisita dal cane (ADR-0005), nella projection di GET /dog/detail/{id}. È il feedback
+ * del coach reso come `AcquiredSkill` — NON un commento libero : la fiche mostra queste chip al posto dei
+ * «commentaires du coach» della maquette 11b (nessuna entità sostiene un commento testuale).
+ */
+export type AdminDogAcquiredSkill = {
+  skillId: number;
+  name: string;
+  acquisitionDate: string;
+};
+
+/**
+ * La fiche completa di un cane per l'admin, da GET /dog/detail/{id} (`@IsAdmin`, ticket 33). Estende i
+ * campi della lista con `dateOfBirth`, il proprietario coi recapiti, lo storico dei corsi e le competenze
+ * acquisite. **Nessun campo `puce`** (non modellato su `Dog`, la maquette 11b lo mostrava : omesso, non
+ * inventato). `medicalNotes` è `null` se assente.
+ */
+export type AdminDogDetail = {
+  id: number;
+  name: string;
+  breed: { name: string };
+  sex: Sex;
+  dateOfBirth: string;
+  ageInMonths: number;
+  medicalNotes: string | null;
+  owner: { id: number; firstName: string; lastName: string; email: string; phoneNumber: string };
+  courseHistory: AdminDogCourseHistoryItem[];
+  acquiredSkills: AdminDogAcquiredSkill[];
+};
+
 @Injectable({ providedIn: 'root' })
 export class DogService {
   private readonly http = inject(HttpClient);
@@ -44,6 +91,14 @@ export class DogService {
    */
   getAdminList(): Observable<AdminDogItem[]> {
     return this.http.get<AdminDogItem[]>(`${this.api}/dog/list`);
+  }
+
+  /**
+   * La fiche completa di un cane per l'admin (maquette 11b, ticket 37j). `@IsAdmin` : 403 se autenticato
+   * non-admin, 401 se anonimo ; 404 se l'id non esiste.
+   */
+  getAdminDetail(id: number): Observable<AdminDogDetail> {
+    return this.http.get<AdminDogDetail>(`${this.api}/dog/detail/${id}`);
   }
 
   create(payload: DogPayload): Observable<Dog> {

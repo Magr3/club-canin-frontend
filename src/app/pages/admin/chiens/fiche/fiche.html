@@ -1,0 +1,128 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <a routerLink="/admin/chiens" class="back-btn" title="Retour">‹</a>
+    <h1>{{ loading() || loadError() ? 'Fiche chien' : dog()!.name }}</h1>
+    @if (!loading() && !loadError()) {
+      <span class="topbar-breadcrumb">Chiens › <span>{{ dog()!.name }}</span></span>
+    }
+  </div>
+  @if (!loading() && !loadError()) {
+    <div class="topbar-btns">
+      <!-- « Envoyer un message » vers la messagerie admin (37k). Le pré-remplissage du destinataire
+           (le propriétaire) est le ticket 37l, pas encore fait : lien nu pour l'instant. -->
+      <a routerLink="/admin/messagerie" class="btn-outline">Envoyer un message</a>
+    </div>
+    <!-- Sola lettura (37j) : les boutons Modifier/Supprimer de la maquette ne sont pas implémentés —
+         l'admin ne modifie ni ne supprime un chien (la suppression RGPD est l'axe D6, hors scope). -->
+  }
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="state-msg">Chargement de la fiche…</p>
+  } @else if (loadError()) {
+    <p class="state-msg state-error">
+      {{ loadError() }}
+      <a routerLink="/admin/chiens" class="link-retry">Retour à la liste</a>
+    </p>
+  } @else if (dog(); as d) {
+    <div class="profile-header">
+      <div class="profile-avatar" [class]="dogAvatarClass()">{{ dogInitial() }}</div>
+      <div class="profile-info">
+        <div class="profile-name">{{ d.name }}</div>
+        <div class="profile-meta">{{ d.breed.name }} — {{ bornLabel() }}</div>
+        <div class="profile-badges">
+          <span class="badge badge-sex" [class]="dogAvatarClass()">{{ sexLabel() }}</span>
+          <span class="badge badge-age">{{ age() }}</span>
+          <span class="badge" [class]="categoryClass()">{{ categoryLabel() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="num">{{ coursSuivis() }}</div><div class="lbl">Cours suivis</div></div>
+      <div class="stat"><div class="num">{{ aVenir() }}</div><div class="lbl">À venir</div></div>
+      <div class="stat"><div class="num">{{ competencesCount() }}</div><div class="lbl">Compétences</div></div>
+    </div>
+
+    <div class="section-label">Informations</div>
+    <div class="card">
+      <div class="info-grid">
+        <div class="info-item"><span class="label">Race</span><span class="value">{{ d.breed.name }}</span></div>
+        <div class="info-item"><span class="label">Sexe</span><span class="value">{{ sexLabel() }}</span></div>
+        <div class="info-item"><span class="label">Date de naissance</span><span class="value">{{ birthDate() }}</span></div>
+        <div class="info-item"><span class="label">Âge</span><span class="value">{{ age() }}</span></div>
+        <div class="info-item"><span class="label">Catégorie</span><span class="value">{{ categoryLong() }}</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">Propriétaire</div>
+    <div class="card">
+      <div class="owner-card">
+        <div class="owner-avatar">{{ ownerInitials() }}</div>
+        <div class="owner-info">
+          <div class="owner-name">{{ ownerName() }}</div>
+          <div class="owner-detail">{{ d.owner.email }} — {{ d.owner.phoneNumber || '—' }}</div>
+          <a [routerLink]="['/admin/adherents', d.owner.id]" class="owner-link">Voir la fiche ›</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Notes médicales</div>
+    <div class="card">
+      @if (d.medicalNotes) {
+        <div class="medical-note">
+          <span class="label">Suivi vétérinaire</span>
+          {{ d.medicalNotes }}
+        </div>
+      } @else {
+        <p class="empty-inline">Aucune note médicale.</p>
+      }
+    </div>
+
+    <div class="section-label">Historique des cours</div>
+    <div class="card">
+      @if (history().length > 0) {
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Cours</th><th>Coach</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            @for (item of history(); track item.courseId) {
+              <tr [class.row-cancelled]="rowCancelled(item)">
+                <td class="cell-date">{{ rowDate(item) }}</td>
+                <td>
+                  <span class="type-dot" [class]="'type-' + typeVariant(item)"></span>
+                  {{ item.courseTypeName }}
+                </td>
+                <td>{{ coachName(item) }}</td>
+                <td>
+                  <span class="status-badge" [class]="reservationClass(item)">{{ reservationLabel(item) }}</span>
+                  <span class="seance-status">{{ seanceLabel(item) }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="empty-inline">Aucun cours suivi.</p>
+      }
+    </div>
+
+    <div class="section-label">Compétences acquises</div>
+    <div class="card">
+      @if (competencesCount() > 0) {
+        <div class="chips">
+          @for (skill of d.acquiredSkills; track skill.skillId) {
+            <span class="chip">
+              {{ skill.name }}
+              <span class="chip-date">{{ acquisitionDate(skill.acquisitionDate) }}</span>
+            </span>
+          }
+        </div>
+      } @else {
+        <p class="empty-inline">Aucune compétence acquise pour le moment.</p>
+      }
+    </div>
+  }
+</div>
