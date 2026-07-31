@@ -1,0 +1,120 @@
+<div class="topbar">
+  <h1>Mon profil</h1>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (loadError()) {
+    <div class="alert-error">Impossible de charger votre profil. Réessayez plus tard.</div>
+  } @else if (profile(); as p) {
+    <div class="profile-header">
+      <div class="profile-avatar">{{ initials() }}</div>
+      <div class="profile-header-info">
+        <span class="role-badge">Responsable du club</span>
+        <h2>{{ p.firstName }} {{ p.lastName }}</h2>
+        <span class="member-since">Responsable du club depuis le {{ memberSince() }}</span>
+      </div>
+    </div>
+
+    @if (saved()) {
+      <div class="alert-success">Vos informations ont été enregistrées.</div>
+    }
+    @if (saveError()) {
+      <div class="alert-error">{{ saveError() }}</div>
+    }
+
+    <div class="section-label">Informations personnelles</div>
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="firstName">Prénom <span class="required">*</span></label>
+          <input id="firstName" class="form-input" type="text" formControlName="firstName" />
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+            <div class="field-error">Le prénom est obligatoire (2 à 50 caractères).</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="lastName">Nom <span class="required">*</span></label>
+          <input id="lastName" class="form-input" type="text" formControlName="lastName" />
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+            <div class="field-error">Le nom est obligatoire (2 à 50 caractères).</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input id="email" class="form-input" type="email" [value]="p.email" readonly disabled />
+          <div class="field-hint">L'email de connexion n'est pas modifiable.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phoneNumber">Téléphone</label>
+          <input id="phoneNumber" class="form-input" type="tel" formControlName="phoneNumber" placeholder="Ex : 0612345678" />
+          @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
+            <div class="field-error">Le téléphone ne doit pas dépasser 20 caractères.</div>
+          }
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="photo">Photo</label>
+          <input id="photo" class="form-input" type="text" formControlName="photo" placeholder="Nom du fichier photo" />
+          @if (form.controls.photo.touched && form.controls.photo.invalid) {
+            <div class="field-error">Le nom de la photo ne doit pas dépasser 100 caractères.</div>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="section-label">Sécurité du compte</div>
+    <form class="card" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      @if (pwSaved()) {
+        <div class="alert-success">Votre mot de passe a été modifié.</div>
+      }
+      @if (pwError()) {
+        <div class="alert-error">{{ pwError() }}</div>
+      }
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="currentPassword">Mot de passe actuel <span class="required">*</span></label>
+          <input id="currentPassword" class="form-input" type="password" formControlName="currentPassword" autocomplete="current-password" />
+          @if (passwordForm.controls.currentPassword.touched && passwordForm.controls.currentPassword.invalid) {
+            <div class="field-error">Le mot de passe actuel est obligatoire.</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="newPassword">Nouveau mot de passe <span class="required">*</span></label>
+          <input id="newPassword" class="form-input" type="password" formControlName="newPassword" autocomplete="new-password" />
+          @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid) {
+            <div class="field-error">Le nouveau mot de passe doit contenir au moins 8 caractères.</div>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="pwSubmitting()">
+          {{ pwSubmitting() ? 'Modification…' : 'Modifier le mot de passe' }}
+        </button>
+      </div>
+
+      <!-- Danger-zone RGPD (maquette 10). L'admin responsable est inamovible (DELETE /user/{id} → 409) :
+           /admin/profil est admin-only (roleGuard), donc l'occupant est toujours le responsable. Le bouton
+           est statiquement désactivé avec une note — on ne montre pas une action que l'API refuse toujours. -->
+      <div class="danger-zone">
+        <div class="danger-text">
+          <h4>Supprimer mon compte</h4>
+          <p>Compte responsable non supprimable : le club doit toujours avoir un responsable.</p>
+        </div>
+        <button type="button" class="btn-danger" disabled>Supprimer</button>
+      </div>
+    </form>
+  }
+</div>
