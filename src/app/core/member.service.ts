@@ -24,6 +24,28 @@ export type UpdateProfileRequest = {
   photo?: string;
 };
 
+/**
+ * Una voce della lista adhérents dell'admin, come serializzata da GET /member/list (view AppUserView,
+ * `@IsAdmin`). Solo i campi utili alla tabella di gestione (maquette 02) : mai `password`. Il conteggio
+ * cani NON è qui — si deriva client-side dalla superficie cani admin (ticket 33, GET /dog/list).
+ */
+export type AdminMemberItem = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber?: string | null;
+  registrationDate: string;
+  memberStatus: MemberStatus;
+};
+
+/**
+ * La fiche adhérent dell'admin, come serializzata da GET /member/{id} (`@IsAdmin`). Stessi campi della
+ * lista : cani e storico prenotazioni della fiche (maquette 08) sono caricati a parte dalle superfici
+ * admin dei ticket 33 (GET /dog/list) e 35 (GET /reservation/list?memberId), non dal grafo del membre.
+ */
+export type AdminMemberDetail = AdminMemberItem;
+
 @Injectable({ providedIn: 'root' })
 export class MemberService {
   private readonly http = inject(HttpClient);
@@ -37,5 +59,15 @@ export class MemberService {
   /** Aggiorna il proprio profilo. Risponde 204 senza corpo: chi chiama deve ri-GET per rinfrescare. */
   updateMe(payload: UpdateProfileRequest): Observable<void> {
     return this.http.put<void>(`${this.api}/member/me`, payload);
+  }
+
+  /** La lista adhérents per l'admin (`@IsAdmin`). 403 se autenticato non-admin, 401 se anonimo. */
+  getAdminList(): Observable<AdminMemberItem[]> {
+    return this.http.get<AdminMemberItem[]>(`${this.api}/member/list`);
+  }
+
+  /** La fiche di un adhérent per l'admin (`@IsAdmin`). 404 se inesistente, 403 se non-admin. */
+  getAdminDetail(id: number): Observable<AdminMemberDetail> {
+    return this.http.get<AdminMemberDetail>(`${this.api}/member/${id}`);
   }
 }

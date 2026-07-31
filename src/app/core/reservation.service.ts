@@ -1,7 +1,26 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+
+/**
+ * Una voce della superficie prenotazioni admin, come serializzata da GET /reservation/list (projection
+ * AdminReservationItem, `@IsAdmin`, ticket 35). Mai l'entità `Reservation` nuda. `reservationStatus` è
+ * l'enum reale a 2 valori : la label «Terminée» la deriva il FE da `course.date < oggi` (non è un campo).
+ */
+export type AdminReservationItem = {
+  owner: { id: number; firstName: string; lastName: string };
+  dog: { id: number; name: string; ageInMonths: number };
+  course: { id: number; courseType: { name: string }; date: string; startTime: string };
+  reservationStatus: ReservationStatus;
+};
+
+/** Filtri opzionali e combinabili di GET /reservation/list (assenti = nessun predicato). */
+export type AdminReservationFilters = {
+  courseId?: number;
+  memberId?: number;
+  status?: ReservationStatus;
+};
 
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
@@ -55,5 +74,24 @@ export class ReservationService {
    */
   cancel(courseId: number, dogId: number): Observable<void> {
     return this.http.post<void>(`${this.api}/reservation/${courseId}/${dogId}/cancel`, null);
+  }
+
+  /**
+   * La lista prenotazioni per l'admin (superficie `@IsAdmin`, ticket 35), con i filtri opzionali
+   * `courseId`/`memberId`/`status`. Serve alla lista réservations (37i) e all'historique della fiche
+   * adhérent (37c, filtrato per `memberId`). 403 se non-admin, 401 se anonimo.
+   */
+  getAdminList(filters: AdminReservationFilters = {}): Observable<AdminReservationItem[]> {
+    let params = new HttpParams();
+    if (filters.courseId !== undefined) {
+      params = params.set('courseId', filters.courseId);
+    }
+    if (filters.memberId !== undefined) {
+      params = params.set('memberId', filters.memberId);
+    }
+    if (filters.status !== undefined) {
+      params = params.set('status', filters.status);
+    }
+    return this.http.get<AdminReservationItem[]>(`${this.api}/reservation/list`, { params });
   }
 }

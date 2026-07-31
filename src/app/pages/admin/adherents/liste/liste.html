@@ -1,0 +1,119 @@
+<div class="topbar">
+  <h1>Adhérents</h1>
+  <a routerLink="/admin/adherents/nouveau" class="btn-primary">Ajouter un adhérent</a>
+</div>
+
+<div class="content">
+  @if (loading()) {
+    <p class="state-msg">Chargement des adhérents…</p>
+  } @else if (error()) {
+    <p class="state-msg state-error">
+      Impossible de charger les adhérents.
+      <button type="button" class="link-retry" (click)="load()">Réessayer</button>
+    </p>
+  } @else {
+    <div class="toolbar">
+      <input
+        #searchBox
+        class="search-box"
+        type="text"
+        placeholder="Rechercher par nom, email…"
+        (input)="onSearch(searchBox.value)"
+      />
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'tous'"
+        (click)="setFilter('tous')"
+      >
+        Tous
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'ACTIVE'"
+        (click)="setFilter('ACTIVE')"
+      >
+        Actifs
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'SUSPENDED'"
+        (click)="setFilter('SUSPENDED')"
+      >
+        Suspendus
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="filter() === 'BANNED'"
+        (click)="setFilter('BANNED')"
+      >
+        Bannis
+      </button>
+      <span class="count-label">
+        {{ filtered().length }} adhérent{{ filtered().length > 1 ? 's' : '' }}
+      </span>
+    </div>
+
+    <div class="table-card">
+      @if (hasMembers()) {
+        <table>
+          <thead>
+            <tr>
+              <th>Adhérent</th>
+              <th>Téléphone</th>
+              <th>Chiens</th>
+              <th>Statut</th>
+              <th>Inscription</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of filtered(); track member.id; let i = $index) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar" [class]="avatarClass(i)">{{ initials(member) }}</div>
+                    <div>
+                      <div class="user-name">{{ member.firstName }} {{ member.lastName }}</div>
+                      <div class="user-email">{{ member.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ member.phoneNumber || '—' }}</td>
+                <td><span class="chiens-count">{{ chiensLabel(member) }}</span></td>
+                <td><span class="badge" [class]="statusClass(member)">{{ statusLabel(member) }}</span></td>
+                <td class="cell-muted">{{ inscription(member) }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a class="action-btn" [routerLink]="['/admin/adherents', member.id]" title="Voir">
+                      Voir
+                    </a>
+                    <a
+                      class="action-btn"
+                      [routerLink]="['/admin/adherents', member.id, 'modifier']"
+                      title="Modifier"
+                    >
+                      Modifier
+                    </a>
+                    <a
+                      class="action-btn action-btn-danger"
+                      [routerLink]="['/admin/adherents', member.id, 'modifier']"
+                      title="Supprimer"
+                    >
+                      Supprimer
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="state-msg empty">Aucun adhérent ne correspond à ce filtre.</p>
+      }
+    </div>
+  }
+</div>

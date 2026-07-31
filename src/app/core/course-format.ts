@@ -32,6 +32,20 @@ export function occupancyClass(confirmedCount: number, maxParticipants: number):
   return 'sp-ok';
 }
 
+/**
+ * "2026-03-29" → "Sam. 29 mars" (jour abrégé + jour + mois, sans année, première lettre en majuscule).
+ * Format de ligne des tableaux de gestion : partagé par la liste séance admin et l'historique de la fiche
+ * adhérent (unique source de la recette, évite la duplication).
+ */
+export function formatWeekdayShort(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+  });
+  return d.charAt(0).toUpperCase() + d.slice(1);
+}
+
 /** "2026-04-15" → "Mercredi 15 avril 2026" (première lettre en majuscule). */
 export function formatDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', {

@@ -7,7 +7,13 @@ import {
   AdminCourseTypeItem,
   CourseService,
 } from '../../../../core/course.service';
-import { ageLabel, formatTime, occupancyClass, variantOf } from '../../../../core/course-format';
+import {
+  ageLabel,
+  formatTime,
+  formatWeekdayShort,
+  occupancyClass,
+  variantOf,
+} from '../../../../core/course-format';
 
 /** I quattro filtri della barra (maq 04) : «Toutes / À venir / Passées / Complètes». */
 type SeanceFilter = 'toutes' | 'avenir' | 'passees' | 'completes';
@@ -196,12 +202,7 @@ export class AdminSeancesListe {
 
   /** "2026-03-29" → "Sam. 29 mars" (jour abrégé + jour + mois, sans année, comme la maquette). */
   rowDate(course: AdminCourseItem): string {
-    const d = new Date(`${course.date}T00:00:00`).toLocaleDateString('fr-FR', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'long',
-    });
-    return d.charAt(0).toUpperCase() + d.slice(1);
+    return formatWeekdayShort(course.date);
   }
 
   timeRange(course: AdminCourseItem): string {
