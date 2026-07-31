@@ -164,4 +164,24 @@ export class CourseService {
   updateCourse(id: number, payload: CoursePayload): Observable<CourseMutationResult> {
     return this.http.put<CourseMutationResult>(`${this.api}/course/${id}`, { id, ...payload });
   }
+
+  /**
+   * Annulla una séance con la sua cascata (PUT /course/{id} con `courseStatus=CANCELLED` → 200, ticket 30).
+   * A differenza di {@link updateCourse}, `cancelledReservations` può essere ≠ 0 : è il numero di prenotazioni
+   * `CONFIRMED` portate a `CANCELLED` da questa chiamata. Il body riusa i campi della séance già in lista
+   * (nessun `GET /course/{id}` singolo). La guardia usa la data **persistita** : 409 se la séance è già passata
+   * (`ApiError`), 404 se inesistente, 403 se non-admin.
+   */
+  cancelCourse(course: AdminCourseItem): Observable<CourseMutationResult> {
+    return this.http.put<CourseMutationResult>(`${this.api}/course/${course.id}`, {
+      id: course.id,
+      courseType: { id: course.courseType.id },
+      coach: { id: course.coach.id },
+      date: course.date,
+      startTime: course.startTime,
+      endTime: course.endTime,
+      maxParticipants: course.maxParticipants,
+      courseStatus: 'CANCELLED',
+    });
+  }
 }

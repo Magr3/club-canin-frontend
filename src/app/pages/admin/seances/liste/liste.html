@@ -143,3 +143,41 @@
     </div>
   }
 </div>
+
+@if (cancelTarget(); as target) {
+  <div class="modal-overlay" (click)="closeCancel()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      @if (cancelResult() !== null) {
+        <!-- Riscontro (dal 30) : le valeur RÉEL renvoyé par le PUT, pas la preview. -->
+        <h2 class="modal-title">Séance annulée</h2>
+        <p class="modal-text">
+          {{ cancelResult() }} réservation{{ cancelResult()! > 1 ? 's' : '' }} annulée{{ cancelResult()! > 1 ? 's' : '' }}.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" (click)="closeCancel()">Fermer</button>
+        </div>
+      } @else if (cancelError()) {
+        <h2 class="modal-title">Annulation impossible</h2>
+        <p class="modal-text modal-text-error">{{ cancelError() }}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" (click)="closeCancel()">Fermer</button>
+        </div>
+      } @else {
+        <!-- Pré-confirmation (dal 34) : l'impact avant d'agir, depuis confirmedCount. -->
+        <h2 class="modal-title">Annuler la séance ?</h2>
+        <p class="modal-text">
+          Cette séance a <strong>{{ target.confirmedCount }}</strong> réservation{{ target.confirmedCount > 1 ? 's' : '' }}
+          confirmée{{ target.confirmedCount > 1 ? 's' : '' }}. L'annuler les annulera toutes et préviendra les adhérents.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" [disabled]="cancelling()" (click)="closeCancel()">
+            Retour
+          </button>
+          <button type="button" class="btn-danger" [disabled]="cancelling()" (click)="confirmCancel()">
+            {{ cancelling() ? 'Annulation…' : 'Confirmer l’annulation' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
