@@ -1,12 +1,57 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AdminStats, AdminStatsService } from '../../../core/admin-stats.service';
 
 /**
- * Tableau de bord admin — placeholder di 37a: destinazione post-connexion di un ADMIN e ancoraggio della
- * rotta /admin/dashboard sotto AdminLayout. Il contenuto reale (KPI del club, alertes) arriva col 37b.
+ * Tableau de bord admin (maquette 01_dashboard_admin), ridotto ai soli indicatori con una **regola di
+ * dominio dietro** (ticket 37b) :
+ * - la **riga di 5 KPI** da GET /admin/stats (ticket 36) — sempre presenti, mai `null` ;
+ * - le **4 azioni rapides**, card-link verso le pagine di gestione.
+ *
+ * Reinterpretazione VINCOLANTE (37b) : i blocchi «Alertes à traiter» (nessuno stato pending / workflow di
+ * verifica / soglia applicata) e «Activité récente» (nessuna entità activity-log) della maquette sono
+ * **omessi** — nessuna UI senza un dato reale dietro, non si inventano alert. I widget «Prochaines séances»
+ * / «Équipe coachs» restano dei link alle rispettive pagine (37f/37e), non dei widget, per non introdurre in
+ * v1 la dipendenza da GET /course/list (34) : la riga di azioni rapides copre già quella navigazione.
  */
 @Component({
   selector: 'app-admin-dashboard',
+  imports: [RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
-export class AdminDashboard {}
+export class AdminDashboard {
+  private readonly statsService = inject(AdminStatsService);
+
+  readonly stats = signal<AdminStats | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal(false);
+
+  /**
+   * `tauxRemplissage` (frazione 0..1) formattato come da contratto (`Math.round(v*100) + '%'`, ticket 36) :
+   * percentuale entière senza espace, come la maquette ; `0` → «0%» (denominatore nullo, mai `NaN`).
+   */
+  readonly tauxRemplissage = computed(() => {
+    const s = this.stats();
+    return s ? `${Math.round(s.tauxRemplissage * 100)}%` : '';
+  });
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(false);
+    this.statsService.getStats().subscribe({
+      next: (stats) => {
+        this.stats.set(stats);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+}
