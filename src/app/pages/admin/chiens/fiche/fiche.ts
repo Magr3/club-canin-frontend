@@ -29,8 +29,8 @@ import { formatWeekdayShort, variantOf } from '../../../../core/course-format';
  * de la SÉANCE (`courseStatus`) reste une info secondaire (petit libellé sous le badge).
  *
  * Sola lettura : ni modification ni suppression (le bouton Supprimer de la maquette n'est pas implémenté —
- * la suppression RGPD est l'axe D6). «Envoyer un message» ouvre la messagerie admin (37k) ; la
- * pré-remplissage du destinataire (37l) ne couvre que les fiches adhérent et coach : lien nu ici.
+ * la suppression RGPD est l'axe D6). «Envoyer un message» ouvre la messagerie admin (37k) **en composition
+ * vers le propriétaire** du chien (46, même forme que le 37l sur les fiches adhérent et coach).
  */
 @Component({
   selector: 'app-admin-chiens-fiche',
@@ -155,6 +155,17 @@ export class AdminChiensFiche {
   ownerInitials(): string {
     const o = this.dog()?.owner;
     return o ? `${o.firstName.charAt(0)}${o.lastName.charAt(0)}`.toUpperCase() : '';
+  }
+
+  /**
+   * Query params pour ouvrir la messagerie admin **en composition** vers le propriétaire du chien (46,
+   * même forme que le 37l) : sans eux le lien tombait sur une messagerie vide et l'admin devait repêcher
+   * le destinataire dans la rubrique. `owner.id` est l'id d'un `Member`, donc bien le `recipientId`
+   * qu'attend `POST /messages` ; `name` n'est que l'étiquette affichée.
+   */
+  messageQuery(): Record<string, string> {
+    const o = this.dog()?.owner;
+    return o ? { compose: String(o.id), name: this.ownerName() } : {};
   }
 
   // ── Helpers historique ──
