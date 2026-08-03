@@ -140,6 +140,12 @@
   background: var(--amber-light);
   color: var(--amber-dark);
 }
+/* Membre : cas courant, teinte neutre — mauve et ambre restent aux rôles notables.
+   Couvre la liste des conversations et le répertoire « Nouvelle conversation ». */
+.conv-item-avatar.neutral {
+  background: var(--cream-mid);
+  color: var(--text-body);
+}
 .conv-item-body {
   flex: 1;
   min-width: 0;
@@ -238,8 +244,9 @@
   background: var(--amber-light);
   color: var(--amber-dark);
 }
-/* Composition sur deep-link : le rôle n'est pas connu, la pastille ne le colore donc pas.
-   Teinte neutre de la charte (crème + texte courant) : lisible, et sans signification de rôle. */
+/* Teinte neutre de la charte (crème + texte courant), deux cas : rôle inconnu (composition sur
+   deep-link, la pastille ne colore pas ce qu'elle ignore) et rôle connu mais non notable (le
+   membre). Même règle vue des deux côtés : on ne colore que ce qui vaut la peine d'être distingué. */
 .detail-avatar.neutral {
   background: var(--cream-mid);
   color: var(--text-body);

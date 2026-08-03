@@ -183,7 +183,12 @@ describe('Messagerie', () => {
     // Ici le rôle est connu : on l'affiche, et « Membre » n'est pas « Moniteur ».
     const role = fixture.nativeElement.querySelector('.detail-role') as HTMLElement;
     expect(role.textContent).toContain('Membre');
-    expect((fixture.nativeElement.querySelector('.detail-avatar') as HTMLElement).classList.contains('neutral')).toBe(false);
+    // La pastille dit la même chose que le libellé : le membre porte la teinte neutre, pas la mauve
+    // du moniteur. Ce qui distingue ce cas du deep-link n'est donc pas la couleur mais la ligne
+    // rôle — absente là-bas, présente ici.
+    const avatar = fixture.nativeElement.querySelector('.detail-avatar') as HTMLElement;
+    expect(avatar.classList.contains('coach')).toBe(false);
+    expect(avatar.classList.contains('neutral')).toBe(true);
   });
 
   it('sous CoachLayout : la navigation utilise la base /coach/messagerie', () => {

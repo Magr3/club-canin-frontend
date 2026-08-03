@@ -37,9 +37,18 @@ export function roleLabelOf(role: MessagingRole): string {
   return 'Membre';
 }
 
-/** Classe CSS de l'avatar selon le rôle (teinte ambre pour l'Administration, mauve sinon). */
+/**
+ * Classe CSS de l'avatar selon le rôle. Les teintes distinguent les rôles *notables* — ambre pour
+ * l'Administration, mauve pour le moniteur ; le membre, cas courant, reste en teinte neutre : une
+ * pastille ne colore que ce qui vaut la peine d'être distingué.
+ * (Charte = le code, pas les maquettes : la maquette Admin invertit la paire mauve/ambre, elle est
+ * dépassée. La neutre est celle introduite pour la composition sans rôle, ici avec un second sens :
+ * « rôle connu mais non notable ».)
+ */
 export function avatarClassOf(role: MessagingRole): string {
-  return role === 'ADMIN' ? 'admin' : 'coach';
+  if (role === 'ADMIN') return 'admin';
+  if (role === 'MEMBER') return 'neutral';
+  return 'coach';
 }
 
 /** Initiales pour l'avatar : « Sophie Martin » → « SM », « Club Canin (Administration) » → « CC ». */
