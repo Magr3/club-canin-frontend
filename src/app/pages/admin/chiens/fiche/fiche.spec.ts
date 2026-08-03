@@ -148,12 +148,56 @@ describe('AdminChiensFiche', () => {
     expect(text()).toContain('Aucune note médicale');
   });
 
-  it('« Envoyer un message » ouvre la messagerie admin (37k)', () => {
+  it('« Envoyer un message » ouvre la messagerie en composition vers le propriétaire (46)', () => {
     fixture.detectChanges();
-    flush(detail());
+    flush(
+      detail({
+        owner: {
+          id: 42,
+          firstName: 'Sophie',
+          lastName: 'Laurent',
+          email: 'sophie@club.fr',
+          phoneNumber: '0612345678',
+        },
+      }),
+    );
 
-    const link = (fixture.nativeElement as HTMLElement).querySelector('.topbar-btns a');
-    expect(link?.getAttribute('href')).toBe('/admin/messagerie');
+    // 46 : le lien porte le destinataire — `compose` = l'id du PROPRIÉTAIRE (le `recipientId` de
+    // POST /messages), `name` = son étiquette. On lit les query params, pas l'href nu (encodage).
+    const href =
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.topbar-btns a')
+        ?.getAttribute('href') ?? '';
+    const url = new URL(href, 'http://localhost');
+    expect(url.pathname).toBe('/admin/messagerie');
+    expect(url.searchParams.get('compose')).toBe('42');
+    expect(url.searchParams.get('name')).toBe('Sophie Laurent');
+  });
+
+  it('ne cible que le propriétaire : aucun lien de composition vers les coachs de l’historique', () => {
+    fixture.detectChanges();
+    flush(
+      detail({
+        owner: {
+          id: 42,
+          firstName: 'Sophie',
+          lastName: 'Laurent',
+          email: 'sophie@club.fr',
+          phoneNumber: '0612345678',
+        },
+        courseHistory: [history({ coach: { firstName: 'Marie', lastName: 'Dupont' } })],
+      }),
+    );
+
+    const composeLinks = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('a[href*="compose="]'),
+    );
+    expect(composeLinks.length).toBe(1);
+    expect(
+      new URL(composeLinks[0].getAttribute('href') ?? '', 'http://localhost').searchParams.get(
+        'name',
+      ),
+    ).toBe('Sophie Laurent');
   });
 
   it('ne propose ni Modifier ni Supprimer (lecture seule, RGPD delete = axe D6)', () => {
