@@ -12,8 +12,13 @@ import {
   roleLabelOf,
 } from '../../../core/messaging-format';
 
-/** Recipient pré-sélectionné en mode composition (aucun thread encore : le 1er envoi le crée). */
-type ComposeTarget = { recipientId: number; displayName: string; role: MessagingRole };
+/**
+ * Recipient pré-sélectionné en mode composition (aucun thread encore : le 1er envoi le crée).
+ * `role` est optionnel : il n'est connu que si la cible vient du répertoire. Sur un deep-link
+ * `?compose=…` l'URL ne le porte pas — on l'omet plutôt que de le deviner, et l'en-tête n'affiche
+ * alors ni libellé ni teinte de rôle. Dès le 1er envoi, le fil existe et le rôle vient du serveur.
+ */
+type ComposeTarget = { recipientId: number; displayName: string; role?: MessagingRole };
 
 /**
  * Messagerie sécurisée à répertoire (08b). Layout 35/65 : à gauche la liste des conversations
@@ -26,6 +31,8 @@ type ComposeTarget = { recipientId: number; displayName: string; role: Messaging
  *
  * Écarts assumés vs maquette (axes d'amélioration, non implémentés) : pas de badge nav, pas de « Vu »,
  * pas de « En ligne », pas de cloche. Seul indicateur conservé : le point non-lu par conversation (hasNew).
+ * Écart délibéré en composition : la maquette montre le rôle sous le nom, mais sur un deep-link il est
+ * inconnu — on l'omet (libellé et teinte) plutôt que de le deviner ; connu depuis le répertoire, il s'affiche.
  */
 @Component({
   selector: 'app-messagerie',
@@ -175,15 +182,19 @@ export class Messagerie implements OnInit, OnDestroy {
     this.compose.set({ recipientId: contact.id, displayName: contact.displayName, role: contact.role });
   }
 
-  // ── Mode composition (depuis un lien externe « Contacter le coach ») ──
+  // ── Mode composition (depuis un lien externe : fiche adhérent/coach/chien, séance, réservation) ──
 
+  /**
+   * L'URL ne porte que le destinataire (`compose`) et son étiquette (`name`) : le rôle, lui, reste
+   * inconnu ici — les liens externes visent aussi bien un moniteur qu'un membre. On ne le renseigne
+   * donc pas (il ne participe pas à l'envoi : POST /messages n'a que { recipientId, content }).
+   */
   private enterCompose(recipientId: number, name: string | null): void {
     this.sendError.set(null);
     this.draft = '';
     this.compose.set({
       recipientId,
       displayName: name && name.trim() ? name : 'Nouveau message',
-      role: 'COACH',
     });
   }
 
@@ -342,6 +353,14 @@ export class Messagerie implements OnInit, OnDestroy {
 
   avatarClass(role: MessagingRole): string {
     return avatarClassOf(role);
+  }
+
+  /**
+   * Teinte de la pastille en composition. Rôle inconnu (deep-link) → teinte neutre : un avatar qui
+   * colore un rôle deviné dirait la même chose fausse que le libellé, dans un autre canal.
+   */
+  composeAvatarClass(role: MessagingRole | undefined): string {
+    return role ? avatarClassOf(role) : 'neutral';
   }
 
   private serverMessage(err: HttpErrorResponse, fallback: string): string {

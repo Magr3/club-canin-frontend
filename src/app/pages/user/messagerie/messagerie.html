@@ -125,10 +125,13 @@
       }
     } @else if (compose(); as target) {
       <div class="detail-header">
-        <div class="detail-avatar" [class]="avatarClass(target.role)">{{ initials(target.displayName) }}</div>
+        <div class="detail-avatar" [class]="composeAvatarClass(target.role)">{{ initials(target.displayName) }}</div>
         <div class="detail-info">
           <div class="detail-name">{{ target.displayName }}</div>
-          <div class="detail-role">{{ roleLabel(target.role) }}</div>
+          <!-- Rôle affiché seulement s'il est connu (répertoire) ; sur un deep-link il ne l'est pas. -->
+          @if (target.role; as role) {
+            <div class="detail-role">{{ roleLabel(role) }}</div>
+          }
         </div>
       </div>
 
