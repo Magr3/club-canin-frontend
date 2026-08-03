@@ -4,6 +4,7 @@
   --amber-dark: #9a6b0f;
   --brown: #6b4226;
   --cream: #fdf6e3;
+  --cream-mid: #f7efd9;
   --green: #7bae6e;
   --green-light: #e1f5ee;
   --green-dark: #5a8f4e;
@@ -293,6 +294,11 @@
 .msg-avatar.admin {
   background: var(--amber-light);
   color: var(--amber-dark);
+}
+/* Membre : cas courant, teinte neutre — mauve et ambre restent aux rôles notables. */
+.msg-avatar.neutral {
+  background: var(--cream-mid);
+  color: var(--text-body);
 }
 .msg-info {
   flex: 1;

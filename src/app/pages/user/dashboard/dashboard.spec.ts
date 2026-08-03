@@ -75,6 +75,25 @@ describe('Dashboard', () => {
     expect(text).toContain('Aucune séance à venir');
   });
 
+  it('card « Mes messages » : un membre porte la teinte neutre, pas la mauve du moniteur', () => {
+    fixture.detectChanges();
+    flushInit([], [], [
+      {
+        id: 3,
+        interlocutor: { displayName: 'Alice Durand', role: 'MEMBER' },
+        lastMessageAt: '2026-08-01T09:00:00',
+        lastMessageFromMe: false,
+        hasNew: false,
+      },
+    ]);
+
+    // Cette carte vit dans un autre fichier scss que la messagerie : c'est la surface qui resterait
+    // en arrière si la teinte n'était corrigée que là-bas.
+    const avatar = fixture.nativeElement.querySelector('.msg-avatar') as HTMLElement;
+    expect(avatar.classList.contains('coach')).toBe(false);
+    expect(avatar.classList.contains('neutral')).toBe(true);
+  });
+
   it('shows an error message when the upcoming feed fails, dogs still load', () => {
     fixture.detectChanges();
     httpMock.expectOne(`${api}/reservation/upcoming`).flush(null, {
