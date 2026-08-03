@@ -238,6 +238,12 @@
   background: var(--amber-light);
   color: var(--amber-dark);
 }
+/* Composition sur deep-link : le rôle n'est pas connu, la pastille ne le colore donc pas.
+   Teinte neutre de la charte (crème + texte courant) : lisible, et sans signification de rôle. */
+.detail-avatar.neutral {
+  background: var(--cream-mid);
+  color: var(--text-body);
+}
 .detail-info {
   flex: 1;
 }

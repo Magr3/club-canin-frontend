@@ -147,6 +147,45 @@ describe('Messagerie', () => {
     expect(component.thread()?.messages.map((m) => m.content)).toContain('Ravi de vous lire');
   });
 
+  it('deep-link ?compose= : aucun rôle affiché (ni libellé, ni teinte) tant que le fil n’existe pas', () => {
+    setup();
+    initThreads([]);
+
+    // Le lien « Envoyer un message » d'une fiche adhérent vise un MEMBRE : l'URL ne porte pas le rôle,
+    // et le composant ne doit pas l'inventer (45). Le rôle réel arrivera du serveur dès le 1er envoi.
+    queryParamMap$.next(convertToParamMap({ compose: '5', name: 'Alice Durand' }));
+    fixture.detectChanges();
+
+    expect(component.mode()).toBe('compose');
+    expect(component.compose()?.role).toBeUndefined();
+    expect(text()).toContain('Alice Durand');
+    // Ni « Moniteur » (libellé faux) ni « Membre » (deviné) : la ligne rôle est absente.
+    expect(fixture.nativeElement.querySelector('.detail-role')).toBeNull();
+    // La pastille non plus ne colore pas un rôle inventé : teinte neutre, pas la mauve du moniteur.
+    const avatar = fixture.nativeElement.querySelector('.detail-avatar') as HTMLElement;
+    expect(avatar.classList.contains('coach')).toBe(false);
+    expect(avatar.classList.contains('neutral')).toBe(true);
+  });
+
+  it('choix depuis le répertoire : le rôle réel est affiché (il vient du serveur)', () => {
+    setup();
+    initThreads([]);
+
+    component.openRubrica();
+    httpMock.expectOne(`${api}/contacts`).flush([
+      { id: 5, displayName: 'Alice Durand', role: 'MEMBER' },
+    ] satisfies Contact[]);
+    fixture.detectChanges();
+
+    component.pickContact({ id: 5, displayName: 'Alice Durand', role: 'MEMBER' });
+    fixture.detectChanges();
+
+    // Ici le rôle est connu : on l'affiche, et « Membre » n'est pas « Moniteur ».
+    const role = fixture.nativeElement.querySelector('.detail-role') as HTMLElement;
+    expect(role.textContent).toContain('Membre');
+    expect((fixture.nativeElement.querySelector('.detail-avatar') as HTMLElement).classList.contains('neutral')).toBe(false);
+  });
+
   it('sous CoachLayout : la navigation utilise la base /coach/messagerie', () => {
     setup('/coach/messagerie');
     initThreads([]);
