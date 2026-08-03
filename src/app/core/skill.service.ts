@@ -28,13 +28,17 @@ export class SkillService {
 
   /**
    * Valida una competenza per un cane (POST /acquired-skill). 201 → creata ; 403 → cane fuori dalle proprie
-   * séance / coach inattivo ; 409 → coppia (cane, competenza) già esistente. `coach` omesso : viene dal token.
+   * séance / coach inattivo ; 409 → coppia (cane, competenza) già esistente.
+   *
+   * `coach` **e** `acquisitionDate` sono entrambi omessi : li mette il server. Sono lo stesso tipo di dato —
+   * chi ha agito e quando — e nessuno dei due è una scelta del client. Il FE inviava prima la data **della
+   * séance** : su una séance futura violava il `@PastOrPresent` del backend e la validazione falliva con un
+   * **400 sistematico**, cioè sempre, dato che il planning del coach è fatto di séance a venire.
    */
-  validate(dogId: number, skillId: number, acquisitionDate: string): Observable<unknown> {
+  validate(dogId: number, skillId: number): Observable<unknown> {
     return this.http.post(`${this.api}/acquired-skill`, {
       dog: { id: dogId },
       skill: { id: skillId },
-      acquisitionDate,
     });
   }
 }

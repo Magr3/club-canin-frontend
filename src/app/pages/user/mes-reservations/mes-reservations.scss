@@ -46,8 +46,10 @@
   align-items: center;
   margin-bottom: 32px;
 }
+/* 22px < 26px du .topbar h1 : le h2 était à 28px, donc PLUS GROS que le h1 affiché juste au-dessus —
+   hiérarchie inversée, visible à l'œil nu. */
 .page-header h2 {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 400;
   color: var(--anthracite);
 }

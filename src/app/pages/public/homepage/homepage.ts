@@ -3,6 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { CatalogueService } from '../../../core/catalogue.service';
+import { ageLabel } from '../../../core/course-format';
 
 type QuizAge = 'chiot' | 'jeune' | 'ado' | 'adulte';
 type QuizObjective = 'social' | 'educ' | 'sport';
@@ -165,13 +166,18 @@ export class Homepage implements OnInit {
     return ct.image || DEFAULT_COURSE_TYPE_IMAGE;
   }
 
+  /**
+   * Tranche d'âge d'un type de cours. Délègue à `ageLabel`, la seule source de cette formatation dans
+   * l'application (déjà utilisée par la liste des séances et le formulaire de planification côté admin).
+   *
+   * Cette méthode calculait auparavant son propre libellé et se trompait deux fois : les bornes du modèle
+   * sont en **mois** (`age_min`/`age_max`, cf. CourseType) et étaient affichées en **« ans »** — « École du
+   * chiot », 0 à 5 mois, s'annonçait « Moins de 5 ans » ; et `ageMax` étant **nullable** côté backend
+   * (« Adulte » n'a pas de borne haute), le test `ct.ageMax >= 100` était faux pour `null` et la carte
+   * finissait sur « 24 — null ans ». Sur la première section de la page d'accueil.
+   */
   formatAgeRange(ct: CourseType): string {
-    if (ct.ageMin === 0 && ct.ageMax >= 100) return 'Tous âges';
-    if (ct.ageMin === 0) {
-      return ct.ageMax === 1 ? "Moins d'1 an" : `Moins de ${ct.ageMax} ans`;
-    }
-    if (ct.ageMax >= 100) return `Plus de ${ct.ageMin} ans`;
-    return `${ct.ageMin} — ${ct.ageMax} ans`;
+    return ageLabel(ct.ageMin, ct.ageMax);
   }
 
   selectAge(age: QuizAge) {

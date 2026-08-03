@@ -33,7 +33,12 @@
     @if (nextSession(); as next) {
       <div class="next-session">
         <div>
-          <div class="ns-title">{{ next.courseType.name }}</div>
+          <div class="ns-title">
+            {{ next.courseType.name }}
+            @if (isNotOpen(next)) {
+              <span class="badge" [class]="statusClass(next)">{{ statusLabel(next) }}</span>
+            }
+          </div>
           <div class="ns-details">
             <div class="ns-detail">
               <span class="k">Date</span>
@@ -73,7 +78,12 @@
               <span class="month">{{ monthShort(course) }}</span>
             </div>
             <div class="session-info">
-              <div class="session-title">{{ course.courseType.name }}</div>
+              <div class="session-title">
+                {{ course.courseType.name }}
+                @if (isNotOpen(course)) {
+                  <span class="badge" [class]="statusClass(course)">{{ statusLabel(course) }}</span>
+                }
+              </div>
               <div class="session-sub">{{ subLine(course) }}</div>
             </div>
             <span class="session-places" [class]="placesClass(course)">{{ places(course) }}</span>

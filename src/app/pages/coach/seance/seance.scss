@@ -272,6 +272,22 @@
   color: var(--text-muted);
   font-style: italic;
 }
+/* Catalogue indisponible : ton d'erreur, pas le gris « rien à signaler » de .pc-skills-empty —
+   c'est justement la confusion entre les deux qui faisait afficher « toutes acquises » à tort. */
+.pc-skills-error {
+  font-size: 13px;
+  color: var(--red-dark);
+}
+.link-retry {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--red-dark);
+  text-decoration: underline;
+  cursor: pointer;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;

@@ -178,16 +178,33 @@ export class AdminSeancesFormulaire {
       ? this.courseService.updateCourse(this.editId() as number, payload)
       : this.courseService.createCourse(payload);
 
+    // Le corps d'erreur du backend est un ApiError {message} ; null si absent ou mal formé.
     request.subscribe({
       next: () => this.router.navigateByUrl('/admin/seances'),
-      error: (err: { status?: number }) => {
+      error: (err: { status?: number; error?: unknown }) => {
         this.submitting.set(false);
         this.error.set(
           err.status === 422
-            ? 'Ce coach est désactivé et ne peut pas être assigné à une séance.'
+            ? // Il y a désormais PLUSIEURS règles en 422 sur PUT /course : coach désactivé (16) et
+              // capacité réduite sous les inscriptions confirmées. Chacune renvoie son propre
+              // {message} ; l'afficher tel quel évite de nommer la mauvaise cause — le texte était
+              // figé sur le coach et aurait menti sur le refus de capacité.
+              (this.serverMessage(err.error) ??
+              'Ce coach est désactivé et ne peut pas être assigné à une séance.')
             : "L'enregistrement a échoué. Vérifiez les informations et réessayez.",
         );
       },
     });
+  }
+
+  /** Le `message` d'un corps d'erreur ApiError, ou null s'il est absent. */
+  private serverMessage(body: unknown): string | null {
+    if (body && typeof body === 'object') {
+      const message = (body as { message?: unknown }).message;
+      if (typeof message === 'string' && message.length > 0) {
+        return message;
+      }
+    }
+    return null;
   }
 }

@@ -26,7 +26,12 @@
                 <span class="month">{{ monthShort(course) }}</span>
               </div>
               <div class="session-info">
-                <div class="session-title">{{ course.courseType.name }}</div>
+                <div class="session-title">
+                  {{ course.courseType.name }}
+                  @if (isNotOpen(course)) {
+                    <span class="badge" [class]="statusClass(course)">{{ statusLabel(course) }}</span>
+                  }
+                </div>
                 <div class="session-sub">{{ timeRange(course) }}</div>
               </div>
               <span class="session-places" [class]="placesClass(course)">

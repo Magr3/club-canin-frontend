@@ -123,14 +123,16 @@
                     >
                       Modifier
                     </a>
-                    <button
-                      type="button"
-                      class="action-btn action-btn-danger"
-                      title="Annuler"
-                      (click)="annuler(course)"
-                    >
-                      Annuler
-                    </button>
+                    @if (isCancellable(course)) {
+                      <button
+                        type="button"
+                        class="action-btn action-btn-danger"
+                        title="Annuler"
+                        (click)="annuler(course)"
+                      >
+                        Annuler
+                      </button>
+                    }
                   </div>
                 </td>
               </tr>

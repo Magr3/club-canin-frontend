@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CourseService, CoachCourse } from '../../../core/course.service';
 import {
+  courseStatusClass,
+  courseStatusLabel,
   formatDayNumber,
   formatMonthShort,
   formatWeekday,
@@ -125,4 +127,19 @@ export class CoachDashboard {
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
   }
+
+  /** Une séance non-OPEN (annulée, terminée) doit se distinguer : sans cela elle passait pour une séance
+   *  normale « 0/4 inscrits », visuellement identique à une séance simplement vide. */
+  isNotOpen(course: CoachCourse): boolean {
+    return course.courseStatus !== 'OPEN';
+  }
+
+  statusLabel(course: CoachCourse): string {
+    return courseStatusLabel(course.courseStatus);
+  }
+
+  statusClass(course: CoachCourse): string {
+    return courseStatusClass(course.courseStatus);
+  }
+
 }

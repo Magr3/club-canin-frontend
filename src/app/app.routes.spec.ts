@@ -28,7 +28,13 @@ describe('app.routes — câblage du guard sur /admin/*', () => {
         provideHttpClientTesting(),
         {
           provide: AuthService,
-          useValue: { isLoggedIn: () => true, ensureRole: () => of('USER'), logout: () => {} },
+          useValue: {
+            isLoggedIn: () => true,
+            ensureRole: () => of('USER'),
+            ensureProfile: () => of(null),
+            profile: () => null,
+            logout: () => {},
+          },
         },
       ],
     });

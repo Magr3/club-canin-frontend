@@ -92,4 +92,34 @@ describe('CoachPlanning', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Impossible de charger votre planning');
   });
+
+  /**
+   * Le défaut : `courseStatus` arrivait bien dans CoachCourseItem mais aucun template ne le rendait — une
+   * séance ANNULÉE s'affichait comme une séance normale « 0/4 inscrits », indiscernable d'une séance
+   * simplement vide. Le badge n'apparaît que pour les séances non-OPEN : l'état normal n'est pas du bruit.
+   */
+  it('une séance ANNULÉE porte un badge « Annulé »', () => {
+    fixture.detectChanges();
+    flush([course({ courseStatus: 'CANCELLED', confirmedCount: 0, maxParticipants: 4 })]);
+
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('.session-item .badge');
+    expect(badge?.textContent?.trim()).toBe('Annulé');
+    expect(badge?.classList.contains('badge-cancelled')).toBe(true);
+  });
+
+  it('une séance TERMINÉE porte un badge « Terminé »', () => {
+    fixture.detectChanges();
+    flush([course({ courseStatus: 'COMPLETED' })]);
+
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('.session-item .badge');
+    expect(badge?.textContent?.trim()).toBe('Terminé');
+  });
+
+  it('une séance OUVERTE ne porte aucun badge d’état', () => {
+    fixture.detectChanges();
+    flush([course({ courseStatus: 'OPEN' })]);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.session-item .badge')).toBeNull();
+  });
+
 });

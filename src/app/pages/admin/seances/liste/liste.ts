@@ -9,6 +9,8 @@ import {
 } from '../../../../core/course.service';
 import {
   ageLabel,
+  courseStatusClass,
+  courseStatusLabel,
   formatTime,
   formatWeekdayShort,
   occupancyClass,
@@ -24,21 +26,6 @@ type TypeCard = {
   variant: string;
   ageLabel: string;
   count: number;
-};
-
-// Esaustivo su CourseStatus (models/enums.d.ts, allineato all'enum backend dopo ADR-0004): niente FULL —
-// la pienezza è un fatto derivato dall'occupazione, non uno stato. Tipizzare sull'unione completa rende
-// ogni stato non gestito un errore di compilazione.
-const STATUS_LABELS: Record<CourseStatus, string> = {
-  OPEN: 'Ouvert',
-  COMPLETED: 'Terminé',
-  CANCELLED: 'Annulé',
-};
-
-const STATUS_CLASSES: Record<CourseStatus, string> = {
-  OPEN: 'badge-open',
-  COMPLETED: 'badge-done',
-  CANCELLED: 'badge-cancelled',
 };
 
 /**
@@ -112,6 +99,19 @@ export class AdminSeancesListe {
   });
 
   readonly hasCourses = computed(() => this.filtered().length > 0);
+
+  /**
+   * Une séance est-elle encore annulable ? Non si elle est DÉJÀ annulée, non si elle est PASSÉE.
+   *
+   * Le bouton « Annuler » était proposé sur chaque ligne, y compris ces deux cas. Sur une séance passée
+   * le backend refuse (409) — mais l'admin ne l'apprenait qu'APRÈS avoir confirmé dans la modale ; sur une
+   * séance déjà CANCELLED la confirmation « réussissait » en annonçant « 0 réservation annulée », un
+   * compte rendu qui n'a aucun sens. La liste a déjà les deux données (`date`, `courseStatus`) pour ne pas
+   * l'offrir : c'est exactement ce que fait la fiche coach, qui anticipe son propre 409 au lieu de le subir.
+   */
+  isCancellable(course: AdminCourseItem): boolean {
+    return course.courseStatus !== 'CANCELLED' && course.date >= this.today;
+  }
 
   constructor() {
     this.load();
@@ -226,11 +226,11 @@ export class AdminSeancesListe {
   }
 
   statusLabel(course: AdminCourseItem): string {
-    return STATUS_LABELS[course.courseStatus];
+    return courseStatusLabel(course.courseStatus);
   }
 
   statusClass(course: AdminCourseItem): string {
-    return STATUS_CLASSES[course.courseStatus];
+    return courseStatusClass(course.courseStatus);
   }
 
   typeVariant(course: AdminCourseItem): string {

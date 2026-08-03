@@ -18,6 +18,35 @@ export function ageLabel(ageMin: number, ageMax: number | null): string {
   return ageMax === null ? `${ageMin} mois et plus` : `${ageMin} – ${ageMax} mois`;
 }
 
+// Esaustivo su CourseStatus (models/enums.d.ts, allineato all'enum backend dopo ADR-0004): niente FULL —
+// la pienezza è un fatto derivato dall'occupazione, non uno stato. Tipizzare sull'unione completa rende
+// ogni stato non gestito un errore di compilazione.
+const STATUS_LABELS: Record<CourseStatus, string> = {
+  OPEN: 'Ouvert',
+  COMPLETED: 'Terminé',
+  CANCELLED: 'Annulé',
+};
+
+const STATUS_CLASSES: Record<CourseStatus, string> = {
+  OPEN: 'badge-open',
+  COMPLETED: 'badge-done',
+  CANCELLED: 'badge-cancelled',
+};
+
+/**
+ * Libellé de l'état d'une séance. Vit ici — et non dans la seule liste admin qui le portait — parce que le
+ * planning et le tableau de bord du coach en ont besoin aussi : ils affichaient `confirmedCount` sans jamais
+ * rendre `courseStatus`, si bien qu'une séance ANNULÉE se présentait comme une séance normale « 0/4 inscrits ».
+ */
+export function courseStatusLabel(status: CourseStatus): string {
+  return STATUS_LABELS[status];
+}
+
+/** Classe de badge correspondante (même charte que la liste des séances admin). */
+export function courseStatusClass(status: CourseStatus): string {
+  return STATUS_CLASSES[status];
+}
+
 /**
  * Classe couleur de l'occupation d'une séance : complet (sp-full), presque complet (sp-low), sinon
  * sp-ok. Partagée par le tableau de bord et le planning du coach (mêmes seuils, même charte).

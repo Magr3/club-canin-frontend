@@ -41,6 +41,12 @@ export class AuthService {
   private readonly _role = signal<Role | null>(null);
   readonly role = this._role.asReadonly();
 
+  // Profilo del chiamante, memorizzato allo stesso titolo del ruolo e dalla stessa risposta: /profile/me
+  // le porta entrambe, non ha senso richiamarla per il nome. Serve ai tre gusci d'area, che mostravano
+  // un'etichetta fissa («Mon espace») al posto di chi è connesso. Come il ruolo, vive solo in memoria.
+  private readonly _profile = signal<Profile | null>(null);
+  readonly profile = this._profile.asReadonly();
+
   getToken(): string | null {
     return this.token();
   }
@@ -63,14 +69,33 @@ export class AuthService {
   logout(): void {
     this.token.set(null);
     this._role.set(null);
+    this._profile.set(null);
     localStorage.removeItem(TOKEN_KEY);
   }
 
-  /** Recupera il profilo del chiamante e memorizza il `role`. */
+  /** Recupera il profilo del chiamante e memorizza `role` e profilo. */
   loadProfile(): Observable<Profile> {
-    return this.http
-      .get<Profile>(`${this.api}/profile/me`)
-      .pipe(tap((profile) => this._role.set(profile.role)));
+    return this.http.get<Profile>(`${this.api}/profile/me`).pipe(
+      tap((profile) => {
+        this._role.set(profile.role);
+        this._profile.set(profile);
+      }),
+    );
+  }
+
+  /**
+   * Profilo corrente, garantito. Stessa logica di `ensureRole` — già noto lo restituisce subito, loggato
+   * ma ignoto (hard-reload) lo recupera, non loggato è null — perché è la stessa risposta a portare i due.
+   */
+  ensureProfile(): Observable<Profile | null> {
+    const known = this._profile();
+    if (known !== null) {
+      return of(known);
+    }
+    if (!this.isLoggedIn()) {
+      return of(null);
+    }
+    return this.loadProfile();
   }
 
   /**
