@@ -1,1 +1,23 @@
-<p>page404 works!</p>
+<main class="notfound">
+  <div class="notfound-card">
+    <div class="code">404</div>
+    <h1>Cette page n’existe pas</h1>
+    <p class="lead">
+      Le lien est peut-être erroné, ou la page a été déplacée. Rien n’est perdu : le catalogue des
+      séances vous attend.
+    </p>
+
+    <div class="actions">
+      <a routerLink="/catalogue" class="btn-amber">Voir les séances disponibles</a>
+      <a routerLink="/" class="btn-ghost">Retour à l’accueil</a>
+    </div>
+
+    <nav class="secondary" aria-label="Autres pages">
+      <a routerLink="/nos-cours">Nos cours</a>
+      <span aria-hidden="true">·</span>
+      <a routerLink="/contact">Contact</a>
+      <span aria-hidden="true">·</span>
+      <a routerLink="/connexion">Se connecter</a>
+    </nav>
+  </div>
+</main>

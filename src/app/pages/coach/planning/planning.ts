@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CourseService, CoachCourse } from '../../../core/course.service';
 import {
+  courseStatusClass,
+  courseStatusLabel,
   formatDate,
   formatDayNumber,
   formatMonthShort,
@@ -96,4 +98,19 @@ export class CoachPlanning {
   placesClass(course: CoachCourse): string {
     return occupancyClass(course.confirmedCount, course.maxParticipants);
   }
+
+  /** Une séance non-OPEN (annulée, terminée) doit se distinguer : sans cela elle passait pour une séance
+   *  normale « 0/4 inscrits », visuellement identique à une séance simplement vide. */
+  isNotOpen(course: CoachCourse): boolean {
+    return course.courseStatus !== 'OPEN';
+  }
+
+  statusLabel(course: CoachCourse): string {
+    return courseStatusLabel(course.courseStatus);
+  }
+
+  statusClass(course: CoachCourse): string {
+    return courseStatusClass(course.courseStatus);
+  }
+
 }

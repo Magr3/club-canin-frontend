@@ -100,7 +100,7 @@ describe('CoachSeance', () => {
     expect(options).toEqual([2, 3]);
   });
 
-  it('la validation envoie {dog:{id}, skill:{id}, acquisitionDate} SANS coach, puis recharge', () => {
+  it('la validation envoie {dog:{id}, skill:{id}} SANS coach NI acquisitionDate, puis recharge', () => {
     fixture.detectChanges();
     loadOk();
 
@@ -112,9 +112,9 @@ describe('CoachSeance', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body.dog).toEqual({ id: 31 });
     expect(req.request.body.skill).toEqual({ id: 2 });
-    // La date d'acquisition est celle de la séance (Contrat API), pas « aujourd'hui ».
-    expect(req.request.body.acquisitionDate).toBe('2026-08-03');
+    // coach ET date sont posés par le serveur : ni l'un ni l'autre ne part du client.
     expect('coach' in req.request.body).toBe(false);
+    expect('acquisitionDate' in req.request.body).toBe(false);
 
     // 201 → rechargement des participants + catalogue.
     req.flush({}, { status: 201, statusText: 'Created' });
@@ -122,6 +122,45 @@ describe('CoachSeance', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Couché');
+  });
+
+  /**
+   * Le défaut : le FE envoyait la date DE LA SÉANCE, donc une date future pour tout le planning du coach,
+   * que le backend refusait en 400 (@PastOrPresent). La séance est ici volontairement dans le futur : la
+   * requête ne doit porter aucune date, de sorte que la date de la séance ne puisse plus rien casser.
+   */
+  it('une séance FUTURE n’envoie toujours aucune date (le 400 systématique ne peut plus se produire)', () => {
+    fixture.detectChanges();
+    loadOk(seance({ date: '2099-12-31' }));
+
+    component.onSelect(31, '2');
+    fixture.detectChanges();
+    component.validate(component.participants()[0]);
+
+    const req = httpMock.expectOne(`${api}/acquired-skill`);
+    expect(req.request.body).toEqual({ dog: { id: 31 }, skill: { id: 2 } });
+    req.flush({}, { status: 201, statusText: 'Created' });
+    loadOk();
+  });
+
+  it('un 400 affiche un message d’interface, pas la chaîne brute de bean-validation', () => {
+    fixture.detectChanges();
+    loadOk();
+
+    component.onSelect(31, '2');
+    fixture.detectChanges();
+    component.validate(component.participants()[0]);
+
+    httpMock.expectOne(`${api}/acquired-skill`).flush(
+      { message: 'acquisitionDate : doit être une date dans le passé ou dans le présent' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('La validation a été refusée');
+    // Le nom du champ technique ne doit jamais atteindre l'écran du coach.
+    expect(text).not.toContain('acquisitionDate');
   });
 
   it('un 409 affiche « déjà acquise », recharge et retire l’option du menu (non reproposée)', () => {
@@ -172,6 +211,51 @@ describe('CoachSeance', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Vous ne pouvez pas valider');
+  });
+
+  /**
+   * Le défaut : l'erreur du catalogue était avalée (`error: () => skills.set([])`), donc une liste vide
+   * par échec réseau devenait indiscernable d'une liste vide par tout-acquis — et l'écran affirmait
+   * « Toutes les compétences du catalogue sont acquises », ce qui était FAUX.
+   */
+  it('un échec du catalogue affiche une erreur et JAMAIS « toutes les compétences sont acquises »', () => {
+    fixture.detectChanges();
+    httpMock.expectOne(`${api}/course/12/participants`).flush(seance());
+    httpMock.expectOne(`${api}/skill/list`).flush(null, {
+      status: 500,
+      statusText: 'Server Error',
+    });
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Catalogue des compétences indisponible');
+    expect(text).not.toContain('Toutes les compétences du catalogue sont acquises');
+  });
+
+  it('« toutes acquises » ne s’affiche que si le catalogue a VRAIMENT répondu et est épuisé', () => {
+    fixture.detectChanges();
+    // Le chien possède déjà l'unique compétence du catalogue : la liste est vide pour de bon.
+    loadOk(seance(), [{ id: 1, name: 'Assis' }]);
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Toutes les compétences du catalogue sont acquises');
+    expect(text).not.toContain('Catalogue des compétences indisponible');
+  });
+
+  it('« Réessayer » relance le catalogue et efface l’état d’erreur', () => {
+    fixture.detectChanges();
+    httpMock.expectOne(`${api}/course/12/participants`).flush(seance());
+    httpMock.expectOne(`${api}/skill/list`).flush(null, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+    expect(component.skillsError()).toBe(true);
+
+    component.loadSkills();
+    httpMock.expectOne(`${api}/skill/list`).flush(catalog);
+    fixture.detectChanges();
+
+    expect(component.skillsError()).toBe(false);
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).not.toContain('Catalogue des compétences indisponible');
   });
 
   it('un chargement 403 affiche un message d’accès sans participants', () => {

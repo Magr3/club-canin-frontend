@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en">
+<!-- lang="fr" : l'interface est intégralement en français. Déclarer "en" trompait les lecteurs d'écran
+     (prononciation anglaise du français), la césure du navigateur et les moteurs. -->
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <title>Club Canin</title>
@@ -8,7 +10,10 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- Outfit 700 : la charte l'utilise pour les éléments « non lus » de la messagerie et du tableau de
+       bord. Sans ce poids, le navigateur synthétisait un faux gras (contour épaissi, pas le vrai dessin)
+       exactement sur ce qui doit ressortir. -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <app-root></app-root>

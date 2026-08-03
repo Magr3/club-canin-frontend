@@ -93,7 +93,12 @@
             <!-- ── Validation d'une compétence (ADR-0005 : pas de commentaire libre) ── -->
             <div class="pc-validate">
               <div class="pc-skills-label">Valider une compétence</div>
-              @if (availableSkills(p).length > 0) {
+              @if (skillsError()) {
+                <span class="pc-skills-error">
+                  Catalogue des compétences indisponible.
+                  <button type="button" class="link-retry" (click)="loadSkills()">Réessayer</button>
+                </span>
+              } @else if (availableSkills(p).length > 0) {
                 <div class="validate-row">
                   <select
                     class="skill-select"

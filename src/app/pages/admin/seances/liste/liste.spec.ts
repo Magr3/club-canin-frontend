@@ -279,4 +279,48 @@ describe('AdminSeancesListe', () => {
 
     expect(text()).toContain('Impossible de charger les séances');
   });
+
+  // ---- « Annuler » n'est proposée que sur ce qui est réellement annulable ----
+
+  /**
+   * Le défaut : le bouton « Annuler » sortait sur CHAQUE ligne. Sur une séance passée le backend refuse
+   * (409) — mais l'admin ne l'apprenait qu'APRÈS avoir confirmé dans la modale ; sur une séance déjà
+   * CANCELLED la confirmation « réussissait » en annonçant « 0 réservation annulée », un compte rendu qui
+   * n'a aucun sens. La liste possède `date` et `courseStatus` : elle peut anticiper son propre refus,
+   * comme le fait déjà la fiche coach pour le sien.
+   */
+  it('n’offre pas « Annuler » sur une séance déjà annulée', () => {
+    fixture.detectChanges();
+    flush([course({ id: 1, date: isoOffset(5), courseStatus: 'CANCELLED' })]);
+
+    const row = (fixture.nativeElement as HTMLElement).querySelector('tbody tr');
+    expect(row?.querySelector('.action-btn-danger')).toBeNull();
+  });
+
+  it('n’offre pas « Annuler » sur une séance passée', () => {
+    fixture.detectChanges();
+    flush([course({ id: 1, date: isoOffset(-3), courseStatus: 'OPEN' })]);
+
+    const row = (fixture.nativeElement as HTMLElement).querySelector('tbody tr');
+    expect(row?.querySelector('.action-btn-danger')).toBeNull();
+  });
+
+  it('offre « Annuler » sur une séance à venir encore ouverte', () => {
+    fixture.detectChanges();
+    flush([course({ id: 1, date: isoOffset(5), courseStatus: 'OPEN' })]);
+
+    const row = (fixture.nativeElement as HTMLElement).querySelector('tbody tr');
+    expect(row?.querySelector('.action-btn-danger')?.textContent?.trim()).toBe('Annuler');
+  });
+
+  it('une séance TERMINÉE mais encore à venir reste annulable (l’état seul ne suffit pas)', () => {
+    // Cas limite : COMPLETED avec une date future est incohérent côté données, mais la règle porte sur
+    // « déjà annulée » OU « passée » — pas sur « pas OPEN ». On vérifie qu'on n'a pas resserré au-delà.
+    fixture.detectChanges();
+    flush([course({ id: 1, date: isoOffset(5), courseStatus: 'COMPLETED' })]);
+
+    const row = (fixture.nativeElement as HTMLElement).querySelector('tbody tr');
+    expect(row?.querySelector('.action-btn-danger')).not.toBeNull();
+  });
+
 });

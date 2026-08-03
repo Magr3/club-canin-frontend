@@ -36,6 +36,12 @@ export class CoachSeance {
 
   readonly sheet = signal<SeanceParticipants | null>(null);
   readonly skills = signal<Skill[]>([]);
+  /**
+   * Il caricamento del catalogo competenze è FALLITO (≠ catalogo vuoto). Distinzione necessaria : con la
+   * sola lista vuota il template concludeva « Toutes les compétences du catalogue sont acquises » — una
+   * affermazione **falsa** quando la chiamata non era mai arrivata. Un errore di rete non è un risultato.
+   */
+  readonly skillsError = signal(false);
   readonly loading = signal(true);
   /** Messaggio d'errore del caricamento (403 non titolare, 404 inesistente) ; null se ok. */
   readonly loadError = signal<string | null>(null);
@@ -77,10 +83,21 @@ export class CoachSeance {
         this.loading.set(false);
       },
     });
-    // Catalogo competenze : per popolare la scelta di validazione (fallimento silenzioso → menu vuoto).
+    this.loadSkills();
+  }
+
+  /** Catalogo competenze : popola la scelta di validazione. L'errore è ESPOSTO, non inghiottito. */
+  loadSkills(): void {
+    this.skillsError.set(false);
     this.skillService.getCatalog().subscribe({
-      next: (list) => this.skills.set(list),
-      error: () => this.skills.set([]),
+      next: (list) => {
+        this.skills.set(list);
+        this.skillsError.set(false);
+      },
+      error: () => {
+        this.skills.set([]);
+        this.skillsError.set(true);
+      },
     });
   }
 
@@ -115,14 +132,15 @@ export class CoachSeance {
 
   validate(p: SeanceParticipant): void {
     const skillId = this.selected()[p.dogId];
-    const acquisitionDate = this.sheet()?.date;
-    if (!skillId || !acquisitionDate || this.submittingDog() !== null) {
+    if (!skillId || this.submittingDog() !== null) {
       return;
     }
     this.submittingDog.set(p.dogId);
     this.clearRowError(p.dogId);
-    // La compétence est acquise pendant la séance : sa date d'acquisition est celle de la séance.
-    this.skillService.validate(p.dogId, skillId, acquisitionDate).subscribe({
+    // La date d'acquisition n'est PAS envoyée : le serveur la fixe au jour de la validation, comme il fixe
+    // déjà le coach depuis le token. Auparavant on envoyait la date de la séance — sur une séance à venir
+    // elle violait @PastOrPresent côté backend et la validation échouait systématiquement en 400.
+    this.skillService.validate(p.dogId, skillId).subscribe({
       next: () => {
         this.submittingDog.set(null);
         this.clearSelection(p.dogId);
@@ -146,6 +164,13 @@ export class CoachSeance {
     }
     if (err.status === 403) {
       this.setRowError(dogId, 'Vous ne pouvez pas valider de compétence pour ce chien.');
+      return;
+    }
+    if (err.status === 400) {
+      // Requête refusée comme malformée. Le message brut du serveur est une chaîne de bean-validation
+      // (« acquisitionDate : … ») : illisible pour un coach, et elle nommait un champ que le formulaire
+      // n'expose même pas. On affiche un message d'interface et on laisse la trace technique à la console.
+      this.setRowError(dogId, 'La validation a été refusée. Rechargez la page et réessayez.');
       return;
     }
     const serverMessage =
