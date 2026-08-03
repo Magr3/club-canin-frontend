@@ -1,9 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { CatalogueService } from '../../../core/catalogue.service';
-import { ageLabel } from '../../../core/course-format';
+import { CourseTypeService } from '../../../core/course-type.service';
+import { ageLabel, courseTypeImage } from '../../../core/course-format';
 
 type QuizAge = 'chiot' | 'jeune' | 'ado' | 'adulte';
 type QuizObjective = 'social' | 'educ' | 'sport';
@@ -111,8 +110,6 @@ const RECOMMENDATIONS: Record<string, QuizRecommendation> = {
   },
 };
 
-const DEFAULT_COURSE_TYPE_IMAGE = 'dogs/james-tiono-0dyNUybCrpY-unsplash.webp';
-
 @Component({
   selector: 'app-homepage',
   imports: [RouterLink],
@@ -120,7 +117,7 @@ const DEFAULT_COURSE_TYPE_IMAGE = 'dogs/james-tiono-0dyNUybCrpY-unsplash.webp';
   styleUrl: './homepage.scss',
 })
 export class Homepage implements OnInit {
-  private httpClient = inject(HttpClient);
+  private courseTypeService = inject(CourseTypeService);
   private catalogueService = inject(CatalogueService);
 
   readonly ageOptions = [
@@ -151,19 +148,32 @@ export class Homepage implements OnInit {
   // Dati dal backend
   courseTypes = signal<CourseType[]>([]);
   courseCount = signal(0);
+  error = signal<string | null>(null);
 
   ngOnInit() {
-    this.httpClient
-      .get<CourseType[]>(`${environment.apiUrl}/course-type/list`)
-      .subscribe((list) => this.courseTypes.set(list));
+    this.loadCourseTypes();
 
     this.catalogueService
       .getCatalogue()
       .subscribe((catalogue) => this.courseCount.set(catalogue.length));
   }
 
-  courseTypeImage(ct: CourseType): string {
-    return ct.image || DEFAULT_COURSE_TYPE_IMAGE;
+  /**
+   * Le référentiel des types de cours, première section de la page. L'erreur était **avalée** (aucun
+   * callback `error`) : un backend en panne rendait une grille vide, que rien ne distinguait d'un club
+   * qui ne proposerait aucun cours. Même famille que A1bis — un échec silencieux qui se lit comme un
+   * fait.
+   */
+  loadCourseTypes(): void {
+    this.error.set(null);
+    this.courseTypeService.getTypes().subscribe({
+      next: (list) => this.courseTypes.set(list),
+      error: () => this.error.set('Impossible de charger les types de cours pour le moment.'),
+    });
+  }
+
+  image(ct: CourseType): string {
+    return courseTypeImage(ct);
   }
 
   /**

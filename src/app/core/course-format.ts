@@ -122,3 +122,15 @@ export function variantOf(typeName: string): Variant {
   if (n.includes('dressage')) return 'dressage';
   return 'default';
 }
+
+/** Image de repli quand le type de cours n'en porte pas (`image` est optionnel côté backend). */
+const DEFAULT_COURSE_TYPE_IMAGE = 'dogs/james-tiono-0dyNUybCrpY-unsplash.webp';
+
+/**
+ * Illustration d'un type de cours : la sienne, ou l'image de repli. Partagée par les deux surfaces
+ * publiques qui rendent le référentiel — la section « Un programme adapté à chaque âge » de l'accueil
+ * et la page « Nos cours ».
+ */
+export function courseTypeImage(type: { image?: string }): string {
+  return type.image || DEFAULT_COURSE_TYPE_IMAGE;
+}

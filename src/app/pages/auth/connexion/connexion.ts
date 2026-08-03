@@ -25,10 +25,14 @@ export class Connexion {
     this.returnUrl ? { returnUrl: this.returnUrl } : {},
   );
 
+  // Le contrôle `remember` («Se souvenir de moi») a été retiré : il n'était lu nulle part — ni ici, ni
+  // dans `AuthService` — et la session ne dépendait pas de lui. Le token va dans `localStorage` dans
+  // TOUS les cas, coché ou non : la case cochée ne changeait rien, et la case décochée promettait une
+  // session éphémère que l'application ne donnait pas. C'est la promesse la plus discrète du lot, et
+  // celle qui porte sur la sécurité.
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
-    remember: [false],
   });
 
   togglePassword(): void {

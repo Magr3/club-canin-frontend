@@ -8,127 +8,24 @@
 <!-- MAIN CONTENT -->
 <div class="contact-section">
 
-  <!-- LEFT: Form -->
+  <!-- LEFT: les canaux réels (voir le commentaire de classe : le formulaire n'envoyait rien) -->
   <div class="form-card">
-    @if (success()) {
-      <div class="success-banner">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-          <circle cx="11" cy="11" r="11" fill="#7BAE6E"/>
-          <path d="M6.5 11.5L9.5 14.5L15.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <p>Votre message a bien été envoyé ! Nous vous répondrons dans les plus brefs délais.</p>
-      </div>
-    }
+    <h2>Écrivez-nous</h2>
 
-    <h2>Envoyez-nous un message</h2>
+    <p class="channel-intro">
+      Pour toute question sur les cours, l'inscription ou une réservation, écrivez-nous directement :
+      nous répondons du lundi au samedi, aux horaires du secrétariat.
+    </p>
+    <a class="channel-mail" href="mailto:contact@clubcanin.fr">contact&#64;clubcanin.fr</a>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <!-- Prénom + Nom -->
-      <div class="form-row-double">
-        <div class="form-group">
-          <label for="prenom">Prénom <span class="req">*</span></label>
-          <input
-            type="text"
-            id="prenom"
-            formControlName="prenom"
-            class="form-input"
-            [class.error]="hasError('prenom')"
-            [attr.aria-invalid]="hasError('prenom')"
-            [attr.aria-describedby]="hasError('prenom') ? 'prenom-error' : null"
-            placeholder="Votre prénom">
-          @if (hasError('prenom')) {
-            <div id="prenom-error" class="error-msg" role="alert">Veuillez saisir votre prénom.</div>
-          }
-        </div>
-        <div class="form-group">
-          <label for="nom">Nom <span class="req">*</span></label>
-          <input
-            type="text"
-            id="nom"
-            formControlName="nom"
-            class="form-input"
-            [class.error]="hasError('nom')"
-            [attr.aria-invalid]="hasError('nom')"
-            [attr.aria-describedby]="hasError('nom') ? 'nom-error' : null"
-            placeholder="Votre nom">
-          @if (hasError('nom')) {
-            <div id="nom-error" class="error-msg" role="alert">Veuillez saisir votre nom.</div>
-          }
-        </div>
-      </div>
+    <div class="channel-sep"></div>
 
-      <!-- Email -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="email">Email <span class="req">*</span></label>
-          <input
-            type="email"
-            id="email"
-            formControlName="email"
-            class="form-input"
-            [class.error]="hasError('email')"
-            [attr.aria-invalid]="hasError('email')"
-            [attr.aria-describedby]="hasError('email') ? 'email-error' : null"
-            placeholder="votre@email.fr">
-          @if (hasError('email')) {
-            <div id="email-error" class="error-msg" role="alert">Veuillez saisir une adresse email valide.</div>
-          }
-        </div>
-      </div>
-
-      <!-- Sujet -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="sujet">Sujet <span class="req">*</span></label>
-          <select
-            id="sujet"
-            formControlName="sujet"
-            class="form-input"
-            [class.error]="hasError('sujet')"
-            [attr.aria-invalid]="hasError('sujet')"
-            [attr.aria-describedby]="hasError('sujet') ? 'sujet-error' : null">
-            <option value="" disabled>Choisissez un sujet</option>
-            @for (s of subjects; track s.value) {
-              <option [value]="s.value">{{ s.label }}</option>
-            }
-          </select>
-          @if (hasError('sujet')) {
-            <div id="sujet-error" class="error-msg" role="alert">Veuillez choisir un sujet.</div>
-          }
-        </div>
-      </div>
-
-      <!-- Message -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="message">Message <span class="req">*</span></label>
-          <textarea
-            id="message"
-            formControlName="message"
-            class="form-input"
-            rows="5"
-            [class.error]="hasError('message')"
-            [attr.aria-invalid]="hasError('message')"
-            [attr.aria-describedby]="hasError('message') ? 'message-error' : null"
-            placeholder="Décrivez votre demande..."></textarea>
-          @if (hasError('message')) {
-            <div id="message-error" class="error-msg" role="alert">Veuillez saisir votre message.</div>
-          }
-        </div>
-      </div>
-
-      <!-- RGPD -->
-      <div class="checkbox-row">
-        <input type="checkbox" id="rgpd" formControlName="rgpd">
-        <label for="rgpd">J'accepte que mes données soient utilisées pour répondre à ma demande (RGPD) <span class="req">*</span></label>
-      </div>
-      @if (hasError('rgpd')) {
-        <div class="error-msg rgpd-error" role="alert">Vous devez accepter les conditions pour envoyer le formulaire.</div>
-      }
-
-      <!-- Submit -->
-      <button type="submit" class="btn-submit" [disabled]="form.invalid">Envoyer le message</button>
-    </form>
+    <h3 class="channel-title">Déjà adhérent ?</h3>
+    <p class="channel-intro">
+      Votre espace comporte une messagerie interne : elle vous met en relation avec le moniteur de vos
+      séances ou avec l'administration du club, et garde l'historique de vos échanges.
+    </p>
+    <a routerLink="/connexion" class="btn-amber">Accéder à mon espace</a>
   </div>
 
   <!-- RIGHT: Info -->
@@ -187,26 +84,8 @@
       </div>
     </div>
 
-    <!-- Map placeholder -->
-    <div class="map-placeholder">
-      <svg viewBox="0 0 32 32" fill="none"><path d="M16 3C11.03 3 7 7.03 7 12C7 19 16 29 16 29C16 29 25 19 25 12C25 7.03 20.97 3 16 3ZM16 15.5C14.07 15.5 12.5 13.93 12.5 12C12.5 10.07 14.07 8.5 16 8.5C17.93 8.5 19.5 10.07 19.5 12C19.5 13.93 17.93 15.5 16 15.5Z" fill="#6B4226" opacity="0.35"/></svg>
-      <span>Carte interactive</span>
-    </div>
-
-    <!-- Social -->
-    <div class="info-card">
-      <h3>Retrouvez-nous</h3>
-      <div class="social-row">
-        <a href="#" class="social-pill">
-          <svg viewBox="0 0 16 16" fill="none"><path d="M9 2.67H10.67V0.11C10.39 0.08 9.41 0 8.27 0C5.9 0 4.28 1.49 4.28 4.22V6.5H2V9.39H4.28V16H7.18V9.39H9.4L9.79 6.5H7.18V4.53C7.18 3.65 7.42 3.07 8.63 3.07H10V0.14L9 2.67Z" fill="currentColor"/></svg>
-          Facebook
-        </a>
-        <a href="#" class="social-pill">
-          <svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="12" cy="4" r="0.8" fill="currentColor"/></svg>
-          Instagram
-        </a>
-      </div>
-    </div>
+    <!-- B7 : « Carte interactive » (un cadre vide, aucune carte derrière) et les pastilles
+         Facebook/Instagram en href="#" (aucun compte) vivaient ici. Rien à brancher, donc rien à garder. -->
 
   </aside>
 </div>

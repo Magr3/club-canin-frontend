@@ -27,17 +27,27 @@
     <h2>Un programme adapté<br>à chaque âge</h2>
     <p>Du chiot découvrant le monde au chien adulte perfectionnant son éducation, chaque cours est conçu pour une tranche d'âge spécifique.</p>
   </div>
-  <div class="types-grid">
-    @for (ct of courseTypes(); track ct.id; let i = $index) {
-      <div class="t-card">
-        <img class="t-card-img" [src]="courseTypeImage(ct)" [alt]="ct.name" loading="lazy" decoding="async">
-        <div class="t-card-num">{{ (i + 1).toString().padStart(2, '0') }}</div>
-        <h3>{{ ct.name }}</h3>
-        <p>{{ ct.description }}</p>
-        <div class="age">{{ formatAgeRange(ct) }}</div>
-      </div>
-    }
-  </div>
+  @if (error()) {
+    <!-- Une erreur avalée laissait une grille vide, indistinguable d'un club sans aucun cours. -->
+    <div class="types-state" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn-line" (click)="loadCourseTypes()">Réessayer</button>
+    </div>
+  } @else {
+    <div class="types-grid">
+      @for (ct of courseTypes(); track ct.id; let i = $index) {
+        <div class="t-card">
+          <img class="t-card-img" [src]="image(ct)" [alt]="ct.name" loading="lazy" decoding="async">
+          <div class="t-card-num">{{ (i + 1).toString().padStart(2, '0') }}</div>
+          <h3>{{ ct.name }}</h3>
+          <p>{{ ct.description }}</p>
+          <div class="age">{{ formatAgeRange(ct) }}</div>
+        </div>
+      } @empty {
+        <div class="types-state">Aucun type de cours n'est publié pour le moment.</div>
+      }
+    </div>
+  }
 </section>
 
 <!-- QUIZ -->
@@ -165,15 +175,13 @@
       <div class="about-img-placeholder">
         <img src="dogs/michael-carruth-RzAsYhF_Joo-unsplash.webp" alt="Cours d'education canine" loading="lazy" decoding="async">
       </div>
-      <div class="about-year">
-        <div class="about-year-num">2018</div>
-        <div class="about-year-lbl">Année de création</div>
-      </div>
     </div>
     <div class="about-content">
       <span class="section-tag">À PROPOS DU CLUB</span>
       <h2>Une passion devenue mission</h2>
-      <p>Fondé en 2018 par un groupe de passionnés d'éducation canine positive, le Club Canin de Metz est né d'une conviction simple : un chien bien éduqué est un chien heureux, et inversement.</p>
+      <!-- « Fondé en 2018 » (ici et dans le bloc « Année de création ») : aucune date de création n'existe
+           dans le modèle. Un chiffre sur la page d'accueil se lit comme un fait vérifié — il ne l'était pas. -->
+      <p>Le Club Canin de Metz est né d'une conviction simple, partagée par un groupe de passionnés d'éducation canine positive : un chien bien éduqué est un chien heureux, et inversement.</p>
       <p>Notre approche repose exclusivement sur la méthode positive — renforcement, patience et respect du rythme de chaque animal. Nous refusons toute forme de coercition.</p>
       <div class="about-values">
         <div class="about-value">
@@ -183,18 +191,17 @@
             <span>Méthode positive uniquement, zéro coercition</span>
           </div>
         </div>
-        <div class="about-value">
-          <div class="about-value-icon"><span>★</span></div>
-          <div>
-            <strong>Expertise</strong>
-            <span>8 moniteurs diplômés et formés en continu</span>
-          </div>
-        </div>
+        <!-- « 8 moniteurs diplômés » : le nombre de moniteurs est une donnée du système, et elle ne
+             pouvait PAS être affichée juste — GET /coach/list demande une authentification (SecurityConfig
+             n'ouvre au public que le catalogue et les référentiels), donc la vitrine ne peut pas le
+             compter. Un chiffre invérifiable à côté du KPI « Cours programmés », lui bien réel, emprunte
+             sa crédibilité : retiré plutôt que remplacé par un autre chiffre approximatif.
+             « Tarifs associatifs » : aucun tarif n'existe dans le modèle — rien n'a de prix. -->
         <div class="about-value">
           <div class="about-value-icon"><span>⤳</span></div>
           <div>
             <strong>Accessibilité</strong>
-            <span>Tarifs associatifs, ouvert à tous les chiens</span>
+            <span>Des cours pour chaque âge, du chiot au chien adulte</span>
           </div>
         </div>
       </div>
@@ -202,42 +209,18 @@
   </div>
 </section>
 
-<!-- TESTIMONIAL -->
-<section class="testi">
-  <div class="testi-inner">
-    <div>
-      <div class="testi-quote">
-        Depuis qu'on vient au club, notre chiot a fait d'énormes progrès. Les moniteurs sont bienveillants, les cours bien structurés et on voit vraiment l'évolution.
-      </div>
-      <div class="testi-author">
-        <div class="testi-avatar">S</div>
-        <div>
-          <div class="testi-name">Sophie L.</div>
-          <div class="testi-desc">Nala, berger australien, 8 mois</div>
-        </div>
-      </div>
-    </div>
-    <div class="testi-right">
-      <div class="testi-quote">
-        Rex était réactif en laisse avec les autres chiens. Après 6 séances de sociabilisation, il est beaucoup plus calme. Les moniteurs ont su adapter les exercices à son caractère.
-      </div>
-      <div class="testi-author">
-        <div class="testi-avatar blue">M</div>
-        <div>
-          <div class="testi-name">Marc D.</div>
-          <div class="testi-desc">Rex, labrador, 2 ans</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- Deux témoignages signés « Sophie L. » et « Marc D. » vivaient ici : des avis attribués à des
+     personnes qui n'existent pas, sur des progrès qui n'ont pas eu lieu. L'application n'a aucune notion
+     d'avis — rien à brancher, donc rien à garder. -->
 
 <!-- CTA -->
 <section class="cta">
   <div class="cta-inner">
     <div>
       <h2>Prêt à rejoindre le club ?</h2>
-      <p>Inscription gratuite, premier cours d'essai offert.</p>
+      <!-- « premier cours d'essai offert » : ni essai ni tarif n'existent dans le modèle — une séance
+           réservée est une séance réservée, il n'y a rien à offrir. -->
+      <p>Créez votre compte en quelques minutes et réservez votre première séance.</p>
     </div>
     <a routerLink="/inscription" class="btn-cream">S'inscrire gratuitement</a>
   </div>

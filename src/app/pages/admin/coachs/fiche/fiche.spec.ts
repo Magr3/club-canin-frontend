@@ -256,6 +256,52 @@ describe('AdminCoachsFiche', () => {
     expect(component.submitting()).toBe(false);
   });
 
+  /**
+   * Même famille que la fiche adhérent : le 409 de suppression n'est pas toujours une séance. Une
+   * validation de compétence signée par ce coach (`fk_acquired_skill_coach`) bloque aussi la
+   * suppression, et le texte figé — « ce coach a animé au moins une séance » — accusait la mauvaise
+   * cause. Le serveur nomme la contrainte : on l'affiche.
+   */
+  it('le 409 de suppression affiche la cause NOMMÉE PAR LE SERVEUR, pas la séance devinée', () => {
+    fixture.detectChanges();
+    flush(coach());
+
+    component.openAction('delete');
+    component.confirmAction();
+    httpMock.expectOne(`${api}/coach/${COACH_ID}`).flush(
+      {
+        message: `Suppression impossible : le coach #${COACH_ID} est référencé par des compétences acquises.`,
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+
+    expect(text()).toContain('des compétences acquises');
+    expect(text()).not.toContain('animé au moins une séance');
+    // Le conseil local porte sur l'ACTION (supprimer → désactiver) : il reste vrai quelle que soit la FK.
+    expect(text()).toContain('Désactivez-le');
+  });
+
+  /**
+   * La désactivation n'a aujourd'hui qu'une cause documentée, donc le texte figé était encore vrai —
+   * mais c'est le même schéma : une règle de plus sous ce 409 et il devient faux. Le serveur envoie
+   * déjà son {message} (CoachLifecycleExceptionHandler) ; la fiche le lit.
+   */
+  it('le 409 de désactivation affiche le message du serveur quand il en envoie un', () => {
+    fixture.detectChanges();
+    flush(coach({ status: 'ACTIVE' }), [course({ id: 1, date: isoOffset(-3) })]);
+
+    component.openAction('deactivate');
+    component.confirmAction();
+    httpMock.expectOne(`${api}/coach/${COACH_ID}`).flush(
+      { message: `Désactivation impossible : le coach #${COACH_ID} a des séances à venir.` },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+
+    expect(text()).toContain(`le coach #${COACH_ID} a des séances à venir`);
+  });
+
   it('un 404 sur le coach affiche un message dédié', () => {
     fixture.detectChanges();
     flush({ error: 404 });

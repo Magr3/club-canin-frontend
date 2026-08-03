@@ -18,15 +18,14 @@
   box-shadow: 0 4px 24px rgba(107, 66, 38, 0.06);
 }
 
+/* Ne reste que « Mot de passe oublié ? » depuis le retrait de la case sans effet : aligné à droite,
+   comme il l'était quand la case occupait la gauche. */
 .form-options {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-bottom: 28px;
   gap: 12px;
-}
-.form-options .checkbox-field {
-  margin: 0;
 }
 .forgot-link {
   font-size: 13px;
@@ -45,9 +44,5 @@
   }
   .card {
     padding: 32px 24px;
-  }
-  .form-options {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }

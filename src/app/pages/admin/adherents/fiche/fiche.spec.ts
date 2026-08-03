@@ -304,4 +304,28 @@ describe('AdminAdherentsFiche', () => {
     expect(text()).toContain('Bannissez-le');
     expect(component.submitting()).toBe(false);
   });
+
+  /**
+   * Un statut est une CATÉGORIE, pas une cause. Le `DataIntegrityExceptionHandler` choisit le texte du
+   * 409 parmi 14 contraintes ; la fiche en devinait une seule et affichait « a des chiens ou des
+   * réservations » même quand le blocage venait de `fk_message_sender` ou `fk_thread_user_*`. Un
+   * adhérent SANS chien qui a écrit un message lisait une explication fausse.
+   */
+  it('le 409 affiche la cause NOMMÉE PAR LE SERVEUR, pas une cause devinée', () => {
+    fixture.detectChanges();
+    flush(member());
+
+    component.openAction('delete');
+    component.confirmAction();
+    httpMock.expectOne(`${api}/member/${MEMBER_ID}`).flush(
+      { message: `Suppression impossible : le membre #${MEMBER_ID} est référencé par des messages.` },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+
+    expect(text()).toContain('des messages');
+    expect(text()).not.toContain('des chiens');
+    // Le conseil local survit : il porte sur l'ACTION (supprimer → bannir), pas sur la cause.
+    expect(text()).toContain('Bannissez-le');
+  });
 });

@@ -14,6 +14,7 @@ import {
   MEMBER_STATUS_LABELS,
   memberInitials,
 } from '../../../../core/member-format';
+import { apiErrorMessage } from '../../../../core/api-error';
 import { formatAge, ageStage, monthsSince } from '../../../../core/dog-age';
 import { formatTime, formatWeekdayShort, variantOf } from '../../../../core/course-format';
 
@@ -226,8 +227,8 @@ export class AdminAdherentsFiche {
    * Confirme l'action ciblée. Pour une sanction (suspend/ban) ou une réactivation : `PUT /member/{id}`
    * avec le `memberStatus` voulu, l'anagrafica renvoyée inchangée. En 200 on affiche le **consuntivo réel**
    * (`cancelledReservations`, pas la pré-estimation) et on met à jour le badge en place, sans quitter la
-   * fiche. Pour la suppression : `DELETE /member/{id}` → retour à la liste en 204, message dédié en 409
-   * (FK : chiens/prenotazioni → la voie propre est le ban).
+   * fiche. Pour la suppression : `DELETE /member/{id}` → retour à la liste en 204, message **du serveur**
+   * en 409 (FK → la voie propre est le ban).
    */
   confirmAction(): void {
     const kind = this.actionTarget();
@@ -245,7 +246,11 @@ export class AdminAdherentsFiche {
           this.submitting.set(false);
           this.actionError.set(
             err.status === 409
-              ? 'Suppression impossible : cet adhérent a des chiens ou des réservations. Bannissez-le plutôt pour conserver son historique.'
+              ? // Le serveur nomme la table bloquante parmi 14 contraintes ; le texte figé ici en
+                // devinait une seule et mentait dès que la cause était autre — un adhérent SANS chien
+                // mais avec des messages (fk_message_sender) ou une conversation (fk_thread_user_*)
+                // lisait « a des chiens ou des réservations ». On affiche ce que le serveur dit.
+                `${apiErrorMessage(err.error) ?? "Suppression impossible : cet adhérent est référencé par d'autres données."} Bannissez-le plutôt pour conserver son historique.`
               : 'La suppression a échoué. Veuillez réessayer.',
           );
         },

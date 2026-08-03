@@ -152,11 +152,8 @@
           }
         </div>
 
-        <!-- CGU -->
-        <div class="checkbox-field">
-          <input id="terms" type="checkbox" formControlName="terms" />
-          <label for="terms">J'accepte les <a href="#" (click)="$event.preventDefault()">conditions d'utilisation</a> et la <a href="#" (click)="$event.preventDefault()">politique de confidentialité</a></label>
-        </div>
+        <!-- La case CGU exigeait l'acceptation de deux documents inexistants (href="#") : voir le
+             commentaire du contrôle retiré dans inscription.ts. -->
 
         <button type="submit" class="btn-submit" [disabled]="submitting()">
           @if (submitting()) { <span class="spinner"></span> }

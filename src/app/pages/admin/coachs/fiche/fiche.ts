@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
+import { apiErrorMessage } from '../../../../core/api-error';
 import { AdminCoachDetail, CoachService } from '../../../../core/coach.service';
 import { AdminCourseItem, CourseService } from '../../../../core/course.service';
 import {
@@ -236,7 +237,11 @@ export class AdminCoachsFiche {
           this.submitting.set(false);
           this.actionError.set(
             err.status === 409
-              ? "Suppression impossible : ce coach a animé au moins une séance. Désactivez-le plutôt (Inactif) pour conserver l'historique."
+              ? // Même correction que sur la fiche adhérent : le blocage n'est pas toujours une séance
+                // (fk_course_coach) — il peut venir d'une validation de compétence signée par ce coach
+                // (fk_acquired_skill_coach). Le serveur sait laquelle des 14 contraintes a sauté ; le
+                // texte figé ici accusait toujours la séance.
+                `${apiErrorMessage(err.error) ?? 'Suppression impossible : ce coach est référencé par des données existantes.'} Désactivez-le plutôt (Inactif) pour conserver l'historique.`
               : 'La suppression a échoué. Veuillez réessayer.',
           );
         },
@@ -264,8 +269,16 @@ export class AdminCoachsFiche {
           this.submitting.set(false);
           this.actionError.set(
             // Garde-fou : le planning a pu changer depuis le chargement (une séance à venir est apparue).
+            // Une seule cause documentée aujourd'hui (CoachLifecycleService), donc le texte figé était
+            // encore vrai — mais c'est le même schéma fragile : une règle de plus sous le même 409 et il
+            // devient faux. Le serveur envoie déjà son {message} ; on le lit maintenant, pas plus tard.
+            // Rien n'est ajouté au texte du serveur ici : « Réassignez-les d'abord » nomme la CAUSE
+            // (des séances) et redeviendrait faux à la règle suivante — contrairement au conseil des
+            // suppressions ci-dessus, qui porte sur l'ACTION (supprimer → bannir/désactiver) et reste
+            // vrai quelle que soit la contrainte qui a sauté.
             err.status === 409 && kind === 'deactivate'
-              ? 'Désactivation impossible : ce coach a des séances à venir. Réassignez-les d’abord.'
+              ? (apiErrorMessage(err.error) ??
+                'Désactivation impossible : ce coach a des séances à venir. Réassignez-les d’abord.')
               : "L'action a échoué. Veuillez réessayer.",
           );
         },
