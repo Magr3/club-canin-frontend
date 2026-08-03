@@ -263,12 +263,19 @@ describe('AdminCoachsFiche', () => {
     expect(text()).toContain('Coach introuvable');
   });
 
-  it('« Envoyer un message » pointe vers la messagerie, « Modifier » vers le formulaire', () => {
+  it('« Envoyer un message » ouvre la messagerie en composition vers ce coach, « Modifier » le formulaire', () => {
     fixture.detectChanges();
     flush(coach());
 
     const html = fixture.nativeElement as HTMLElement;
-    expect(html.querySelector('.btn-outline')?.getAttribute('href')).toBe('/admin/messagerie');
+    // 37l : le lien porte le destinataire — `compose` = l'id du coach (le `recipientId` de
+    // POST /messages), `name` = son étiquette.
+    const href = html.querySelector('.btn-outline')?.getAttribute('href') ?? '';
+    const url = new URL(href, 'http://localhost');
+    expect(url.pathname).toBe('/admin/messagerie');
+    expect(url.searchParams.get('compose')).toBe(String(COACH_ID));
+    expect(url.searchParams.get('name')).toBe('Marie Dupont');
+
     const modifier = Array.from(html.querySelectorAll('a')).find(
       (a) => a.textContent?.trim() === 'Modifier',
     );

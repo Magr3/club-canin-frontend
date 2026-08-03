@@ -179,6 +179,17 @@ export class AdminAdherentsFiche {
     return m ? MEMBER_STATUS_CLASSES[m.memberStatus] : '';
   }
 
+  /**
+   * Query params pour ouvrir la messagerie admin **en composition** vers ce membre (37l) : sans eux le
+   * lien tombait sur une messagerie vide et l'admin devait repêcher le destinataire dans la rubrique.
+   * `compose` est l'id de la fiche : c'est bien le `recipientId` qu'attend `POST /messages` — le même
+   * identifiant que le `Contact.id` de la rubrique. `name` n'est que l'étiquette affichée.
+   */
+  messageQuery(): Record<string, string> {
+    const m = this.member();
+    return m ? { compose: String(m.id), name: this.fullName() } : {};
+  }
+
   // ── Flux d'action (suspension / ban / réactivation / suppression) ──
 
   /** Ouvre le dialog de confirmation pour l'action donnée (reset du résultat/erreur précédents). */

@@ -165,12 +165,19 @@ describe('AdminAdherentsFiche', () => {
     expect(stats[2].textContent?.trim()).toBe('1'); // À venir
   });
 
-  it('« Modifier » ouvre le formulaire et « Envoyer un message » la messagerie (37d/37k)', () => {
+  it('« Modifier » ouvre le formulaire et « Envoyer un message » la messagerie en composition vers ce membre (37d/37k/37l)', () => {
     fixture.detectChanges();
     flush(member());
 
     const html = fixture.nativeElement as HTMLElement;
-    expect(html.querySelector('.btn-outline')?.getAttribute('href')).toBe('/admin/messagerie');
+    // 37l : le lien porte le destinataire — `compose` = l'id du membre (le `recipientId` de
+    // POST /messages), `name` = son étiquette.
+    const href = html.querySelector('.btn-outline')?.getAttribute('href') ?? '';
+    const url = new URL(href, 'http://localhost');
+    expect(url.pathname).toBe('/admin/messagerie');
+    expect(url.searchParams.get('compose')).toBe(String(MEMBER_ID));
+    expect(url.searchParams.get('name')).toBe('Sophie Laurent');
+
     expect(html.querySelector('.btn-primary')?.getAttribute('href')).toBe(
       `/admin/adherents/${MEMBER_ID}/modifier`,
     );

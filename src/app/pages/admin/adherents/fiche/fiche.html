@@ -8,7 +8,9 @@
   </div>
   @if (!loading() && !loadError()) {
     <div class="topbar-btns">
-      <a routerLink="/admin/messagerie" class="btn-outline">Envoyer un message</a>
+      <a routerLink="/admin/messagerie" [queryParams]="messageQuery()" class="btn-outline">
+        Envoyer un message
+      </a>
       @if (canReactivate()) {
         <button type="button" class="btn-outline" (click)="openAction('reactivate')">Réactiver</button>
       }

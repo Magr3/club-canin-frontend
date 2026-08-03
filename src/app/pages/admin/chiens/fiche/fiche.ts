@@ -30,7 +30,7 @@ import { formatWeekdayShort, variantOf } from '../../../../core/course-format';
  *
  * Sola lettura : ni modification ni suppression (le bouton Supprimer de la maquette n'est pas implémenté —
  * la suppression RGPD est l'axe D6). «Envoyer un message» ouvre la messagerie admin (37k) ; la
- * pré-remplissage du destinataire est le ticket 37l (pas encore fait), d'où un lien nu ici.
+ * pré-remplissage du destinataire (37l) ne couvre que les fiches adhérent et coach : lien nu ici.
  */
 @Component({
   selector: 'app-admin-chiens-fiche',
