@@ -52,7 +52,12 @@ export class Inscription {
         [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*\d).{8,}$/)],
       ],
       passwordConfirm: ['', [Validators.required]],
-      terms: [false, [Validators.requiredTrue]],
+      // Une case `requiredTrue` « J'accepte les conditions d'utilisation et la politique de
+      // confidentialité » bloquait l'inscription tant qu'on n'acceptait pas **deux documents qui
+      // n'existent pas** : les deux liens étaient des `href="#"` avec `preventDefault()`. Exiger un
+      // consentement à un texte introuvable n'est pas une garantie juridique, c'est une case à cocher
+      // sans objet — et c'était le plus grave des sept liens morts, parce qu'il barrait le parcours
+      // d'inscription. Retirée : quand les documents existeront, la case reviendra avec eux.
     },
     { validators: passwordsMatch },
   );

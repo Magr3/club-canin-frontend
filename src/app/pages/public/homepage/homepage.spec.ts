@@ -73,4 +73,67 @@ describe('Homepage', () => {
 
     expect(component.formatAgeRange(courseTypes[3])).toBe('24 mois et plus');
   });
+
+  /**
+   * La page d'accueil affichait, à côté du seul chiffre vrai (« Cours programmés », compté sur le
+   * catalogue), trois affirmations que rien ne soutient : « 8 moniteurs diplômés » — invérifiable, et
+   * pas affichable juste puisque `GET /coach/list` demande une authentification —, « Fondé en 2018 »
+   * (deux fois : le bloc « Année de création » et le paragraphe) et des « tarifs associatifs » dans une
+   * application où rien n'a de prix. La proximité d'un KPI réel leur prêtait sa crédibilité.
+   */
+  it('n’affiche aucun chiffre que le système ne connaît pas (moniteurs, année, tarif)', () => {
+    loadOk();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).not.toContain('8 moniteurs');
+    expect(text).not.toContain('2018');
+    expect(text).not.toContain('Année de création');
+    expect(text).not.toContain('Tarifs');
+    expect(text).not.toContain("cours d'essai");
+    // Le KPI qui reste est compté sur le catalogue, pas écrit à la main.
+    expect(text).toContain('Cours programmés');
+  });
+
+  /** Deux avis signés de personnes qui n'existent pas : l'application n'a aucune notion d'avis. */
+  it('ne rend aucun témoignage : il n’y en a pas dans le modèle', () => {
+    loadOk();
+
+    const html = fixture.nativeElement as HTMLElement;
+    const text = html.textContent ?? '';
+    expect(html.querySelectorAll('.testi-quote').length).toBe(0);
+    expect(text).not.toContain('Sophie L.');
+    expect(text).not.toContain('Marc D.');
+  });
+
+  /**
+   * L'appel au référentiel n'avait aucun callback d'erreur : un backend en panne rendait une grille vide,
+   * que rien ne distinguait d'un club sans aucun cours. Même famille que A1bis.
+   */
+  it('une erreur sur le référentiel est dite, pas avalée, et se rejoue', () => {
+    fixture.detectChanges();
+    httpMock
+      .expectOne(`${api}/course-type/list`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    httpMock.expectOne(`${api}/course/catalogue`).flush([]);
+    fixture.detectChanges();
+
+    const html = fixture.nativeElement as HTMLElement;
+    expect(html.textContent).toContain('Impossible de charger les types de cours');
+    expect(html.querySelectorAll('.t-card').length).toBe(0);
+
+    (html.querySelector('.types-state button') as HTMLButtonElement).click();
+    httpMock.expectOne(`${api}/course-type/list`).flush(courseTypes);
+    fixture.detectChanges();
+
+    expect(component.error()).toBeNull();
+    expect(html.querySelectorAll('.t-card').length).toBe(4);
+  });
+
+  it('un référentiel vide le dit, au lieu de rendre une grille muette', () => {
+    loadOk([]);
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      "Aucun type de cours n'est publié",
+    );
+  });
 });

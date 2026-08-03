@@ -1,113 +1,60 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-type Course = {
-  badge: string;
-  badgeBg: string;
-  badgeColor: string;
-  title: string;
-  description: string;
-  age: string;
-  duration: string;
-  group: string;
-  schedule: string;
-  image: string;
-  imageAlt: string;
-};
+import { CourseTypeService } from '../../../core/course-type.service';
+import { ageLabel, courseTypeImage } from '../../../core/course-format';
 
 type Faq = { q: string; a: string };
 
-const COURSES: Course[] = [
-  {
-    badge: 'École du chiot',
-    badgeBg: '#E1F5EE',
-    badgeColor: '#5A8F4E',
-    title: 'Les premiers pas vers le monde',
-    description: "Votre chiot découvre le monde ? Ces séances l'aident à se sociabiliser, comprendre les bases et prendre confiance — le tout par le jeu.",
-    age: 'Moins de 5 mois',
-    duration: '45 min',
-    group: '6 chiots max',
-    schedule: 'Samedi 10h00 — 10h45 / Dimanche 14h00 — 14h45',
-    image: 'dogs/murilo-viviani-FcegfS05w2c-unsplash.webp',
-    imageAlt: 'École du chiot',
-  },
-  {
-    badge: 'Éducation',
-    badgeBg: '#FAEEDA',
-    badgeColor: '#9A6B0F',
-    title: 'Rappel, marche, obéissance',
-    description: 'Des cours structurés par niveau pour travailler les fondamentaux : rappel, marche en laisse, positions, gestion des distractions.',
-    age: '6 mois — 2+ ans',
-    duration: '1h',
-    group: '10 chiens max',
-    schedule: 'Mercredi 18h / Samedi 11h / Dimanche 10h',
-    image: 'dogs/ravi-sharma-SfqMhGVls7w-unsplash.webp',
-    imageAlt: 'Éducation canine',
-  },
-  {
-    badge: 'Sociabilisation',
-    badgeBg: '#FAECE7',
-    badgeColor: '#993C1D',
-    title: 'Apprendre à vivre ensemble',
-    description: 'Rencontres encadrées entre chiens de tous âges. Votre chien apprend à communiquer, jouer et respecter les codes sociaux.',
-    age: 'Tous âges',
-    duration: '45 min',
-    group: '8 chiens max',
-    schedule: 'Samedi 14h00 — 14h45',
-    image: 'dogs/sherise-van-dyk-q827dt4Dl40-unsplash.webp',
-    imageAlt: 'Sociabilisation',
-  },
-  {
-    badge: 'Agility',
-    badgeBg: '#EEEDFE',
-    badgeColor: '#534AB7',
-    title: 'Se dépenser, se dépasser',
-    description: "Parcours d'obstacles, tunnels, sauts, slaloms. Un sport complet qui renforce la complicité maître-chien.",
-    age: 'Tous âges (bases requises)',
-    duration: '1h',
-    group: '8 chiens max',
-    schedule: 'Dimanche 11h00 — 12h00',
-    image: 'dogs/andrew-leu-arvFL4drLKQ-unsplash.webp',
-    imageAlt: 'Agility',
-  },
-  {
-    badge: 'Dressage',
-    badgeBg: '#E6F1FB',
-    badgeColor: '#378ADD',
-    title: 'Obéissance avancée',
-    description: 'Travail à distance, positions complexes, situations réelles. Pour les binômes ayant déjà les bases solides.',
-    age: 'Tous âges (niveau confirmé)',
-    duration: '1h',
-    group: '6 chiens max',
-    schedule: 'Mercredi 18h30 — 19h30',
-    image: 'dogs/hiro-takashima-hqNwdT845cM-unsplash.webp',
-    imageAlt: 'Dressage',
-  },
-];
-
+/**
+ * Les questions fréquentes, **réduites à ce que l'application fait vraiment**.
+ *
+ * Trois réponses ont été retirées ou corrigées parce qu'elles décrivaient des règles absentes du
+ * domaine :
+ * - «L'annulation est gratuite jusqu'à 48h avant le cours. Au-delà, le cours est comptabilisé.» —
+ *   `BookingPolicy` ne connaît **aucun seuil** et `ReservationService.cancel()` ne regarde pas la date :
+ *   une annulation est possible à tout moment, sans décompte. La règle annoncée n'existe nulle part ;
+ *   c'est la réponse qui est corrigée, pas le code — inventer un délai de 48h dans le métier pour
+ *   justifier un texte de vitrine serait le raisonnement à l'envers.
+ * - «Un certificat vétérinaire sera demandé lors de l'inscription.» — rien dans l'inscription ni dans la
+ *   fiche chien ne demande ni ne stocke de certificat. Réponse **supprimée**.
+ * - «le cours est annulé et reporté sans frais» — le **report** n'est pas modélisé : une séance passe à
+ *   `CANCELLED` (aucun mécanisme de report, aucune notion de frais dans le modèle). Réponse ramenée à ce
+ *   que le catalogue et l'espace membre montrent réellement.
+ */
 const FAQS: Faq[] = [
   {
-    q: 'Mon chien doit-il être vacciné pour participer ?',
-    a: "Oui, tous les chiens doivent être à jour de leurs vaccinations (DHPP minimum). Un certificat vétérinaire sera demandé lors de l'inscription.",
-  },
-  {
     q: 'Puis-je venir avec plusieurs chiens ?',
-    a: 'Oui ! Chaque chien doit avoir sa propre fiche. Nous recommandons de les inscrire à des créneaux séparés pour un meilleur suivi.',
+    a: 'Oui. Chaque chien a sa propre fiche dans votre espace, et chaque réservation porte sur un chien précis — vous réservez donc une place par chien, séance par séance.',
   },
   {
-    q: "Que faire si je dois annuler un cours ?",
-    a: "L'annulation est gratuite jusqu'à 48h avant le cours. Au-delà, le cours est comptabilisé. Les annulations se font directement depuis votre espace.",
+    q: "Que faire si je dois annuler une séance ?",
+    a: "L'annulation se fait depuis « Mes réservations », dans votre espace. Il n'y a ni délai ni frais : la place se libère aussitôt pour un autre adhérent, et votre réservation reste visible en « Annulée » dans votre historique.",
   },
   {
-    q: 'Les cours ont-ils lieu par mauvais temps ?',
-    a: 'Nos terrains sont praticables par tous les temps. En cas de conditions extrêmes (tempête, canicule), le cours est annulé et reporté sans frais.',
+    q: 'Que se passe-t-il si une séance est annulée par le club ?',
+    a: 'La séance passe en « Annulée » : elle apparaît comme telle dans le catalogue et dans votre espace, et les réservations qui la concernaient sont annulées avec elle.',
   },
   {
-    q: 'Comment savoir quel cours choisir ?',
-    a: "Notre quiz en page d'accueil vous guide ! Sinon, contactez-nous et nous vous orienterons en fonction de l'âge et du caractère de votre chien.",
+    q: 'Comment savoir quelle séance choisir ?',
+    a: "Le quiz de la page d'accueil vous oriente vers le bon type de cours en deux questions. Le catalogue indique ensuite, pour chaque séance, la date, le moniteur et les places restantes.",
   },
 ];
 
+/**
+ * « Nos cours » : l'**index des types de cours** (`CourseType`), lu depuis le référentiel public.
+ *
+ * <b>Ce que la page dit et ce qu'elle ne dit pas.</b> Elle affichait cinq cartes écrites en dur —
+ * durées («45 min»), capacités («6 chiots max»), horaires («Samedi 10h00 — 10h45») — rendues avec la
+ * même typographie que les données réelles du catalogue. Aucune ne venait du backend, et aucune ne
+ * pouvait en venir : la **durée** et la **capacité** sont des attributs de la **séance**
+ * (`startTime`/`endTime`, `maxParticipants`), pas du type. Deux séances du même type peuvent avoir des
+ * horaires et un nombre de places différents ; en faire une propriété du type — même calculée en
+ * moyenne sur les séances existantes — serait inventer de façon plus sophistiquée.
+ *
+ * D'où le partage : cette page présente les **types** (nom, description, tranche d'âge, image — tout ce
+ * que le référentiel expose), le **catalogue** présente les **séances** datées. Chacun dit ce qu'il
+ * sait, et chaque carte renvoie au catalogue pour le concret.
+ */
 @Component({
   selector: 'app-nos-cours',
   imports: [RouterLink],
@@ -115,10 +62,45 @@ const FAQS: Faq[] = [
   styleUrl: './nos-cours.scss',
 })
 export class NosCours {
-  readonly courses = COURSES;
+  private readonly courseTypeService = inject(CourseTypeService);
+
+  readonly courseTypes = signal<CourseType[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+
   readonly faqs = FAQS;
 
   openFaqIndex = signal<number | null>(null);
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.courseTypeService.getTypes().subscribe({
+      next: (types) => {
+        this.courseTypes.set(types);
+        this.loading.set(false);
+      },
+      // Une erreur avalée laisserait une page vide qui se lit comme « le club ne propose aucun cours » :
+      // c'est le défaut A1bis du bloc A (le catalogue des compétences muet), sur la vitrine.
+      error: () => {
+        this.loading.set(false);
+        this.error.set('Impossible de charger les cours pour le moment.');
+      },
+    });
+  }
+
+  /** Tranche d'âge du type, EN MOIS — même formateur que l'accueil et l'admin (`ageLabel`). */
+  ageRange(type: CourseType): string {
+    return ageLabel(type.ageMin, type.ageMax);
+  }
+
+  image(type: CourseType): string {
+    return courseTypeImage(type);
+  }
 
   toggleFaq(index: number) {
     this.openFaqIndex.update((current) => (current === index ? null : index));

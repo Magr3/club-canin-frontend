@@ -55,7 +55,7 @@ describe('Connexion — redirect post-login', () => {
   /** Remplit le formulaire, soumet, puis répond au login et au /profile/me avec le rôle donné. */
   function login(role: Role): ReturnType<typeof vi.spyOn> {
     const nav = vi.spyOn(router, 'navigateByUrl').mockImplementation(() => Promise.resolve(true));
-    component.form.setValue({ email: 'a@b.fr', password: 'secret', remember: false });
+    component.form.setValue({ email: 'a@b.fr', password: 'secret' });
     component.submit();
     httpMock.expectOne(`${api}/api/auth/login`).flush({ token: 'jwt' });
     httpMock.expectOne(`${api}/profile/me`).flush(profile(role));
@@ -84,5 +84,20 @@ describe('Connexion — redirect post-login', () => {
     mount('/coach/dashboard/deep');
     const nav = login('COACH');
     expect(nav).toHaveBeenCalledWith('/coach/dashboard/deep');
+  });
+
+  /**
+   * B6 : « Se souvenir de moi » était un contrôle que personne ne lisait. Le token part dans
+   * `localStorage` dans tous les cas — la case cochée ne changeait rien, la case décochée promettait
+   * une session éphémère que l'application ne donne pas.
+   */
+  it('n’offre plus « Se souvenir de moi » : la case n’avait aucun effet sur la session', () => {
+    mount();
+    fixture.detectChanges();
+
+    const html = fixture.nativeElement as HTMLElement;
+    expect(html.textContent).not.toContain('Se souvenir de moi');
+    expect(html.querySelectorAll('input[type="checkbox"]').length).toBe(0);
+    expect(Object.keys(component.form.controls)).toEqual(['email', 'password']);
   });
 });

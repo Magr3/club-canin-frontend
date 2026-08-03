@@ -16,6 +16,7 @@ import {
   CourseService,
 } from '../../../../core/course.service';
 import { ageLabel } from '../../../../core/course-format';
+import { apiErrorMessage } from '../../../../core/api-error';
 
 /**
  * Statut proposto in pianificazione : sottoinsieme di `CourseStatus` **senza** `CANCELLED`. Annullare una
@@ -189,22 +190,11 @@ export class AdminSeancesFormulaire {
               // capacité réduite sous les inscriptions confirmées. Chacune renvoie son propre
               // {message} ; l'afficher tel quel évite de nommer la mauvaise cause — le texte était
               // figé sur le coach et aurait menti sur le refus de capacité.
-              (this.serverMessage(err.error) ??
+              (apiErrorMessage(err.error) ??
               'Ce coach est désactivé et ne peut pas être assigné à une séance.')
             : "L'enregistrement a échoué. Vérifiez les informations et réessayez.",
         );
       },
     });
-  }
-
-  /** Le `message` d'un corps d'erreur ApiError, ou null s'il est absent. */
-  private serverMessage(body: unknown): string | null {
-    if (body && typeof body === 'object') {
-      const message = (body as { message?: unknown }).message;
-      if (typeof message === 'string' && message.length > 0) {
-        return message;
-      }
-    }
-    return null;
   }
 }

@@ -255,37 +255,6 @@
   text-align: right;
 }
 
-/* ── Checkbox (CGU / remember) ── */
-.checkbox-field {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 24px;
-  margin-top: 4px;
-}
-.checkbox-field input[type='checkbox'] {
-  accent-color: var(--amber);
-  width: 17px;
-  height: 17px;
-  margin-top: 2px;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-.checkbox-field label {
-  font-size: 13px;
-  color: var(--text-body);
-  cursor: pointer;
-  line-height: 1.5;
-}
-.checkbox-field label a {
-  color: var(--amber);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.checkbox-field label a:hover {
-  color: var(--brown);
-}
-
 /* ── Submit ── */
 .btn-submit {
   width: 100%;

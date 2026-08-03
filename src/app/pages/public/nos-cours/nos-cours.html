@@ -5,42 +5,39 @@
   <p>Du premier jour au chien confirmé, trouvez le programme adapté à votre compagnon.</p>
 </section>
 
-<!-- COURSE CARDS -->
+<!-- TYPES DE COURS (référentiel public : nom, description, tranche d'âge) -->
 <section class="section">
   <div class="container">
-    @for (course of courses; track course.title) {
-      <article class="course-card">
-        <div class="course-icon">
-          <img [src]="course.image" [alt]="course.imageAlt" loading="lazy" decoding="async">
-        </div>
-        <div class="course-content">
-          <span class="course-badge" [style.background]="course.badgeBg" [style.color]="course.badgeColor">{{ course.badge }}</span>
-          <h3>{{ course.title }}</h3>
-          <p>{{ course.description }}</p>
-          <div class="course-details">
-            <div class="course-detail">
-              <div class="label">Âge</div>
-              <div class="value">{{ course.age }}</div>
-            </div>
-            <div class="course-detail">
-              <div class="label">Durée</div>
-              <div class="value">{{ course.duration }}</div>
-            </div>
-            <div class="course-detail">
-              <div class="label">Groupe</div>
-              <div class="value">{{ course.group }}</div>
-            </div>
+
+    @if (loading()) {
+      <div class="state" role="status">Chargement des cours…</div>
+    } @else if (error()) {
+      <div class="state state-error" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn-amber" (click)="load()">Réessayer</button>
+      </div>
+    } @else {
+      @for (type of courseTypes(); track type.id) {
+        <article class="course-card">
+          <div class="course-icon">
+            <img [src]="image(type)" [alt]="type.name" loading="lazy" decoding="async">
           </div>
-          <div class="course-schedule">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"/>
-              <path d="M2 6.5H14" stroke="currentColor" stroke-width="1.3"/>
-              <path d="M5.5 1.5V4.5M10.5 1.5V4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-            {{ course.schedule }}
+          <div class="course-content">
+            <h3>{{ type.name }}</h3>
+            <p>{{ type.description }}</p>
+            <div class="course-details">
+              <div class="course-detail">
+                <div class="label">Âge</div>
+                <div class="value">{{ ageRange(type) }}</div>
+              </div>
+            </div>
+            <!-- Horaires, durée et places sont propres à chaque séance : c'est le catalogue qui les porte. -->
+            <a routerLink="/catalogue" class="btn-line course-link">Voir les séances →</a>
           </div>
-        </div>
-      </article>
+        </article>
+      } @empty {
+        <div class="state">Aucun type de cours n'est publié pour le moment.</div>
+      }
     }
   </div>
 </section>

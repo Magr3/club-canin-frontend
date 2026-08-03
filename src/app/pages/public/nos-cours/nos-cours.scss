@@ -52,6 +52,15 @@
   color: var(--text-body);
 }
 
+/* ===== États de chargement / erreur / vide (même langage que le catalogue) ===== */
+.state {
+  text-align: center;
+  padding: clamp(48px, 8vw, 80px) 20px;
+  color: var(--text-body);
+  font-size: 16px;
+}
+.state-error p { margin-bottom: 20px; }
+
 /* ===== Course Cards ===== */
 .course-card {
   background: var(--white);
@@ -75,14 +84,6 @@
   overflow: hidden;
 }
 .course-icon img { width: 100%; height: 100%; object-fit: cover; }
-.course-badge {
-  display: inline-block;
-  padding: 5px 16px;
-  border-radius: 50px;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
 .course-card h3 {
   font-family: 'DM Serif Display', serif;
   font-size: clamp(20px, 2.4vw, 24px);
@@ -119,14 +120,11 @@
   font-weight: 500;
   color: var(--anthracite);
 }
-.course-schedule {
-  font-size: 13px;
-  color: var(--text-body);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* Renvoi vers le catalogue : les horaires et les places vivent là-bas, séance par séance. */
+.course-link {
+  display: inline-block;
+  font-size: 14px;
 }
-.course-schedule svg { color: var(--amber); flex-shrink: 0; }
 
 /* ===== FAQ ===== */
 .faq {
