@@ -65,7 +65,7 @@ describe('CoachSeance', () => {
   /** Répond aux deux appels du chargement : participants (12) puis catalogue des compétences. */
   function loadOk(data: SeanceParticipants = seance(), skills: Skill[] = catalog): void {
     httpMock.expectOne(`${api}/course/12/participants`).flush(data);
-    httpMock.expectOne(`${api}/skill`).flush(skills);
+    httpMock.expectOne(`${api}/skill/list`).flush(skills);
     fixture.detectChanges();
   }
 
@@ -180,7 +180,7 @@ describe('CoachSeance', () => {
       status: 403,
       statusText: 'Forbidden',
     });
-    httpMock.expectOne(`${api}/skill`).flush(catalog);
+    httpMock.expectOne(`${api}/skill/list`).flush(catalog);
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';

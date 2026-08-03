@@ -14,9 +14,16 @@ export class SkillService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
 
-  /** Catalogo pubblico delle competenze, per popolare la scelta di validazione. */
+  /**
+   * Catalogo pubblico delle competenze, per popolare la scelta di validazione.
+   *
+   * Il path è `/skill/list`, non `/skill` : `/skill` esiste lato backend ma **solo per `POST`** (CRUD
+   * referenziale admin), quindi una `GET` su di esso torna **405**, non 404 — misurato a runtime nel
+   * ticket 48. L'errore qui è inghiottito dal chiamante (`seance.ts`), perciò il difetto si manifestava
+   * come un menu di validazione **sempre vuoto e silenzioso**.
+   */
   getCatalog(): Observable<Skill[]> {
-    return this.http.get<Skill[]>(`${this.api}/skill`);
+    return this.http.get<Skill[]>(`${this.api}/skill/list`);
   }
 
   /**
