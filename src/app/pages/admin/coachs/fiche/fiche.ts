@@ -139,6 +139,17 @@ export class AdminCoachsFiche {
     return c ? COACH_STATUS_CLASSES[c.status] : '';
   }
 
+  /**
+   * Query params pour ouvrir la messagerie admin **en composition** vers ce coach (37l) : sans eux le
+   * lien tombait sur une messagerie vide et l'admin devait repêcher le destinataire dans la rubrique.
+   * `compose` est l'id de la fiche : c'est bien le `recipientId` qu'attend `POST /messages` — le même
+   * identifiant que le `Contact.id` de la rubrique. `name` n'est que l'étiquette affichée.
+   */
+  messageQuery(): Record<string, string> {
+    const c = this.coach();
+    return c ? { compose: String(c.id), name: this.fullName() } : {};
+  }
+
   /** "2024-09-10" → "10 septembre 2024" (format long de la maquette). */
   inscription(): string {
     const c = this.coach();
