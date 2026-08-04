@@ -13,8 +13,14 @@ import {
 /**
  * Tableau de bord du coach (maquette 01_dashboard_coach), destination post-connexion d'un COACH.
  * Alimenté par le seul GET /course/mine (planning scoped par le token) : prochaine séance + résumé de
- * la semaine + liste des séances. Les cartes « participants » / « commentaires » de la maquette
- * relèvent d'endpoints ultérieurs (ticket 19) : hors périmètre 21a, assumé.
+ * la semaine + liste des séances.
+ *
+ * Les cartes « participants » / « commentaires » de la maquette ne sont pas rendues ici, mais pour deux
+ * raisons différentes (49, blocco C — elles n'étaient plus « des endpoints ultérieurs ») : les
+ * **participants** existent depuis le ticket 19 (GET /course/&#123;id&#125;/participants) et vivent sur
+ * la fiche séance du 21b, atteinte depuis le planning — un chiffre par séance ne se recopie pas sur le
+ * tableau de bord ; les **commentaires**, eux, n'existent pas du tout et n'arriveront pas : le retour du
+ * coach EST un `AcquiredSkill` (ADR-0005), pas un texte libre.
  */
 @Component({
   selector: 'app-coach-dashboard',

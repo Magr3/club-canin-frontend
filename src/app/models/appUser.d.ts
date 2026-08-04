@@ -8,6 +8,4 @@ type AppUser = {
   photo?: string;
   registrationDate: string;
   isAdmin: boolean;
-  sentMessages: Message[];
-  receivedMessages: Message[];
 }

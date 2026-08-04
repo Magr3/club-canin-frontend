@@ -107,7 +107,8 @@ export const routes: Routes = [
   // roleGuard('ADMIN') («quale ruolo»). Un membre qui è respinto verso /dashboard, un coach verso
   // /coach/dashboard, un anonimo verso /connexion. Da 37a l'admin non è più superuser: il suo unico
   // ingresso è /admin/*, e un suo tentativo su /dashboard o /coach/* lo riporta a /admin/dashboard.
-  // In 37a è attiva la sola dashboard (placeholder); le pagine 37b–37k si agganciano come figlie qui.
+  // Le pagine 37b–37k sono agganciate come figlie qui sotto (dashboard, adhérents, coachs, séances,
+  // réservations, chiens, messagerie, profil).
   {
     path: 'admin',
     component: AdminLayout,

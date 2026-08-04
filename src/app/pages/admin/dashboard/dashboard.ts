@@ -10,9 +10,12 @@ import { AdminStats, AdminStatsService } from '../../../core/admin-stats.service
  *
  * Reinterpretazione VINCOLANTE (37b) : i blocchi «Alertes à traiter» (nessuno stato pending / workflow di
  * verifica / soglia applicata) e «Activité récente» (nessuna entità activity-log) della maquette sono
- * **omessi** — nessuna UI senza un dato reale dietro, non si inventano alert. I widget «Prochaines séances»
- * / «Équipe coachs» restano dei link alle rispettive pagine (37f/37e), non dei widget, per non introdurre in
- * v1 la dipendenza da GET /course/list (34) : la riga di azioni rapides copre già quella navigazione.
+ * **omessi** — nessuna UI senza un dato reale dietro, non si inventano alert. I widget «Prochaines
+ * séances» / «Équipe coachs» della maquette non sono resi qui : le pagine dedicate esistono (37f/37e) e
+ * la sidebar dell'`AdminLayout` ci porta in un clic. Duplicarne il contenuto sulla dashboard sarebbe una
+ * **seconda superficie** per gli stessi dati, che è la ragione per cui questa pagina si tiene ai soli
+ * 5 KPI di GET /admin/stats — un endpoint che aggrega, non una lista ricopiata (49, blocco C : la
+ * ragione originale, «non introdurre la dipendenza da GET /course/list», non è più vera dal 37f).
  */
 @Component({
   selector: 'app-admin-dashboard',
