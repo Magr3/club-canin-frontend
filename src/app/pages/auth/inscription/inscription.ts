@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '../../../core/api-error';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -114,8 +115,9 @@ export class Inscription {
         error: (err) => {
           this.submitting.set(false);
           this.error.set(
+            // Le serveur nomme la cause (409 + {message}, ticket 50) ; repli local s'il se tait.
             err.status === 409
-              ? 'Cet email est déjà utilisé.'
+              ? (apiErrorMessage(err.error) ?? 'Cette adresse email est déjà utilisée par un autre compte.')
               : 'Une erreur est survenue. Veuillez réessayer.',
           );
         },

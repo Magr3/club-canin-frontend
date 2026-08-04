@@ -35,22 +35,56 @@ export class CoachDashboard {
   readonly error = signal(false);
 
   /**
-   * Séances à venir (date ≥ aujourd'hui), pour le tableau de bord. Le Contrat API garantit l'ordre
-   * croissant par date/heure mais PAS le filtre sur le futur : on filtre ici pour ne pas présenter une
-   * séance passée comme « prochaine ». L'ordre du serveur est conservé.
+   * Séances à venir (date ≥ aujourd'hui), pour **la liste** du tableau de bord. Le Contrat API garantit
+   * l'ordre croissant par date/heure mais PAS le filtre sur le futur : on filtre ici pour ne pas
+   * présenter une séance passée comme « prochaine ». L'ordre du serveur est conservé.
+   *
+   * Les séances annulées **restent dans la liste**, avec leur badge : c'est le point du 49/A11 — une
+   * séance annulée qu'on cache ressemble à une séance qui n'a jamais existé, et le coach a besoin de
+   * savoir qu'elle est tombée. Ce qu'elle ne fait plus, c'est *compter* (voir `weekCourses`, et
+   * `nextSession` juste dessous).
    */
   readonly upcoming = computed(() => {
     const today = this.toIso(new Date());
     return this.courses().filter((c) => c.date >= today);
   });
   readonly hasUpcoming = computed(() => this.upcoming().length > 0);
-  /** Prochaine séance : la première séance à venir. */
-  readonly nextSession = computed<CoachCourse | null>(() => this.upcoming()[0] ?? null);
+  /**
+   * Prochaine séance : la première séance à venir **qui a lieu**, les annulées écartées (ticket 50).
+   *
+   * « Prochaine séance » est la même question que « cette semaine » posée sur un autre horizon, et une
+   * séance annulée n'a pas lieu — elle n'est donc pas la prochaine séance du coach. Deux compteurs
+   * voisins du même tableau de bord avec deux définitions de « séance » se contredisent à l'œil nu.
+   * C'est déjà la définition que retient l'admin sur la fiche coach (`admin/coachs/fiche.ts`, séances
+   * à venir hors annulées) et `seancesSemaine` du 36 (« *les séances `CANCELLED` exclues (n'ont pas
+   * lieu)* »).
+   *
+   * On filtre ici plutôt que dans `upcoming` parce que les deux usages diffèrent : la liste montre,
+   * ce bloc **désigne**.
+   */
+  readonly nextSession = computed<CoachCourse | null>(
+    () => this.upcoming().find((c) => c.courseStatus !== 'CANCELLED') ?? null,
+  );
 
-  /** Séances de la semaine courante (lun→dim), pour le résumé « Cette semaine ». */
+  /**
+   * Séances de la semaine courante (lun→dim), pour le résumé « Cette semaine ». Les séances
+   * **annulées sont exclues** : elles n'ont pas lieu, donc elles ne se comptent pas, ne portent pas
+   * d'inscrits et n'occupent aucune place au dénominateur du taux de remplissage.
+   *
+   * C'est la définition qu'emploie déjà `seancesSemaine` côté admin (ticket 36, « *les séances
+   * `CANCELLED` exclues (n'ont pas lieu)* ») et la fiche coach de l'admin (37e). Sans le filtre, une
+   * séance annulée gonflait « Séances prévues » et **diluait** le taux de remplissage avec des places
+   * qui n'existent plus — 1/12 au lieu de 1/8 sur le jeu d'essai.
+   *
+   * Le filtre ne vaut que pour **les compteurs** : la liste plus bas continue de montrer la séance
+   * annulée avec son badge (c'est le point du 49/A11 — une séance annulée qui ressemble à une séance
+   * vide est pire que pas de séance du tout).
+   */
   readonly weekCourses = computed(() => {
     const [from, to] = this.weekBounds();
-    return this.courses().filter((c) => c.date >= from && c.date <= to);
+    return this.courses().filter(
+      (c) => c.date >= from && c.date <= to && c.courseStatus !== 'CANCELLED',
+    );
   });
   readonly weekCount = computed(() => this.weekCourses().length);
   readonly weekInscrits = computed(() =>

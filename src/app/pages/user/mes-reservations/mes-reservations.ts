@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { ReservationService } from '../../../core/reservation.service';
+import { apiErrorMessage } from '../../../core/api-error';
 import { formatTime, formatDayNumber, formatMonthShort, formatWeekday } from '../../../core/course-format';
 
 /**
@@ -94,10 +95,25 @@ export class MesReservations {
           this.actionError.set("Cette réservation ne vous appartient pas.");
           return;
         }
+        // ⚠️ `load()` remet `actionError` à null : sur ces deux branches il doit donc être appelé AVANT
+        // de poser le message, sinon le message est effacé dans la foulée et l'utilisateur ne voit rien.
+        // Le 404 avait déjà ce défaut (message écrit puis aussitôt perdu) : corrigé ici en même temps,
+        // c'est la même ligne — et c'est exactement la famille de défaut que ce ticket traite, un texte
+        // qui existe dans le code et jamais à l'écran.
         if (err.status === 404) {
           // La réservation n'existe plus côté serveur : on recharge pour resynchroniser la liste.
-          this.actionError.set("Cette réservation n'existe plus.");
           this.load();
+          this.actionError.set("Cette réservation n'existe plus.");
+          return;
+        }
+        if (err.status === 409) {
+          // Séance déjà passée (ticket 50). Le bouton n'est plus proposé dans ce cas — ce garde-fou
+          // couvre la page restée ouverte pendant que la séance devenait passée. On lit le message du
+          // serveur : c'est lui qui connaît la date, et un statut est une catégorie, pas une cause.
+          this.load();
+          this.actionError.set(
+            apiErrorMessage(err.error) ?? 'Cette séance est déjà passée : elle ne peut plus être annulée.',
+          );
           return;
         }
         this.actionError.set("L'annulation a échoué. Veuillez réessayer.");
@@ -156,6 +172,35 @@ export class MesReservations {
 
   isConfirmed(reservation: Reservation): boolean {
     return reservation.reservationStatus === 'CONFIRMED';
+  }
+
+  /**
+   * Une réservation est-elle encore annulable ? Non si la séance est **passée** (ticket 50).
+   *
+   * C'est la moitié manquante de la garde `isCancellable` de la liste admin : là c'était la séance
+   * qu'on n'annule plus une fois passée, ici c'est **sa propre réservation**. Le fond est le même et
+   * vient du ticket 30 — *annuler ce qui a déjà été consommé falsifie le registre* : une réservation
+   * `CONFIRMED` sur une séance suivie **est** la trace de la participation, et la faire basculer en
+   * `CANCELLED` fait descendre le compteur « cours suivis » du chien (fiche 37j) sur une donnée qui
+   * n'était pas ambiguë, mais qui devient **fausse**.
+   *
+   * Le serveur refuse désormais en 409 : cacher le bouton n'est pas la garantie, c'est la courtoisie —
+   * on n'offre pas une action dont on sait qu'elle sera refusée (même discipline que la fiche coach du
+   * 37e, qui anticipe son propre 409 au lieu de le subir).
+   *
+   * **Pas de contrôle sur `courseStatus`** : sur une séance annulée la cascade du 30 a déjà basculé les
+   * réservations confirmées, donc le cas est déjà exclu par `isConfirmed`.
+   *
+   * **La borne est calculée à l'appel, pas figée dans un champ** : une page laissée ouverte pendant la
+   * nuit doit voir la séance d'hier devenir passée. C'est l'écueil relevé sur les cinq listes admin, où
+   * `today` est fixé à la construction — on ne l'ajoute pas ici.
+   */
+  isCancellable(reservation: Reservation): boolean {
+    return this.isConfirmed(reservation) && reservation.course.date >= this.todayIso();
+  }
+
+  private todayIso(): string {
+    return new Date().toLocaleDateString('en-CA');
   }
 
   /** Pastille d'état : uniquement les deux statuts réels du domaine (CONFIRMED | CANCELLED). */

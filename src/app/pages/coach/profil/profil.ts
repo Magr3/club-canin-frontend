@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ProfileResponse, ProfileService } from '../../../core/profile.service';
+import { AuthService } from '../../../core/auth.service';
 
 /**
  * Profilo del coach (maquette 05_profil_coach) su GET/PUT /profile/me (ticket 17), riusando lo stesso
@@ -23,6 +24,7 @@ import { ProfileResponse, ProfileService } from '../../../core/profile.service';
 })
 export class CoachProfil {
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
   private readonly profileService = inject(ProfileService);
 
   readonly profile = signal<ProfileResponse | null>(null);
@@ -97,6 +99,13 @@ export class CoachProfil {
           this.submitting.set(false);
           this.saved.set(true);
           this.loadProfile();
+          // Le PUT ne renvoie rien : la page se recharge (ci-dessus) — mais la sidebar lit le profil
+          // mis en cache par AuthService (49/A10), qui n'était PAS invalidé : le nom d'avant survivait
+          // sur tout écran authentifié jusqu'au prochain rechargement complet. On re-lit la source
+          // (le serveur) plutôt que de recopier à la main les champs dans le cache : deux copies
+          // synchronisées à la main sont une divergence en attente (ticket 10). Un PUT en échec ne
+          // touche à rien (ticket 50).
+          this.auth.loadProfile().subscribe({ error: () => undefined });
         },
         error: () => {
           this.submitting.set(false);
