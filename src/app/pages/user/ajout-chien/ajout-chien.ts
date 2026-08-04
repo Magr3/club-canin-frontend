@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BreedService } from '../../../core/breed.service';
 import { DogService } from '../../../core/dog.service';
 import { ageStage, formatAge, monthsSince } from '../../../core/dog-age';
@@ -25,6 +25,15 @@ export class AjoutChien {
   private readonly breedService = inject(BreedService);
   private readonly dogService = inject(DogService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /**
+   * Où retourner après la création (51). Sans lui, le parcours « catalogue → réservation → je n'ai pas
+   * encore de chien → Ajouter » se terminait toujours sur /mes-chiens : **la séance était perdue** et il
+   * fallait repartir du catalogue, sans que rien à l'écran ne dise qu'on était à un clic de réserver.
+   * Même mécanique et même nom de paramètre que le deep-link de connexion (`connexion.ts`).
+   */
+  private readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
   readonly breeds = signal<Breed[]>([]);
   readonly submitting = signal(false);
@@ -77,7 +86,7 @@ export class AjoutChien {
         breed: { id: raw.breedId as number },
       })
       .subscribe({
-        next: () => this.router.navigateByUrl('/mes-chiens'),
+        next: () => this.router.navigateByUrl(this.returnUrl ?? '/mes-chiens'),
         error: () => {
           this.submitting.set(false);
           this.error.set("L'enregistrement a échoué. Vérifiez les informations et réessayez.");

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CanActivateFn, provideRouter, Router, UrlTree } from '@angular/router';
-import { Observable, firstValueFrom, isObservable, of } from 'rxjs';
+import { Observable, firstValueFrom, isObservable, of, throwError } from 'rxjs';
 import { roleGuard } from './role.guard';
 import { AuthService } from './auth.service';
 
@@ -79,5 +80,55 @@ describe('roleGuard', () => {
     expect(router.serializeUrl(result as UrlTree)).toBe(
       '/connexion?returnUrl=%2Fcoach%2Fdashboard',
     );
+  });
+});
+
+/**
+ * **Le défaut du ticket 51.** Le scénario n'est pas exotique : c'est celui d'une soutenance — connexion le
+ * soir, démonstration le matin. Le token (24 h) survit dans `localStorage`, le rôle non (il ne vit qu'en
+ * mémoire), donc `authGuard` laisse passer sur la seule présence du token et `ensureRole()` part chercher
+ * /profile/me, qui répond **401**.
+ *
+ * Sans `catchError`, l'observable du guard n'émettait pas : il **échouait**. Le routeur recevait une
+ * NavigationError et s'arrêtait là — écran **blanc**, URL retombée sur `/`, un `HttpErrorResponse` dans la
+ * seule console (constaté à l'exécution, backend réel + token invalide, avant le correctif).
+ */
+describe('roleGuard — session expirée', () => {
+  function setupFailing(status: number) {
+    const logout = vi.fn();
+    const auth = {
+      isLoggedIn: () => true,
+      ensureRole: () => throwError(() => new HttpErrorResponse({ status })),
+      logout,
+    };
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+    });
+    return { router: TestBed.inject(Router), logout };
+  }
+
+  it('renvoie vers /connexion avec le returnUrl quand /profile/me répond 401', async () => {
+    const { router } = setupFailing(401);
+    const result = await run(roleGuard('USER'), '/mes-reservations');
+    expect(router.serializeUrl(result as UrlTree)).toBe('/connexion?returnUrl=%2Fmes-reservations');
+  });
+
+  /** Ce token-là ne vaut plus rien : le garder, c'est représenter le même mur à la navigation suivante. */
+  it('ferme la session sur 401', async () => {
+    const { logout } = setupFailing(401);
+    await run(roleGuard('USER'), '/mes-reservations');
+    expect(logout).toHaveBeenCalled();
+  });
+
+  /**
+   * Le pendant : injoignable n'est pas invalide. Un backend éteint ou une coupure réseau ne doit pas
+   * effacer une session parfaitement valide — on redirige (sans rôle établi, aucune aire privée n'est
+   * autorisable) mais on ne déconnecte pas.
+   */
+  it('redirige sans déconnecter quand le serveur est injoignable (0 / 5xx)', async () => {
+    const { router, logout } = setupFailing(0);
+    const result = await run(roleGuard('USER'), '/mes-chiens');
+    expect(router.serializeUrl(result as UrlTree)).toBe('/connexion?returnUrl=%2Fmes-chiens');
+    expect(logout).not.toHaveBeenCalled();
   });
 });

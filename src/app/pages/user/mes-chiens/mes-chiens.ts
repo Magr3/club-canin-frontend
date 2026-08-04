@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { DogService } from '../../../core/dog.service';
+import { apiErrorMessage } from '../../../core/api-error';
 import { formatAge, isPuppy } from '../../../core/dog-age';
 
 /** Lista dei soli cani del proprietario loggato (scoping lato server). */
@@ -42,7 +44,15 @@ export class MesChiens {
     }
     this.dogService.delete(dog.id).subscribe({
       next: () => this.dogs.update((list) => list.filter((d) => d.id !== dog.id)),
-      error: () => this.error.set('La suppression a échoué. Veuillez réessayer.'),
+      // Le serveur SAIT pourquoi il refuse : sur un 409 le `DataIntegrityExceptionHandler` nomme la table
+      // qui bloque, choisie parmi 14 contraintes («des réservations», «des compétences acquises»…). On
+      // disait « réessayer » — un conseil faux, puisque réessayer donnera exactement le même refus. Même
+      // lecture que les fiches admin (49/B0) : `apiErrorMessage` d'abord, texte local seulement si le
+      // serveur se tait.
+      error: (err: HttpErrorResponse) =>
+        this.error.set(
+          apiErrorMessage(err.error) ?? 'La suppression a échoué. Veuillez réessayer.',
+        ),
     });
   }
 

@@ -37,11 +37,16 @@ describe('UserLayout', () => {
   beforeEach(() => build());
 
   /**
-   * Le défaut : l'entrée « Cours disponibles » était un `<span class="disabled">` marqué « Bientôt »,
-   * alors que la route /catalogue existait depuis longtemps et que la page était complète. Le chemin le
+   * Le défaut initial : l'entrée « Cours disponibles » était un `<span class="disabled">` marqué
+   * « Bientôt », alors que la route existait depuis longtemps et que la page était complète. Le chemin le
    * plus naturel du socio — « je veux réserver, je cherche le catalogue dans le menu » — butait dessus.
+   *
+   * **Ticket 51** : elle pointait alors vers `/catalogue`, enfant de `PublicLayout` — le lien marchait mais
+   * **éjectait de la coquille membre**. Elle vise désormais `/cours-disponibles`, le même composant monté
+   * sous `UserLayout`. Toutes les entrées de la barre restent donc à l'intérieur de l'aire : c'est ce que
+   * cette liste verrouille.
    */
-  it('l’entrée « Cours disponibles » est un lien actif vers /catalogue', () => {
+  it('l’entrée « Cours disponibles » est un lien actif, vers une route de l’aire membre', () => {
     const links = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.sidebar-nav a.nav-item'),
     );
@@ -50,11 +55,13 @@ describe('UserLayout', () => {
     expect(hrefs).toEqual([
       '/mes-chiens',
       '/dashboard',
-      '/catalogue',
+      '/cours-disponibles',
       '/mes-reservations',
       '/messagerie',
       '/profil',
     ]);
+    // Aucune entrée ne renvoie vers la vitrine publique.
+    expect(hrefs).not.toContain('/catalogue');
   });
 
   it('aucune entrée de navigation n’est désactivée ni annoncée « Bientôt »', () => {

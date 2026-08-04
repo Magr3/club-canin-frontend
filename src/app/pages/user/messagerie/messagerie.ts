@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription, combineLatest, interval } from 'rxjs';
 import { MessagingService } from '../../../core/messaging.service';
+import { apiErrorMessage } from '../../../core/api-error';
 import {
   avatarClassOf,
   formatConversationWhen,
@@ -363,9 +364,9 @@ export class Messagerie implements OnInit, OnDestroy {
     return role ? avatarClassOf(role) : 'neutral';
   }
 
+  /** Message du serveur, repli local s'il se tait. La lecture du corps est déléguée à l'unique helper. */
   private serverMessage(err: HttpErrorResponse, fallback: string): string {
-    const message = err?.error?.message;
-    return typeof message === 'string' && message.trim() ? message : fallback;
+    return apiErrorMessage(err?.error) ?? fallback;
   }
 
   /** 401 (token absent/expiré) : on renvoie vers la connexion. Retourne true si redirigé. */

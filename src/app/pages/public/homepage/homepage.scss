@@ -272,6 +272,10 @@
 }
 .quiz-result-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 24px; }
 .quiz-result-tags span { padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+/* La pastille d'âge du résultat. Les couleurs étaient auparavant portées par des `[style.background]`
+   posés dans la table de recommandations du composant : elles reviennent ici avec la table qui disparaît
+   (ticket 51), en reprenant l'ambre déjà utilisé par les étiquettes de la vitrine. */
+.quiz-tag-age { background: #FAEEDA; color: #9A6B0F; }
 .quiz-result-actions {
   display: flex;
   flex-wrap: wrap;

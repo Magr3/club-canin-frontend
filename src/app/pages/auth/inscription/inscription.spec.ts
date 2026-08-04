@@ -65,6 +65,30 @@ describe('Inscription', () => {
     expect(component.form.contains('terms')).toBe(false);
   });
 
+  /**
+   * **Le défaut du ticket 51**, même famille que B5 ci-dessus. Trois des quatre avantages promis n'avaient
+   * aucune surface derrière eux : le domaine ne connaît ni **notification** ni **document**, et la
+   * progression du chien — les `AcquiredSkill` — n'est lisible que par le moniteur et l'admin, jamais par
+   * le propriétaire. Cette dernière est la plus dangereuse : elle sonne vraie, donc personne ne la
+   * soupçonne. Les quatre lignes désormais affichées se démontrent chacune dans l'aire membre.
+   */
+  it('ne promet que des fonctionnalités qui existent', () => {
+    const text = html().textContent ?? '';
+    expect(text).not.toContain('rappels automatiques');
+    expect(text).not.toContain('documents');
+    expect(text).not.toContain('progression');
+
+    const benefits = Array.from(html().querySelectorAll('.benefits-list li')).map((li) =>
+      li.textContent?.trim(),
+    );
+    expect(benefits).toEqual([
+      'Réservez vos cours en ligne',
+      'Gérez les fiches de vos chiens',
+      "Retrouvez l'historique de vos séances",
+      'Échangez avec les moniteurs du club',
+    ]);
+  });
+
   it('un formulaire complet est valide et part vers /api/auth/register', () => {
     fillValidForm();
     expect(component.form.valid).toBe(true);

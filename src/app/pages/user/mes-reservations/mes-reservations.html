@@ -5,7 +5,7 @@
 <div class="content">
   <div class="page-header">
     <h2>Mes cours</h2>
-    <a routerLink="/catalogue" class="btn-add">＋ Réserver une séance</a>
+    <a routerLink="/cours-disponibles" class="btn-add">＋ Réserver une séance</a>
   </div>
 
   @if (error()) {
@@ -24,7 +24,7 @@
   } @else if (!hasReservations()) {
     <div class="empty">
       <p>Vous n'avez pas encore de réservation.</p>
-      <a routerLink="/catalogue" class="btn-add">＋ Découvrir les séances</a>
+      <a routerLink="/cours-disponibles" class="btn-add">＋ Découvrir les séances</a>
     </div>
   } @else {
     <div class="card">
