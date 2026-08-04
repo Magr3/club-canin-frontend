@@ -136,4 +136,88 @@ describe('Homepage', () => {
       "Aucun type de cours n'est publié",
     );
   });
+
+  /**
+   * **Le défaut du ticket 51.** Le questionnaire portait une table de 12 parcours écrite dans le
+   * composant, qui recommandait 7 titres dont **un seul** existait au club — « Sociabilisation »,
+   * « Éducation canine », « Sport canin — Agility »… n'ont jamais été des `CourseType`. Onze parcours sur
+   * douze menaient à un cours inventé, et « Voir les détails » ouvrait /nos-cours, qui liste les types
+   * réels : la page d'arrivée démentait la recommandation. C'est la section la plus interactive de la
+   * vitrine, et la seule qui promettait un cours nommément.
+   *
+   * La seconde question (l'objectif) est tombée avec la table : le modèle n'a pas cette dimension.
+   */
+  describe('questionnaire', () => {
+    const withDescriptions: CourseType[] = [
+      {
+        id: 1,
+        name: 'École du chiot',
+        description: 'Socialisation et premières bases',
+        ageMin: 0,
+        ageMax: 5,
+        requiredSkills: [],
+      },
+      {
+        id: 4,
+        name: 'Adulte',
+        description: 'Perfectionnement et parcours',
+        ageMin: 24,
+        ageMax: null,
+        requiredSkills: [],
+      },
+    ];
+
+    function quizOptions(): string[] {
+      return Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('.quiz-opt .quiz-opt-text'),
+      ).map((el) => el.textContent?.trim() ?? '');
+    }
+
+    it('propose les tranches d’âge du référentiel, et une seule question', () => {
+      loadOk();
+
+      expect(quizOptions()).toEqual([
+        '0 – 5 mois',
+        '6 – 12 mois',
+        '12 – 24 mois',
+        '24 mois et plus',
+      ]);
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      // La question d'objectif n'a aucun répondant dans le modèle : elle n'est plus posée.
+      expect(text).not.toContain('objectif principal');
+      expect(text).not.toContain('Question 1 / 2');
+    });
+
+    it('recommande un cours qui existe, avec le texte du référentiel', () => {
+      vi.useFakeTimers();
+      try {
+        loadOk(withDescriptions);
+
+        component.selectType(withDescriptions[0]);
+        vi.advanceTimersByTime(400);
+        fixture.detectChanges();
+
+        const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+        expect(text).toContain('École du chiot');
+        expect(text).toContain('Socialisation et premières bases');
+        // Aucun des six titres inventés par l'ancienne table.
+        expect(text).not.toContain('Sociabilisation');
+        expect(text).not.toContain('Éducation canine');
+        expect(text).not.toContain('Agility');
+        expect(text).not.toContain('Éducation confirmé');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    /** Rien à proposer doit se DIRE : un questionnaire sans options se lirait comme une page cassée. */
+    it('un référentiel vide ne laisse pas le questionnaire muet', () => {
+      loadOk([]);
+
+      expect(quizOptions()).toEqual([]);
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+        "Aucun cours n'est publié pour le moment",
+      );
+    });
+  });
 });

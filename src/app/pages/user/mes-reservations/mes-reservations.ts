@@ -92,7 +92,21 @@ export class MesReservations {
           return;
         }
         if (err.status === 403) {
-          this.actionError.set("Cette réservation ne vous appartient pas.");
+          // Ce 403 a DEUX causes : la réservation n'est pas la vôtre (anti-IDOR du 03/05a) **ou** le compte
+          // est suspendu (`@IsActiveMember` sur l'endpoint). On en nommait une seule — et le serveur, lui,
+          // n'en nomme aucune : le 403 est nu (axe §3, un travail de backend).
+          //
+          // **Défaut latent, pas visible en démo** : aucune des deux causes n'est atteignable par un
+          // parcours normal (l'anti-IDOR demande une requête forgée ; la suspension demande une page restée
+          // ouverte pendant que l'admin suspend — au rechargement la cascade du 15 a déjà annulé les
+          // réservations à venir et le bouton disparaît). Ce qui est faux ici n'est donc pas ce que
+          // l'utilisateur lit aujourd'hui, c'est ce que le code AFFIRME : une cause que le frontend ne
+          // connaît pas. Tant que le serveur se tait, le repli énonce le refus et cite la suspension comme
+          // hypothèse. Le jour où le 403 portera un `{message}`, cette ligne l'affichera sans être retouchée.
+          this.actionError.set(
+            apiErrorMessage(err.error) ??
+              "L'annulation a été refusée. Si votre compte est suspendu, les annulations ne sont plus possibles.",
+          );
           return;
         }
         // ⚠️ `load()` remet `actionError` à null : sur ces deux branches il doit donc être appelé AVANT

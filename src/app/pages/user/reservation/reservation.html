@@ -1,5 +1,5 @@
 <div class="topbar">
-  <a routerLink="/catalogue" class="back-btn" aria-label="Retour au catalogue">
+  <a routerLink="/cours-disponibles" class="back-btn" aria-label="Retour au catalogue">
     <svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="#6B4226" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </a>
   <h1>Réserver un cours</h1>
@@ -13,7 +13,7 @@
     } @else if (loadError()) {
       <div class="state state-error" role="alert">
         <p>{{ loadError() }}</p>
-        <a routerLink="/catalogue" class="btn-ghost">Retour au catalogue</a>
+        <a routerLink="/cours-disponibles" class="btn-ghost">Retour au catalogue</a>
       </div>
     } @else if (item(); as course) {
 
@@ -51,7 +51,12 @@
           @if (dogs().length === 0) {
             <div class="empty">
               <p>Vous n'avez pas encore de chien enregistré.</p>
-              <a routerLink="/ajout-chien" class="btn-primary">＋ Ajouter un chien</a>
+              <!-- returnUrl : on revient ICI après la création, la séance n'est pas perdue (51). Même
+                   forme que le deep-link de connexion. -->
+              <a
+                routerLink="/ajout-chien"
+                [queryParams]="{ returnUrl: '/reservation/' + courseId }"
+                class="btn-primary">＋ Ajouter un chien</a>
             </div>
           } @else {
             <div class="dog-select">

@@ -7,6 +7,7 @@ import {
   AdminCourseTypeItem,
   CourseService,
 } from '../../../../core/course.service';
+import { apiErrorMessage } from '../../../../core/api-error';
 import {
   ageLabel,
   courseStatusClass,
@@ -191,7 +192,8 @@ export class AdminSeancesListe {
         // Sur 409 (séance passée) on affiche le message dédié du backend (ApiError), avec repli local si absent.
         this.cancelError.set(
           err.status === 409
-            ? (err.error?.message ?? `Annulation impossible : la séance #${target.id} est déjà passée.`)
+            ? (apiErrorMessage(err.error) ??
+              `Annulation impossible : la séance #${target.id} est déjà passée.`)
             : "L'annulation a échoué. Veuillez réessayer.",
         );
       },

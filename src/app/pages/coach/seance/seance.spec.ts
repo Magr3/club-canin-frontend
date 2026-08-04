@@ -196,7 +196,13 @@ describe('CoachSeance', () => {
     expect(remaining).toEqual([3]);
   });
 
-  it('un 403 affiche un message d’accès', () => {
+  /**
+   * **Le défaut du ticket 51.** Deux causes sous le même 403 — séance dont on n'est pas titulaire, ou
+   * compte coach INACTIVE — et le message n'en désignait qu'une. Le serveur, lui, n'en désigne aucune :
+   * le 403 est nu (axe §3). Tant qu'il se tait, le repli nomme les deux ; c'est la même règle que le
+   * 49/B0 appliquée là où elle manquait.
+   */
+  it('un 403 refuse sans réduire la cause à une seule', () => {
     fixture.detectChanges();
     loadOk();
 
@@ -210,7 +216,29 @@ describe('CoachSeance', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Vous ne pouvez pas valider');
+    expect(text).toContain('Validation refusée');
+    expect(text).toContain('n’est plus actif');
+  });
+
+  /** Et si le serveur finit par nommer la cause, c'est lui qu'on lit — sans retoucher le composant. */
+  it('un 403 porteur d’un message affiche celui du serveur', () => {
+    fixture.detectChanges();
+    loadOk();
+
+    component.onSelect(31, '2');
+    fixture.detectChanges();
+    component.validate(component.participants()[0]);
+
+    httpMock
+      .expectOne(`${api}/acquired-skill`)
+      .flush(
+        { message: 'Vous n’êtes pas le moniteur de cette séance.' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Vous n’êtes pas le moniteur de cette séance.');
   });
 
   /**

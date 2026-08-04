@@ -65,6 +65,14 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'mes-chiens', component: MesChiens },
       { path: 'ajout-chien', component: AjoutChien },
+      // Catalogue DENTRO il guscio membre (51). Stesso componente della rotta pubblica /catalogue, montato
+      // una seconda volta — come Messagerie sotto le tre aree. La voce «Cours disponibles» della sidebar
+      // puntava a /catalogue, che è figlia di PublicLayout: il socio ne USCIVA (sidebar via, nav pubblica
+      // con «Se connecter / S'inscrire» mentre è connesso), al primo passo del percorso di prenotazione.
+      // Il path deve essere DIVERSO: per il vincolo qui sopra il blocco PublicLayout matcha per primo, e
+      // un 'catalogue' duplicato qui sotto sarebbe codice morto. Non '/cours', che si confonde con
+      // /nos-cours — la vetrina dei TIPI di corso, non il calendario delle séance.
+      { path: 'cours-disponibles', component: Catalogue },
       // Flusso prenotazione: arrivo dal catalogo con l'id séance (04b → /reservation/:id),
       // conferma → /confirmation (recap passato via router state).
       { path: 'reservation/:id', component: Reservation },

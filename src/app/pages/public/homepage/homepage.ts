@@ -4,111 +4,14 @@ import { CatalogueService } from '../../../core/catalogue.service';
 import { CourseTypeService } from '../../../core/course-type.service';
 import { ageLabel, courseTypeImage } from '../../../core/course-format';
 
-type QuizAge = 'chiot' | 'jeune' | 'ado' | 'adulte';
-type QuizObjective = 'social' | 'educ' | 'sport';
-type QuizStep = 1 | 2 | 'result';
+type QuizStep = 'question' | 'result';
 
-type QuizTag = { text: string; bg: string; color: string };
-type QuizRecommendation = { title: string; desc: string; tags: QuizTag[] };
-
-const RECOMMENDATIONS: Record<string, QuizRecommendation> = {
-  'chiot-social': {
-    title: 'École du chiot',
-    desc: "Parfait pour les premiers pas ! Votre chiot découvrira le monde en douceur avec d'autres chiots de son âge.",
-    tags: [
-      { text: 'Moins de 5 mois', bg: '#E1F5EE', color: '#5A8F4E' },
-      { text: 'Sociabilisation', bg: '#FAECE7', color: '#993C1D' },
-    ],
-  },
-  'chiot-educ': {
-    title: 'École du chiot',
-    desc: "Les fondations de l'éducation commencent ici. Assis, couché, rappel — tout commence par le jeu.",
-    tags: [
-      { text: 'Moins de 5 mois', bg: '#E1F5EE', color: '#5A8F4E' },
-      { text: 'Bases éducation', bg: '#FAEEDA', color: '#9A6B0F' },
-    ],
-  },
-  'chiot-sport': {
-    title: 'École du chiot',
-    desc: "Votre chiot est plein d'énergie ! On commence par les bases avant de passer aux parcours — patience !",
-    tags: [
-      { text: 'Moins de 5 mois', bg: '#E1F5EE', color: '#5A8F4E' },
-      { text: 'Éveil moteur', bg: '#EEEDFE', color: '#534AB7' },
-    ],
-  },
-  'jeune-social': {
-    title: 'Sociabilisation',
-    desc: 'Rencontres contrôlées entre chiens pour développer les codes sociaux. Idéal à cet âge !',
-    tags: [
-      { text: '5-12 mois', bg: '#FAEEDA', color: '#9A6B0F' },
-      { text: 'Sociabilisation', bg: '#FAECE7', color: '#993C1D' },
-    ],
-  },
-  'jeune-educ': {
-    title: 'Éducation canine',
-    desc: 'Rappel, marche en laisse, obéissance — les fondamentaux pour un chien bien dans ses pattes.',
-    tags: [
-      { text: '5-12 mois', bg: '#FAEEDA', color: '#9A6B0F' },
-      { text: 'Éducation', bg: '#FAEEDA', color: '#9A6B0F' },
-    ],
-  },
-  'jeune-sport': {
-    title: 'Éducation + Agility découverte',
-    desc: "On pose les bases éducatives puis on introduit les premiers parcours d'agility !",
-    tags: [
-      { text: '5-12 mois', bg: '#FAEEDA', color: '#9A6B0F' },
-      { text: 'Sport', bg: '#EEEDFE', color: '#534AB7' },
-    ],
-  },
-  'ado-social': {
-    title: 'Sociabilisation',
-    desc: "Rencontres entre chiens pour renforcer les codes sociaux à l'âge le plus critique.",
-    tags: [
-      { text: '1-2 ans', bg: '#FAEEDA', color: '#9A6B0F' },
-      { text: 'Sociabilisation', bg: '#FAECE7', color: '#993C1D' },
-    ],
-  },
-  'ado-educ': {
-    title: 'Éducation canine',
-    desc: "Perfectionnement de l'obéissance, gestion des distractions, travail en environnement réel.",
-    tags: [
-      { text: '1-2 ans', bg: '#FAEEDA', color: '#9A6B0F' },
-      { text: 'Éducation', bg: '#FAEEDA', color: '#9A6B0F' },
-    ],
-  },
-  'ado-sport': {
-    title: 'Sport canin — Agility',
-    desc: "Votre chien est prêt pour l'agility ! Parcours, sauts et tunnels pour se dépenser.",
-    tags: [
-      { text: '1-2 ans', bg: '#FAEEDA', color: '#9A6B0F' },
-      { text: 'Agility', bg: '#EEEDFE', color: '#534AB7' },
-    ],
-  },
-  'adulte-social': {
-    title: 'Sociabilisation',
-    desc: 'Groupes de promenade encadrée et rencontres pour maintenir une bonne socialisation.',
-    tags: [
-      { text: '2+ ans', bg: '#E6F1FB', color: '#378ADD' },
-      { text: 'Sociabilisation', bg: '#FAECE7', color: '#993C1D' },
-    ],
-  },
-  'adulte-educ': {
-    title: 'Éducation confirmé',
-    desc: 'Obéissance avancée, travail à distance, situations complexes. Pour les chiens avec des bases.',
-    tags: [
-      { text: '2+ ans', bg: '#E6F1FB', color: '#378ADD' },
-      { text: 'Éducation', bg: '#FAEEDA', color: '#9A6B0F' },
-    ],
-  },
-  'adulte-sport': {
-    title: 'Sport canin — Agility / Parcours',
-    desc: 'Agility compétition, canicross, parcours sportifs. Le sport à fond avec votre compagnon !',
-    tags: [
-      { text: '2+ ans', bg: '#E6F1FB', color: '#378ADD' },
-      { text: 'Sport', bg: '#EEEDFE', color: '#534AB7' },
-    ],
-  },
-};
+/**
+ * Émojis du questionnaire, indexés sur l'ORDRE du référentiel (qui va du chiot à l'adulte). Purement
+ * décoratif : aucune affirmation ne repose dessus, et un type ajouté au-delà retombe sur la patte.
+ */
+const QUIZ_ICONS = ['🐶', '🦮', '🐕', '🐕‍🦺'];
+const QUIZ_ICON_FALLBACK = '🐾';
 
 @Component({
   selector: 'app-homepage',
@@ -120,30 +23,31 @@ export class Homepage implements OnInit {
   private courseTypeService = inject(CourseTypeService);
   private catalogueService = inject(CatalogueService);
 
-  readonly ageOptions = [
-    { value: 'chiot', icon: '🐶', label: 'Moins de 5 mois' },
-    { value: 'jeune', icon: '🦮', label: '5 — 12 mois' },
-    { value: 'ado', icon: '🐕', label: '1 — 2 ans' },
-    { value: 'adulte', icon: '🐕‍🦺', label: 'Plus de 2 ans' },
-  ] as const;
+  /**
+   * **Le questionnaire lit le référentiel, il ne le récite pas** (ticket 51). Il portait une table de 12
+   * parcours (4 âges × 3 objectifs) écrite dans ce fichier, qui recommandait **7 titres** dont **un seul**
+   * existait au club : « Sociabilisation », « Éducation canine », « Sport canin — Agility »… n'ont jamais
+   * été des `CourseType`. Onze parcours sur douze menaient à un cours inventé, et « Voir les détails »
+   * ouvrait ensuite /nos-cours, qui liste les types RÉELS — la page d'arrivée démentait la recommandation.
+   *
+   * La seconde question (« votre objectif : sociabiliser / éduquer / faire du sport ») est tombée avec la
+   * table : le modèle ne connaît pas cette dimension, aucune réponse n'y était mappable, et le résultat
+   * était de toute façon choisi sans elle.
+   *
+   * Ce qui reste est l'**âge**, qui n'est pas une approximation : c'est la règle que
+   * `BookingPolicy.isAgeEligible` applique pour accepter ou refuser une réservation
+   * (`ageMin <= âge <= ageMax`, `ageMax` nul = pas de borne haute). Le questionnaire cesse d'être décoratif
+   * et devient l'exposition d'une règle de domaine — et il suit le référentiel tout seul le jour où
+   * l'admin modifie un type. La table écrite à la main, elle, aurait commencé à mentir à la première
+   * modification, sans que personne le voie.
+   */
+  readonly step = signal<QuizStep>('question');
+  readonly selectedTypeId = signal<number | null>(null);
 
-  readonly objectiveOptions = [
-    { value: 'social', icon: '🤝', label: 'Sociabiliser' },
-    { value: 'educ', icon: '🎓', label: 'Éduquer / obéissance' },
-    { value: 'sport', icon: '⚡', label: 'Faire du sport' },
-  ] as const;
-
-  // Quiz state
-  step = signal<QuizStep>(1);
-  selectedAge = signal<QuizAge | ''>('');
-  selectedObjective = signal<QuizObjective | ''>('');
-
-  result = computed<QuizRecommendation>(() => {
-    const age = this.selectedAge();
-    const obj = this.selectedObjective();
-    if (!age || !obj) return RECOMMENDATIONS['adulte-educ'];
-    return RECOMMENDATIONS[`${age}-${obj}`] ?? RECOMMENDATIONS['adulte-educ'];
-  });
+  /** Le type choisi, relu dans le référentiel courant : null tant qu'on n'a pas répondu. */
+  readonly result = computed<CourseType | null>(
+    () => this.courseTypes().find((ct) => ct.id === this.selectedTypeId()) ?? null,
+  );
 
   // Dati dal backend
   courseTypes = signal<CourseType[]>([]);
@@ -190,24 +94,20 @@ export class Homepage implements OnInit {
     return ageLabel(ct.ageMin, ct.ageMax);
   }
 
-  selectAge(age: QuizAge) {
-    this.selectedAge.set(age);
-    setTimeout(() => this.step.set(2), 350);
+  /** Émoji décoratif d'une option, par sa place dans le référentiel. Aucune donnée n'en dépend. */
+  quizIcon(index: number): string {
+    return QUIZ_ICONS[index] ?? QUIZ_ICON_FALLBACK;
   }
 
-  selectObjective(obj: QuizObjective) {
-    this.selectedObjective.set(obj);
+  selectType(ct: CourseType) {
+    this.selectedTypeId.set(ct.id);
+    // Le délai laisse voir l'option sélectionnée avant que le panneau ne bascule (comportement d'origine).
     setTimeout(() => this.step.set('result'), 350);
   }
 
-  goBack() {
-    this.step.set(1);
-  }
-
   reset() {
-    this.selectedAge.set('');
-    this.selectedObjective.set('');
-    this.step.set(1);
+    this.selectedTypeId.set(null);
+    this.step.set('question');
   }
 
   scrollToTop() {

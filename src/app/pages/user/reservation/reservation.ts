@@ -7,6 +7,7 @@ import { DogService } from '../../../core/dog.service';
 import { ReservationService } from '../../../core/reservation.service';
 import { formatAge } from '../../../core/dog-age';
 import { formatDate, formatTime } from '../../../core/course-format';
+import { apiErrorMessage } from '../../../core/api-error';
 
 /**
  * Page de réservation d'une séance (arrivée depuis le catalogue avec l'id de la séance).
@@ -27,7 +28,9 @@ export class Reservation {
   private readonly dogService = inject(DogService);
   private readonly reservationService = inject(ReservationService);
 
-  private readonly courseId = Number(this.route.snapshot.paramMap.get('id'));
+  // Public : le template le relit pour construire le `returnUrl` du lien « Ajouter un chien » (51) —
+  // sans lui, créer son premier chien depuis ici faisait perdre la séance qu'on était en train de réserver.
+  readonly courseId = Number(this.route.snapshot.paramMap.get('id'));
 
   readonly item = signal<CatalogueItem | null>(null);
   readonly dogs = signal<Dog[]>([]);
@@ -97,7 +100,7 @@ export class Reservation {
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
         this.bookingError.set(
-          err.error?.message ?? 'Une erreur est survenue. Veuillez réessayer.',
+          apiErrorMessage(err.error) ?? 'Une erreur est survenue. Veuillez réessayer.',
         );
       },
     });

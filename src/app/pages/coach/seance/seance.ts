@@ -7,6 +7,7 @@ import {
   SeanceParticipants,
 } from '../../../core/course.service';
 import { SkillService } from '../../../core/skill.service';
+import { apiErrorMessage } from '../../../core/api-error';
 import { formatAge } from '../../../core/dog-age';
 import { formatDate } from '../../../core/course-format';
 
@@ -163,7 +164,15 @@ export class CoachSeance {
       return;
     }
     if (err.status === 403) {
-      this.setRowError(dogId, 'Vous ne pouvez pas valider de compétence pour ce chien.');
+      // Deux causes sous le même statut : vous n'êtes pas le moniteur titulaire de cette séance, **ou**
+      // votre compte coach est INACTIVE (`AcquiredSkillService`). On en désignait une, et le serveur
+      // n'en désigne aucune — le 403 est nu (axe §3, côté backend). Le repli nomme donc les deux plutôt
+      // que d'en choisir une au hasard ; si un jour le serveur parle, c'est lui qu'on lit.
+      this.setRowError(
+        dogId,
+        apiErrorMessage(err.error) ??
+          'Validation refusée : cette séance n’est pas la vôtre, ou votre compte n’est plus actif.',
+      );
       return;
     }
     if (err.status === 400) {
@@ -173,9 +182,11 @@ export class CoachSeance {
       this.setRowError(dogId, 'La validation a été refusée. Rechargez la page et réessayez.');
       return;
     }
-    const serverMessage =
-      err.error && typeof err.error === 'object' ? (err.error as { message?: string }).message : null;
-    this.setRowError(dogId, serverMessage ?? 'La validation a échoué. Réessayez.');
+    // Lecture du corps d'erreur : `apiErrorMessage` et pas une relecture manuelle de `err.error.message`.
+    // Le ticket 51 a soldé les quatre copies en ligne qui restaient (ici, `admin/seances/liste`,
+    // `user/reservation`, `user/messagerie`) — un point de lecture unique n'en est un que s'il est le seul
+    // (49/B0).
+    this.setRowError(dogId, apiErrorMessage(err.error) ?? 'La validation a échoué. Réessayez.');
   }
 
   // ── Helpers d'affichage ──

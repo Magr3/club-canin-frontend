@@ -20,8 +20,11 @@
 
     <!-- Catalogue (04). La voce era « Bientôt » e disabilitata: il commento che la giustificava era rimasto
          indietro rispetto al codice, e la rotta /catalogue esisteva gia con la pagina completa. Il percorso
-         naturale del socio — « voglio prenotare, cerco il catalogo nel menu » — sbatteva su una voce grigia. -->
-    <a routerLink="/catalogue" routerLinkActive="active" class="nav-item">
+         naturale del socio — « voglio prenotare, cerco il catalogo nel menu » — sbatteva su una voce grigia.
+         Da 51 punta a /cours-disponibles e non piu a /catalogue: quella e figlia di PublicLayout, e cliccarla
+         di qui faceva USCIRE dal guscio membre — sidebar via, nav pubblica con « Se connecter / S'inscrire »
+         mentre si e connessi. Stessa pagina, montata dentro l'area (app.routes.ts). -->
+    <a routerLink="/cours-disponibles" routerLinkActive="active" class="nav-item">
       <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10 6.5V10.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       Cours disponibles
     </a>

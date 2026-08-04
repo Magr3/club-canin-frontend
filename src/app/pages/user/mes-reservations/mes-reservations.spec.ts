@@ -138,4 +138,44 @@ describe('MesReservations', () => {
       'Annulation impossible : la séance du 2026-05-06 est déjà passée.',
     );
   });
+
+  /**
+   * **Le défaut du ticket 51.** Ce 403 a deux causes — la réservation n'est pas la vôtre (anti-IDOR) ou le
+   * compte est **suspendu** (`@IsActiveMember` sur l'endpoint) — et le composant en désignait une seule.
+   * Le serveur, lui, n'en désigne aucune : le 403 est nu (axe §3, côté backend).
+   *
+   * Défaut **latent** : aucune des deux causes ne s'atteint par un parcours normal aujourd'hui. Ce qui est
+   * faux n'est donc pas ce que l'utilisateur lit, c'est ce que le code affirme — une cause que le frontend
+   * ne peut pas connaître. C'est la configuration exacte de B0 (49) : un texte câblé sous un statut qui en
+   * couvre plusieurs, vrai par accident jusqu'à la règle suivante.
+   */
+  it('n’affirme pas que la réservation n’est pas la vôtre sur un 403', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fixture.detectChanges();
+    flush([reservation()]);
+
+    component.cancel(component.reservations()[0]);
+    httpMock
+      .expectOne(`${api}/reservation/1/7/cancel`)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+
+    expect(component.actionError()).not.toContain('ne vous appartient pas');
+    expect(component.actionError()).toContain('suspendu');
+  });
+
+  /** Et le jour où le backend nommera la cause, c'est lui qu'on lit — sans retoucher cette ligne. */
+  it('affiche le message du serveur si le 403 en porte un', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fixture.detectChanges();
+    flush([reservation()]);
+
+    component.cancel(component.reservations()[0]);
+    httpMock
+      .expectOne(`${api}/reservation/1/7/cancel`)
+      .flush({ message: 'Votre compte est suspendu.' }, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+
+    expect(component.actionError()).toBe('Votre compte est suspendu.');
+  });
 });

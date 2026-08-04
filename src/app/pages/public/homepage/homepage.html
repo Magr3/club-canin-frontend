@@ -56,60 +56,56 @@
     <div class="quiz-intro">
       <span class="section-tag">TROUVEZ VOTRE COURS</span>
       <h2>Quel cours pour votre chien ?</h2>
-      <p>Répondez à 2 questions pour découvrir le cours idéal.</p>
+      <p>Une question suffit : nos cours sont organisés par tranche d'âge.</p>
     </div>
+    <!-- Les cours proposés ici viennent du référentiel (GET /course-type/list), comme la grille ci-dessus.
+         Ils étaient auparavant écrits dans homepage.ts : 12 parcours vers 7 titres dont un seul existait
+         au club — et « Voir les détails » menait à /nos-cours, qui les démentait (ticket 51). -->
     <div class="quiz-card">
-      @if (step() === 1) {
+      @if (error()) {
         <div class="quiz-step">
-          <div class="quiz-step-label">Question 1 / 2</div>
+          <p role="alert">{{ error() }}</p>
+          <button type="button" class="btn-line" (click)="loadCourseTypes()">Réessayer</button>
+        </div>
+      } @else if (step() === 'question') {
+        <div class="quiz-step">
+          <div class="quiz-step-label">Une question</div>
           <h3>Quel âge a votre chien ?</h3>
           <div class="quiz-options">
-            @for (opt of ageOptions; track opt.value) {
+            @for (ct of courseTypes(); track ct.id; let i = $index) {
               <button
                 class="quiz-opt"
-                [class.selected]="selectedAge() === opt.value"
-                (click)="selectAge(opt.value)">
-                <span class="quiz-opt-icon">{{ opt.icon }}</span>
-                <span class="quiz-opt-text">{{ opt.label }}</span>
+                [class.selected]="selectedTypeId() === ct.id"
+                (click)="selectType(ct)">
+                <span class="quiz-opt-icon">{{ quizIcon(i) }}</span>
+                <span class="quiz-opt-text">{{ formatAgeRange(ct) }}</span>
               </button>
+            } @empty {
+              <!-- Référentiel vide : on le DIT. Un questionnaire sans options qui ne s'explique pas se
+                   lirait comme une page cassée. -->
+              <p>Aucun cours n'est publié pour le moment : le questionnaire revient avec eux.</p>
             }
           </div>
         </div>
-      }
-
-      @if (step() === 2) {
-        <div class="quiz-step">
-          <div class="quiz-step-label">Question 2 / 2</div>
-          <h3>Quel est votre objectif principal ?</h3>
-          <div class="quiz-options">
-            @for (opt of objectiveOptions; track opt.value) {
-              <button
-                class="quiz-opt"
-                [class.selected]="selectedObjective() === opt.value"
-                (click)="selectObjective(opt.value)">
-                <span class="quiz-opt-icon">{{ opt.icon }}</span>
-                <span class="quiz-opt-text">{{ opt.label }}</span>
-              </button>
-            }
-          </div>
-          <button class="quiz-back" (click)="goBack()">← Retour</button>
-        </div>
-      }
-
-      @if (step() === 'result') {
+      } @else if (result(); as ct) {
         <div class="quiz-step">
           <div class="quiz-result-badge">Cours recommandé</div>
-          <h3>{{ result().title }}</h3>
-          <p>{{ result().desc }}</p>
+          <h3>{{ ct.name }}</h3>
+          <p>{{ ct.description }}</p>
           <div class="quiz-result-tags">
-            @for (tag of result().tags; track tag.text) {
-              <span [style.background]="tag.bg" [style.color]="tag.color">{{ tag.text }}</span>
-            }
+            <span class="quiz-tag-age">{{ formatAgeRange(ct) }}</span>
           </div>
           <div class="quiz-result-actions">
             <a routerLink="/nos-cours" class="btn-amber">Voir les détails</a>
             <button class="quiz-back" (click)="reset()">Recommencer le quiz</button>
           </div>
+        </div>
+      } @else {
+        <!-- Le type choisi n'est plus dans le référentiel (rechargement entre-temps) : on ne rend pas un
+             panneau vide, on renvoie à la question. -->
+        <div class="quiz-step">
+          <p>Ce cours n'est plus proposé. Reprenons&nbsp;:</p>
+          <button class="quiz-back" (click)="reset()">Recommencer le quiz</button>
         </div>
       }
     </div>
