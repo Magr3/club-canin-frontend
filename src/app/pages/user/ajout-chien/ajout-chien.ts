@@ -1,10 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { BreedService } from '../../../core/breed.service';
 import { DogService } from '../../../core/dog.service';
 import { ageStage, formatAge, monthsSince } from '../../../core/dog-age';
-import { environment } from '../../../../environments/environment';
 
 /** La date de naissance deve essere nel passato. */
 function pastDate(control: AbstractControl): ValidationErrors | null {
@@ -23,7 +22,7 @@ function pastDate(control: AbstractControl): ValidationErrors | null {
 })
 export class AjoutChien {
   private readonly fb = inject(FormBuilder);
-  private readonly http = inject(HttpClient);
+  private readonly breedService = inject(BreedService);
   private readonly dogService = inject(DogService);
   private readonly router = inject(Router);
 
@@ -40,7 +39,7 @@ export class AjoutChien {
   });
 
   constructor() {
-    this.http.get<Breed[]>(`${environment.apiUrl}/breed/list`).subscribe({
+    this.breedService.getBreeds().subscribe({
       next: (breeds) => this.breeds.set(breeds),
       error: () => this.error.set('Impossible de charger la liste des races.'),
     });
