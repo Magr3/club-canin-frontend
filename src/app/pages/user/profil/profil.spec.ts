@@ -117,6 +117,10 @@ describe('Profil', () => {
 
     // Ré-GET après le PUT pour rafraîchir l'affichage.
     httpMock.expectOne(`${api}/member/me`).flush(profile({ firstName: 'Jeanne', lastName: 'Dubois' }));
+    // Ticket 50 : le cache d'AuthService est ré-alimenté lui aussi (GET /profile/me). Sans, la sidebar
+    // — qui lit ce cache depuis le 49/A10 — garde le nom d'AVANT sur tout écran authentifié jusqu'au
+    // prochain rechargement complet. Deux endpoints distincts, une seule source : le serveur.
+    httpMock.expectOne(`${api}/profile/me`).flush({ ...profile(), firstName: 'Jeanne', lastName: 'Dubois', role: 'MEMBER' });
     fixture.detectChanges();
     expect(text()).toContain('Jeanne Dubois');
     expect(component.saved()).toBe(true);

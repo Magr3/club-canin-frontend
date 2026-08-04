@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '../../../../core/api-error';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AbstractControl,
@@ -147,8 +148,11 @@ export class AdminAdherentsFormulaire {
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
         this.error.set(
+          // Le serveur nomme la cause (409 + {message}, ticket 50) : on la lit au lieu de la deviner.
+          // Le texte codé en dur disait « par un autre ADHÉRENT », alors que l'unicité porte sur TOUS
+          // les AppUser — une collision venant d'un coach envoyait chercher là où elle n'est pas.
           err.status === 409
-            ? 'Cette adresse email est déjà utilisée par un autre adhérent.'
+            ? (apiErrorMessage(err.error) ?? 'Cette adresse email est déjà utilisée par un autre compte.')
             : "La création a échoué. Vérifiez les informations et réessayez.",
         );
       },

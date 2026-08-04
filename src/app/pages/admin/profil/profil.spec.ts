@@ -92,8 +92,12 @@ describe('AdminProfil', () => {
     });
     put.flush(null, { status: 204, statusText: 'No Content' });
 
-    // Ré-GET après le PUT pour rafraîchir l'affichage.
-    httpMock.expectOne(`${api}/profile/me`).flush(profile({ firstName: 'Paul', lastName: 'Martin' }));
+    // Ré-GET après le PUT pour rafraîchir l'affichage — et, depuis le ticket 50, un second sur le
+    // même endpoint pour ré-alimenter le cache d'AuthService que lit la sidebar (49/A10) : sans lui
+    // le nom d'AVANT survivait sur tout écran authentifié. Deux appels, une seule source : le serveur.
+    const reGets = httpMock.match(`${api}/profile/me`);
+    expect(reGets.length).toBe(2);
+    reGets.forEach((r) => r.flush(profile({ firstName: 'Paul', lastName: 'Martin' })));
     fixture.detectChanges();
     expect(text()).toContain('Paul Martin');
     expect(component.saved()).toBe(true);

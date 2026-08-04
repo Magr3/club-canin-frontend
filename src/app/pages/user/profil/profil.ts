@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MemberProfile, MemberService } from '../../../core/member.service';
+import { AuthService } from '../../../core/auth.service';
 
 /**
  * Pagina profilo del membre (M1) : lettura dei propri dati e modifica di quelli consentiti
@@ -17,6 +18,7 @@ import { MemberProfile, MemberService } from '../../../core/member.service';
 })
 export class Profil {
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
   private readonly memberService = inject(MemberService);
 
   readonly profile = signal<MemberProfile | null>(null);
@@ -93,6 +95,13 @@ export class Profil {
           this.submitting.set(false);
           this.saved.set(true);
           this.loadProfile();
+          // Le PUT ne renvoie rien : la page se recharge (ci-dessus) — mais la sidebar lit le profil
+          // mis en cache par AuthService (49/A10), qui n'était PAS invalidé : le nom d'avant survivait
+          // sur tout écran authentifié jusqu'au prochain rechargement complet. On re-lit la source
+          // (le serveur) plutôt que de recopier à la main les champs dans le cache : deux copies
+          // synchronisées à la main sont une divergence en attente (ticket 10). Un PUT en échec ne
+          // touche à rien (ticket 50).
+          this.auth.loadProfile().subscribe({ error: () => undefined });
         },
         error: () => {
           this.submitting.set(false);

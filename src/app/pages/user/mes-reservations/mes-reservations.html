@@ -46,7 +46,7 @@
           >
             {{ isContacting(reservation) ? '…' : 'Contacter le coach' }}
           </button>
-          @if (isConfirmed(reservation)) {
+          @if (isCancellable(reservation)) {
             <button
               type="button"
               class="resa-cancel"

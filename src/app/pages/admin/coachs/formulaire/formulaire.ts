@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '../../../../core/api-error';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AbstractControl,
@@ -141,8 +142,9 @@ export class AdminCoachsFormulaire {
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
         this.error.set(
+          // Le serveur nomme la cause (409 + {message}, ticket 50) ; le texte local reste en repli.
           err.status === 409
-            ? 'Cette adresse email est déjà utilisée par un autre compte.'
+            ? (apiErrorMessage(err.error) ?? 'Cette adresse email est déjà utilisée par un autre compte.')
             : 'La création a échoué. Vérifiez les informations et réessayez.',
         );
       },
