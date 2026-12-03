@@ -10,7 +10,7 @@ import { environment } from '../../../../../environments/environment';
 const api = environment.apiUrl;
 const COACH_ID = 5;
 
-/** Date ISO à N jours d'aujourd'hui (positif = futur), pour distinguer séance à venir / passée. */
+/** Data ISO a N giorni da oggi (positivo = futuro). */
 function isoOffset(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -121,7 +121,7 @@ describe('AdminCoachsFiche', () => {
 
   it('un coach ACTIF sans séance à venir propose « Retirer » (activé), pas « Réactiver »', () => {
     fixture.detectChanges();
-    // Uniquement des séances passées → aucune à réassigner.
+    // Solo séance passate: niente da riassegnare.
     flush(coach({ status: 'ACTIVE' }), [course({ id: 1, date: isoOffset(-3) })]);
 
     expect(component.canDeactivate()).toBe(true);
@@ -151,7 +151,7 @@ describe('AdminCoachsFiche', () => {
     ).find((b) => b.textContent?.trim() === 'Retirer') as HTMLButtonElement | undefined;
     expect(retirer!.disabled).toBe(true);
 
-    // Même bloqué au niveau du composant : openAction ne doit pas ouvrir le dialog.
+    // Anche chiamando openAction direttamente il dialog non si apre.
     component.openAction('deactivate');
     expect(component.actionTarget()).toBeNull();
   });
@@ -257,10 +257,8 @@ describe('AdminCoachsFiche', () => {
   });
 
   /**
-   * Même famille que la fiche adhérent : le 409 de suppression n'est pas toujours une séance. Une
-   * validation de compétence signée par ce coach (`fk_acquired_skill_coach`) bloque aussi la
-   * suppression, et le texte figé — « ce coach a animé au moins une séance » — accusait la mauvaise
-   * cause. Le serveur nomme la contrainte : on l'affiche.
+   * Il 409 dell'eliminazione può venire anche da una competenza validata dal coach, non solo da una séance:
+   * la pagina mostra il messaggio del server.
    */
   it('le 409 de suppression affiche la cause NOMMÉE PAR LE SERVEUR, pas la séance devinée', () => {
     fixture.detectChanges();
@@ -278,15 +276,11 @@ describe('AdminCoachsFiche', () => {
 
     expect(text()).toContain('des compétences acquises');
     expect(text()).not.toContain('animé au moins une séance');
-    // Le conseil local porte sur l'ACTION (supprimer → désactiver) : il reste vrai quelle que soit la FK.
+    // Il consiglio (disattivare invece di eliminare) vale qualunque sia la causa.
     expect(text()).toContain('Désactivez-le');
   });
 
-  /**
-   * La désactivation n'a aujourd'hui qu'une cause documentée, donc le texte figé était encore vrai —
-   * mais c'est le même schéma : une règle de plus sous ce 409 et il devient faux. Le serveur envoie
-   * déjà son {message} (CoachLifecycleExceptionHandler) ; la fiche le lit.
-   */
+  /** Anche per la disattivazione si mostra il messaggio del server, se c'è. */
   it('le 409 de désactivation affiche le message du serveur quand il en envoie un', () => {
     fixture.detectChanges();
     flush(coach({ status: 'ACTIVE' }), [course({ id: 1, date: isoOffset(-3) })]);
@@ -314,8 +308,7 @@ describe('AdminCoachsFiche', () => {
     flush(coach());
 
     const html = fixture.nativeElement as HTMLElement;
-    // 37l : le lien porte le destinataire — `compose` = l'id du coach (le `recipientId` de
-    // POST /messages), `name` = son étiquette.
+    // Il link contiene il destinatario: compose = id del coach, name = il suo nome.
     const href = html.querySelector('.btn-outline')?.getAttribute('href') ?? '';
     const url = new URL(href, 'http://localhost');
     expect(url.pathname).toBe('/admin/messagerie');

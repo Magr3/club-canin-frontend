@@ -7,7 +7,7 @@ import { environment } from '../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/** Les quatre types du jeu d'essai, bornes EN MOIS, « Adulte » sans borne haute (ageMax null). */
+/** I quattro tipi dei dati di prova (età in mesi, "Adulte" senza limite). */
 const courseTypes: CourseType[] = [
   { id: 1, name: 'École du chiot', description: '', ageMin: 0, ageMax: 5, requiredSkills: [] },
   { id: 2, name: 'Éducation de base', description: '', ageMin: 6, ageMax: 12, requiredSkills: [] },
@@ -33,7 +33,7 @@ describe('Homepage', () => {
 
   afterEach(() => httpMock.verify());
 
-  /** Répond aux deux appels de l'initialisation : types de cours puis catalogue (compteur de séances). */
+  /** Risponde alle due chiamate iniziali: tipi di corso e catalogo. */
   function loadOk(types: CourseType[] = courseTypes): void {
     fixture.detectChanges();
     httpMock.expectOne(`${api}/course-type/list`).flush(types);
@@ -41,12 +41,7 @@ describe('Homepage', () => {
     fixture.detectChanges();
   }
 
-  /**
-   * Le défaut, sur la première section de la page d'accueil, au-dessus de la ligne de flottaison : les
-   * bornes du modèle sont en MOIS et étaient rendues en « ans » (« École du chiot », 0 à 5 mois, devenait
-   * « Moins de 5 ans »), et `ageMax` étant nullable côté backend, la carte « Adulte » finissait sur
-   * « 24 — null ans ». La formatation correcte existait déjà : `ageLabel` de core/course-format.
-   */
+  /** Le età sono in MESI (prima venivano mostrate in anni, e "Adulte" diventava "24 — null ans"). */
   it('rend les tranches d’âge en MOIS, jamais en « ans »', () => {
     loadOk();
 
@@ -74,13 +69,7 @@ describe('Homepage', () => {
     expect(component.formatAgeRange(courseTypes[3])).toBe('24 mois et plus');
   });
 
-  /**
-   * La page d'accueil affichait, à côté du seul chiffre vrai (« Cours programmés », compté sur le
-   * catalogue), trois affirmations que rien ne soutient : « 8 moniteurs diplômés » — invérifiable, et
-   * pas affichable juste puisque `GET /coach/list` demande une authentification —, « Fondé en 2018 »
-   * (deux fois : le bloc « Année de création » et le paragraphe) et des « tarifs associatifs » dans une
-   * application où rien n'a de prix. La proximité d'un KPI réel leur prêtait sa crédibilité.
-   */
+  /** Nessun numero inventato (istruttori, anno di fondazione, prezzi). */
   it('n’affiche aucun chiffre que le système ne connaît pas (moniteurs, année, tarif)', () => {
     loadOk();
 
@@ -90,11 +79,11 @@ describe('Homepage', () => {
     expect(text).not.toContain('Année de création');
     expect(text).not.toContain('Tarifs');
     expect(text).not.toContain("cours d'essai");
-    // Le KPI qui reste est compté sur le catalogue, pas écrit à la main.
+    // Il numero che resta viene dal catalogo.
     expect(text).toContain('Cours programmés');
   });
 
-  /** Deux avis signés de personnes qui n'existent pas : l'application n'a aucune notion d'avis. */
+  /** Nessuna recensione: non esistono nel modello. */
   it('ne rend aucun témoignage : il n’y en a pas dans le modèle', () => {
     loadOk();
 
@@ -105,10 +94,7 @@ describe('Homepage', () => {
     expect(text).not.toContain('Marc D.');
   });
 
-  /**
-   * L'appel au référentiel n'avait aucun callback d'erreur : un backend en panne rendait une grille vide,
-   * que rien ne distinguait d'un club sans aucun cours. Même famille que A1bis.
-   */
+  /** Se la chiamata fallisce si vede un errore con "riprova". */
   it('une erreur sur le référentiel est dite, pas avalée, et se rejoue', () => {
     fixture.detectChanges();
     httpMock
@@ -138,14 +124,8 @@ describe('Homepage', () => {
   });
 
   /**
-   * **Le défaut du ticket 51.** Le questionnaire portait une table de 12 parcours écrite dans le
-   * composant, qui recommandait 7 titres dont **un seul** existait au club — « Sociabilisation »,
-   * « Éducation canine », « Sport canin — Agility »… n'ont jamais été des `CourseType`. Onze parcours sur
-   * douze menaient à un cours inventé, et « Voir les détails » ouvrait /nos-cours, qui liste les types
-   * réels : la page d'arrivée démentait la recommandation. C'est la section la plus interactive de la
-   * vitrine, et la seule qui promettait un cours nommément.
-   *
-   * La seconde question (l'objectif) est tombée avec la table : le modèle n'a pas cette dimension.
+   * Il quiz propone i tipi di corso veri (GET /course-type/list).
+   * Prima aveva una tabella scritta a mano con corsi che il club non ha.
    */
   describe('questionnaire', () => {
     const withDescriptions: CourseType[] = [
@@ -183,7 +163,7 @@ describe('Homepage', () => {
         '24 mois et plus',
       ]);
       const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      // La question d'objectif n'a aucun répondant dans le modèle : elle n'est plus posée.
+      // Non c'è più la domanda sull'obiettivo.
       expect(text).not.toContain('objectif principal');
       expect(text).not.toContain('Question 1 / 2');
     });
@@ -200,7 +180,7 @@ describe('Homepage', () => {
         const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
         expect(text).toContain('École du chiot');
         expect(text).toContain('Socialisation et premières bases');
-        // Aucun des six titres inventés par l'ancienne table.
+        // Nessuno dei vecchi titoli inventati.
         expect(text).not.toContain('Sociabilisation');
         expect(text).not.toContain('Éducation canine');
         expect(text).not.toContain('Agility');
@@ -210,7 +190,7 @@ describe('Homepage', () => {
       }
     });
 
-    /** Rien à proposer doit se DIRE : un questionnaire sans options se lirait comme une page cassée. */
+    /** Nessun tipo di corso: il quiz mostra un messaggio. */
     it('un référentiel vide ne laisse pas le questionnaire muet', () => {
       loadOk([]);
 

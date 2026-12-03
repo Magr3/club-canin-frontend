@@ -4,18 +4,7 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ProfileResponse, ProfileService } from '../../../core/profile.service';
 import { AuthService } from '../../../core/auth.service';
 
-/**
- * Profil de l'admin (maquette 10_profil_admin) sur GET/PUT /profile/me (ticket 17) + changement de mot
- * de passe POST /profile/me/password (ticket 14) — le MÊME endpoint role-agnostic que coach/membre, donc
- * réutilisation quasi directe du profil coach (21c), pas une réécriture. `ProfileResponse` n'expose pas
- * de statut : le form reste toujours éditable, aucun bandeau de lecture seule.
- *
- * Différence avec le profil coach : la « danger-zone » RGPD de la maquette (« Supprimer mon compte »).
- * L'admin responsable est INAMOVIBLE — DELETE /user/{id} répond 409 par une garde serveur (« jamais
- * sous un admin »). Comme /admin/profil est admin-only (roleGuard), l'occupant est toujours ce
- * responsable : on ne montre pas une action que l'API refusera toujours, le bouton est statiquement
- * désactivé avec une note (dans le template). Aucun appel DELETE n'est câblé.
- */
+/** Profilo dell'admin: GET/PUT /profile/me e cambio password. Stesso endpoint di coach e socio. */
 @Component({
   selector: 'app-admin-profil',
   imports: [ReactiveFormsModule],
@@ -41,7 +30,7 @@ export class AdminProfil {
     photo: ['', [Validators.maxLength(100)]],
   });
 
-  // ── Changement de mot de passe (card «Sécurité») ──
+  // ── Cambio password ──
   readonly pwSubmitting = signal(false);
   readonly pwError = signal<string | null>(null);
   readonly pwSaved = signal(false);
@@ -95,16 +84,11 @@ export class AdminProfil {
       })
       .subscribe({
         next: () => {
-          // Le PUT renvoie 204 sans corps : on ré-exécute GET /profile/me pour rafraîchir l'affichage.
+          // Il PUT risponde 204 senza body: ricarico con GET /profile/me.
           this.submitting.set(false);
           this.saved.set(true);
           this.loadProfile();
-          // Le PUT ne renvoie rien : la page se recharge (ci-dessus) — mais la sidebar lit le profil
-          // mis en cache par AuthService (49/A10), qui n'était PAS invalidé : le nom d'avant survivait
-          // sur tout écran authentifié jusqu'au prochain rechargement complet. On re-lit la source
-          // (le serveur) plutôt que de recopier à la main les champs dans le cache : deux copies
-          // synchronisées à la main sont une divergence en attente (ticket 10). Un PUT en échec ne
-          // touche à rien (ticket 50).
+          // Ricarico anche il profilo in AuthService, se no la sidebar mostra il nome vecchio.
           this.auth.loadProfile().subscribe({ error: () => undefined });
         },
         error: () => {
@@ -134,7 +118,7 @@ export class AdminProfil {
         },
         error: (err: HttpErrorResponse) => {
           this.pwSubmitting.set(false);
-          // 403 : mot de passe actuel incorrect (sans révéler quel champ). Autres : message générique.
+          // 403: password attuale sbagliata. Altri errori: messaggio generico.
           this.pwError.set(
             err.status === 403
               ? 'Le mot de passe actuel est incorrect.'
@@ -144,7 +128,7 @@ export class AdminProfil {
       });
   }
 
-  /** Initiales pour l'avatar (ex. « Philippe Bernard » → « PB »). */
+  /** Iniziali: "Philippe Bernard" → "PB". */
   initials(): string {
     const p = this.profile();
     if (!p) {
@@ -153,7 +137,7 @@ export class AdminProfil {
     return `${p.firstName.charAt(0)}${p.lastName.charAt(0)}`.toUpperCase();
   }
 
-  /** Date d'inscription lisible : "2020-09-15" → "15 septembre 2020" (charte : dates en français). */
+  /** "2020-09-15" → "15 septembre 2020" */
   memberSince(): string {
     const iso = this.profile()?.registrationDate;
     if (!iso) {

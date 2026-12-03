@@ -8,17 +8,14 @@ import { formatAge } from '../../../../core/dog-age';
 import { formatTime, formatWeekdayShort, variantOf } from '../../../../core/course-format';
 
 /**
- * Les quatre pastilles de la barre (maq 07, réinterprétée) : « Toutes / À venir / Terminées / Annulées ».
- * On N'implémente PAS le filtre « En attente » de la maquette : le domaine n'a pas d'état pending — POST
- * /reservation confirme sur-le-champ sous BookingPolicy (ticket 35). De même, pas de boutons Valider/Refuser.
+ * Filtri: Toutes / À venir / Terminées / Annulées. Non c'è "En attente":
+ * una prenotazione è confermata subito.
  */
 type ReservationFilter = 'toutes' | 'avenir' | 'terminees' | 'annulees';
 
 /**
- * Statut *dérivé* d'une prenotazione : l'enum réel `reservationStatus` ne connaît que CONFIRMED|CANCELLED
- * (pas de « Terminée » côté serveur). La distinction « À venir » vs « Terminée » se calcule ici, à partir de
- * `course.date` vs aujourd'hui. Source unique : le badge ET le filtre passent par `derived()`, ce qui rend les
- * trois catégories mutuellement exclusives (une annulée passée est « Annulée », jamais « Terminée »).
+ * Stato calcolato: nel backend ci sono solo CONFIRMED e CANCELLED.
+ * "À venir" o "Terminée" dipende dalla data. Badge e filtro usano tutti e due derived().
  */
 type DerivedStatus = 'avenir' | 'terminee' | 'annulee';
 
@@ -28,31 +25,14 @@ const STATUS_META: Record<DerivedStatus, { label: string; badge: string }> = {
   annulee: { label: 'Annulée', badge: 'badge-cancelled' },
 };
 
-/** Correspondance pastille de filtre → statut dérivé attendu (« toutes » = pas de prédicat). */
+/** Filtro -> stato calcolato ("toutes" = nessun filtro). */
 const FILTER_TO_STATUS: Record<Exclude<ReservationFilter, 'toutes'>, DerivedStatus> = {
   avenir: 'avenir',
   terminees: 'terminee',
   annulees: 'annulee',
 };
 
-/**
- * Liste des réservations de l'admin (maquette 07_reservations_liste, réinterprétée). Tableau propriétaire /
- * chien / cours / date / statut, alimenté par GET /reservation/list (`@IsAdmin`, ticket 35).
- *
- * Écarts assumés vs la maquette (le domaine ne les modélise pas) : pas d'état « En attente » ni de boutons
- * Valider/Refuser (la confirmation est immédiate sous BookingPolicy) ; pas de colonne « Commentaire coach »
- * (le retour coach est un AcquiredSkill, ADR-0005, pas un commentaire de réservation). Le badge « Terminée »
- * est *dérivé* côté FE (CONFIRMED && course.date < aujourd'hui), pas un champ serveur.
- *
- * Filtres et recherche client-side sur la liste déjà chargée. Choix assumé, PAS un oubli du filtre serveur :
- * GET /reservation/list expose bien ?status=CONFIRMED|CANCELLED (ticket 35), mais le discriminant des pastilles
- * est le statut *dérivé* « Terminée » (CONFIRMED && course.date < aujourd'hui), que le serveur ne sait pas
- * filtrer (aucun prédicat de date au contrat). Et la recherche texte n'a pas d'équivalent serveur : la page
- * charge de toute façon tout le jeu pour y chercher. Ne pousser que ?status donnerait un filtre mixte (une
- * pastille qui re-fetch, deux qui filtrent en mémoire) — pire qu'une passe client cohérente sur des données
- * déjà en main. ⚠️ à revoir si la liste devient paginée (le jeu ne tiendrait alors plus en mémoire) : c'est là
- * le vrai dette, pas le paramètre serveur. Différent du débit 37c, où le serveur n'avait pas le bon endpoint.
- */
+/** Lista prenotazioni per l'admin (GET /reservation/list), con filtri, ricerca ed export CSV. */
 @Component({
   selector: 'app-admin-reservations-liste',
   imports: [RouterLink],
@@ -69,10 +49,10 @@ export class AdminReservationsListe {
   readonly filter = signal<ReservationFilter>('toutes');
   readonly search = signal('');
 
-  /** Aujourd'hui en ISO (YYYY-MM-DD), pour le comparatif lexicographique avec `course.date`. */
+  /** Oggi in ISO (YYYY-MM-DD): si può confrontare come stringa con course.date. */
   private readonly today = new Date().toLocaleDateString('en-CA');
 
-  /** Réservations filtrées par la pastille + la recherche (l'ordre stable du serveur est préservé). */
+  /** Prenotazioni filtrate (l'ordine del server resta). */
   readonly filtered = computed<AdminReservationItem[]>(() => {
     const f = this.filter();
     const q = this.search().trim().toLowerCase();
@@ -120,7 +100,6 @@ export class AdminReservationsListe {
     this.search.set(value);
   }
 
-  /** CONFIRMED && futur → 'avenir' ; CONFIRMED && passé → 'terminee' ; CANCELLED → 'annulee'. */
   derived(r: AdminReservationItem): DerivedStatus {
     if (r.reservationStatus === 'CANCELLED') {
       return 'annulee';
@@ -128,7 +107,7 @@ export class AdminReservationsListe {
     return r.course.date < this.today ? 'terminee' : 'avenir';
   }
 
-  // ── Helpers d'affichage (langage visuel de la maquette 07) ──
+  // ── Helper ──
 
   ownerName(r: AdminReservationItem): string {
     return `${r.owner.firstName} ${r.owner.lastName}`;
@@ -138,7 +117,7 @@ export class AdminReservationsListe {
     return `${r.owner.firstName.charAt(0)}${r.owner.lastName.charAt(0)}`.toUpperCase();
   }
 
-  /** « Nala (4 mois) » : nom + âge via l'helper d'âge partagé (source unique de la recette). */
+  /** "Nala (4 mois)" */
   dogLabel(r: AdminReservationItem): string {
     return `${r.dog.name} (${formatAge(r.dog.ageInMonths)})`;
   }
@@ -147,7 +126,7 @@ export class AdminReservationsListe {
     return variantOf(r.course.courseType.name);
   }
 
-  /** « Sam. 29 mars 13h30 » : jour abrégé + heure française. */
+  /** "Sam. 29 mars 13h30" */
   rowDate(r: AdminReservationItem): string {
     return `${formatWeekdayShort(r.course.date)} ${formatTime(r.course.startTime)}`;
   }
@@ -160,10 +139,7 @@ export class AdminReservationsListe {
     return STATUS_META[this.derived(r)].badge;
   }
 
-  /**
-   * Export CSV des lignes actuellement filtrées (bouton maquette), construit côté client depuis les données
-   * déjà chargées — pas d'appel serveur. `toCsv()` est pur (testé) ; `exportCsv()` déclenche le téléchargement.
-   */
+  /** Export CSV delle righe filtrate, fatto lato client. toCsv() è testabile, exportCsv() scarica il file. */
   toCsv(): string {
     const header = ['Propriétaire', 'Chien', 'Âge (mois)', 'Cours', 'Date', 'Heure', 'Statut'];
     const rows = this.filtered().map((r) => [
@@ -172,7 +148,7 @@ export class AdminReservationsListe {
       String(r.dog.ageInMonths),
       r.course.courseType.name,
       r.course.date,
-      // Heure « brute » HH:mm dans le CSV (pas le « 13h30 » de la table) : format machine, réimportable.
+      // Nel CSV l'ora è HH:mm (più facile da reimportare).
       r.course.startTime.slice(0, 5),
       this.statusLabel(r),
     ]);

@@ -7,7 +7,7 @@ import { environment } from '../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/** Profil conforme au Contrat API 13a (view AppUserView, sans dogs). */
+/** Profilo di GET /member/me. */
 const profile = (overrides: Partial<MemberProfile> = {}): MemberProfile => ({
   id: 1,
   firstName: 'Marie',
@@ -39,7 +39,7 @@ describe('Profil', () => {
 
   afterEach(() => httpMock.verify());
 
-  /** Répond à l'appel d'init GET /member/me et déclenche le rendu. */
+  /** Risponde alla GET /member/me iniziale e aggiorna la vista. */
   function flushMe(p: MemberProfile): void {
     httpMock.expectOne(`${api}/member/me`).flush(p);
     fixture.detectChanges();
@@ -55,7 +55,7 @@ describe('Profil', () => {
 
     expect(component).toBeTruthy();
     expect(text()).toContain('Marie Curie');
-    // La date d'inscription est rendue en français, pas en ISO brut.
+    // Data in francese, non in ISO.
     expect(text()).toContain('Membre depuis le 28 juillet 2026');
     const firstName = fixture.nativeElement.querySelector('#firstName') as HTMLInputElement;
     expect(firstName.value).toBe('Marie');
@@ -89,7 +89,7 @@ describe('Profil', () => {
     expect(text()).toContain('Compte suspendu');
     expect(component.form.disabled).toBe(true);
     expect((fixture.nativeElement.querySelector('#firstName') as HTMLInputElement).disabled).toBe(true);
-    // Pas de bouton d'enregistrement pour un compte suspendu.
+    // Nessun bottone di salvataggio per un socio sospeso.
     expect(fixture.nativeElement.querySelector('.btn-primary')).toBeNull();
   });
 
@@ -105,7 +105,7 @@ describe('Profil', () => {
 
     const put = httpMock.expectOne(`${api}/member/me`);
     expect(put.request.method).toBe('PUT');
-    // Le form n'envoie QUE firstName/lastName/phoneNumber/photo.
+    // Il form manda solo firstName/lastName/phoneNumber/photo.
     expect(Object.keys(put.request.body).sort()).toEqual(['firstName', 'lastName', 'phoneNumber', 'photo']);
     expect(put.request.body).toEqual({
       firstName: 'Jeanne',
@@ -115,11 +115,9 @@ describe('Profil', () => {
     });
     put.flush(null, { status: 204, statusText: 'No Content' });
 
-    // Ré-GET après le PUT pour rafraîchir l'affichage.
+    // Dopo il PUT si ricarica il profilo.
     httpMock.expectOne(`${api}/member/me`).flush(profile({ firstName: 'Jeanne', lastName: 'Dubois' }));
-    // Ticket 50 : le cache d'AuthService est ré-alimenté lui aussi (GET /profile/me). Sans, la sidebar
-    // — qui lit ce cache depuis le 49/A10 — garde le nom d'AVANT sur tout écran authentifié jusqu'au
-    // prochain rechargement complet. Deux endpoints distincts, une seule source : le serveur.
+    // E si aggiorna anche il profilo in AuthService (GET /profile/me), se no la sidebar mostra il nome vecchio.
     httpMock.expectOne(`${api}/profile/me`).flush({ ...profile(), firstName: 'Jeanne', lastName: 'Dubois', role: 'MEMBER' });
     fixture.detectChanges();
     expect(text()).toContain('Jeanne Dubois');

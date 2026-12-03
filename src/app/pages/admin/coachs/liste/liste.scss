@@ -57,7 +57,7 @@
   text-decoration: underline;
 }
 
-/* ===== Toolbar (recherche + filtres) ===== */
+/* ===== Toolbar (ricerca + filtri) ===== */
 .toolbar {
   display: flex;
   align-items: center;
@@ -103,7 +103,7 @@
   margin-left: auto;
 }
 
-/* ===== Tableau ===== */
+/* ===== Tabella ===== */
 .table-card {
   background: var(--white);
   border-radius: 14px;
@@ -140,7 +140,7 @@ tbody tr:hover {
   color: var(--text-muted, #9a9890);
 }
 
-/* ===== Cellule coach (avatar + nom + email) ===== */
+/* ===== Cella coach (avatar + nome + email) ===== */
 .user-cell {
   display: flex;
   align-items: center;
@@ -185,7 +185,7 @@ tbody tr:hover {
   color: var(--text-muted, #9a9890);
 }
 
-/* ===== Badges de statut (enum réel : Actif / Inactif) ===== */
+/* ===== Badge di stato ===== */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -202,7 +202,7 @@ tbody tr:hover {
   color: var(--text-muted, #9a9890);
 }
 
-/* ===== Actions ===== */
+/* ===== Azioni ===== */
 .actions-cell {
   display: flex;
   gap: 6px;

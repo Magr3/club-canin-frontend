@@ -62,7 +62,7 @@ describe('CoachSeance', () => {
 
   afterEach(() => httpMock.verify());
 
-  /** Répond aux deux appels du chargement : participants (12) puis catalogue des compétences. */
+  /** Risponde alle due chiamate iniziali: partecipanti e catalogo competenze. */
   function loadOk(data: SeanceParticipants = seance(), skills: Skill[] = catalog): void {
     httpMock.expectOne(`${api}/course/12/participants`).flush(data);
     httpMock.expectOne(`${api}/skill/list`).flush(skills);
@@ -83,7 +83,7 @@ describe('CoachSeance', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Rex');
     expect(text).toContain('Nala');
-    // Chip de compétence acquise + note médicale seulement pour Rex.
+    // Competenza acquisita + nota medica solo per Rex.
     expect(text).toContain('Assis');
     expect(text).toContain('Note médicale : Épaule sensible');
 
@@ -93,7 +93,7 @@ describe('CoachSeance', () => {
 
   it('le menu de validation exclut les compétences déjà acquises du chien', () => {
     fixture.detectChanges();
-    // Rex a déjà « Assis » (id 1) → le menu ne doit proposer que Couché (2) et Rappel (3).
+    // Rex ha già "Assis" (id 1): il menu propone solo Couché (2) e Rappel (3).
     loadOk();
 
     const options = component.availableSkills(component.participants()[0]).map((s) => s.id);
@@ -112,11 +112,11 @@ describe('CoachSeance', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body.dog).toEqual({ id: 31 });
     expect(req.request.body.skill).toEqual({ id: 2 });
-    // coach ET date sont posés par le serveur : ni l'un ni l'autre ne part du client.
+    // Coach e data li mette il server.
     expect('coach' in req.request.body).toBe(false);
     expect('acquisitionDate' in req.request.body).toBe(false);
 
-    // 201 → rechargement des participants + catalogue.
+    // 201 -> ricarica partecipanti e catalogo.
     req.flush({}, { status: 201, statusText: 'Created' });
     loadOk(seance({ participants: [participant({ acquiredSkills: [{ skillId: 2, name: 'Couché' }] })] }));
 
@@ -125,9 +125,8 @@ describe('CoachSeance', () => {
   });
 
   /**
-   * Le défaut : le FE envoyait la date DE LA SÉANCE, donc une date future pour tout le planning du coach,
-   * que le backend refusait en 400 (@PastOrPresent). La séance est ici volontairement dans le futur : la
-   * requête ne doit porter aucune date, de sorte que la date de la séance ne puisse plus rien casser.
+   * Prima si mandava la data della séance: per una séance futura il backend rispondeva 400 (@PastOrPresent).
+   * Ora non si manda nessuna data.
    */
   it('une séance FUTURE n’envoie toujours aucune date (le 400 systématique ne peut plus se produire)', () => {
     fixture.detectChanges();
@@ -159,7 +158,7 @@ describe('CoachSeance', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('La validation a été refusée');
-    // Le nom du champ technique ne doit jamais atteindre l'écran du coach.
+    // Il nome del campo tecnico non deve comparire.
     expect(text).not.toContain('acquisitionDate');
   });
 
@@ -174,7 +173,7 @@ describe('CoachSeance', () => {
     httpMock
       .expectOne(`${api}/acquired-skill`)
       .flush({ message: 'déjà' }, { status: 409, statusText: 'Conflict' });
-    // 409 → rechargement : le serveur renvoie la compétence désormais parmi les acquises.
+    // 409 -> ricarica: la competenza ora è tra quelle acquisite.
     loadOk(
       seance({
         participants: [
@@ -190,17 +189,15 @@ describe('CoachSeance', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text.toLowerCase()).toContain('déjà acquise');
-    // La compétence passe en chip et disparaît des compétences validables (plus reproposée).
+    // La competenza è tra i chip e non è più nel menu.
     expect(text).toContain('Couché');
     const remaining = component.availableSkills(component.participants()[0]).map((s) => s.id);
     expect(remaining).toEqual([3]);
   });
 
   /**
-   * **Le défaut du ticket 51.** Deux causes sous le même 403 — séance dont on n'est pas titulaire, ou
-   * compte coach INACTIVE — et le message n'en désignait qu'une. Le serveur, lui, n'en désigne aucune :
-   * le 403 est nu (axe §3). Tant qu'il se tait, le repli nomme les deux ; c'est la même règle que le
-   * 49/B0 appliquée là où elle manquait.
+   * Il 403 può avere due cause (non è il coach della séance, o è INACTIVE):
+   * il messaggio di default le cita tutte e due.
    */
   it('un 403 refuse sans réduire la cause à une seule', () => {
     fixture.detectChanges();
@@ -220,7 +217,7 @@ describe('CoachSeance', () => {
     expect(text).toContain('n’est plus actif');
   });
 
-  /** Et si le serveur finit par nommer la cause, c'est lui qu'on lit — sans retoucher le composant. */
+  /** Se il server manda un messaggio, si mostra quello. */
   it('un 403 porteur d’un message affiche celui du serveur', () => {
     fixture.detectChanges();
     loadOk();
@@ -241,11 +238,7 @@ describe('CoachSeance', () => {
     expect(text).toContain('Vous n’êtes pas le moniteur de cette séance.');
   });
 
-  /**
-   * Le défaut : l'erreur du catalogue était avalée (`error: () => skills.set([])`), donc une liste vide
-   * par échec réseau devenait indiscernable d'une liste vide par tout-acquis — et l'écran affirmait
-   * « Toutes les compétences du catalogue sont acquises », ce qui était FAUX.
-   */
+  /** Se il catalogo non si carica si vede un errore, non "tutte le competenze sono acquisite". */
   it('un échec du catalogue affiche une erreur et JAMAIS « toutes les compétences sont acquises »', () => {
     fixture.detectChanges();
     httpMock.expectOne(`${api}/course/12/participants`).flush(seance());
@@ -262,7 +255,7 @@ describe('CoachSeance', () => {
 
   it('« toutes acquises » ne s’affiche que si le catalogue a VRAIMENT répondu et est épuisé', () => {
     fixture.detectChanges();
-    // Le chien possède déjà l'unique compétence du catalogue : la liste est vide pour de bon.
+    // Il cane ha già l'unica competenza del catalogo: la lista è davvero vuota.
     loadOk(seance(), [{ id: 1, name: 'Assis' }]);
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';

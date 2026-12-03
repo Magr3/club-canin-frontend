@@ -47,12 +47,7 @@ describe('Reservation — l’utilisateur sans chien', () => {
 
   afterEach(() => httpMock.verify());
 
-  /**
-   * **Le défaut du ticket 51.** Le lien « Ajouter un chien » de cet écran partait nu : après la création
-   * on atterrissait sur /mes-chiens et **la séance était perdue**. Il porte désormais le `returnUrl` de la
-   * séance en cours — même mécanique que le deep-link de connexion. C'est le lien qui doit le porter : le
-   * formulaire de création, lui, ne sait pas d'où on vient.
-   */
+  /** Il link "Ajouter un chien" ha il returnUrl per tornare a questa séance. */
   it('propose « Ajouter un chien » avec le retour vers la séance en cours', () => {
     const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
       '.empty a[href*="ajout-chien"]',

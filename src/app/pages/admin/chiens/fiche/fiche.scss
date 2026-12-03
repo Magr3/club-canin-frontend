@@ -100,7 +100,7 @@
   margin-top: 28px;
 }
 
-/* ===== En-tête profil ===== */
+/* ===== Intestazione ===== */
 .profile-header {
   display: flex;
   align-items: center;
@@ -146,7 +146,7 @@
   background: var(--amber-light);
   color: var(--amber-dark);
 }
-/* Sexe : reprend la teinte de l'avatar (rose femelle / bleu mâle). */
+/* Sesso: stesso colore dell'avatar. */
 .badge-sex.dog-avatar-f,
 .dog-avatar-f {
   background: #fbeaf0;
@@ -157,7 +157,7 @@
   background: #e6f1fb;
   color: #0c447c;
 }
-/* Catégorie (dérivée de l'âge, maquette 11). */
+/* Categoria (calcolata dall'età). */
 .badge-chiot {
   background: var(--green-light);
   color: #5a8f4e;
@@ -196,7 +196,7 @@
   margin-top: 4px;
 }
 
-/* ===== Cartes ===== */
+/* ===== Card ===== */
 .card {
   background: var(--white);
   border-radius: 14px;
@@ -225,7 +225,7 @@
   color: var(--anthracite);
 }
 
-/* ===== Carte propriétaire ===== */
+/* ===== Card proprietario ===== */
 .owner-card {
   display: flex;
   align-items: center;
@@ -267,7 +267,7 @@
   }
 }
 
-/* ===== Notes médicales ===== */
+/* ===== Note mediche ===== */
 .medical-note {
   font-size: 13px;
   color: var(--anthracite);
@@ -283,7 +283,7 @@
   display: block;
 }
 
-/* ===== Tableau historique ===== */
+/* ===== Tabella storico ===== */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -318,7 +318,7 @@ tr:last-child td {
   margin-right: 6px;
   vertical-align: middle;
 }
-/* Ligne d'une disdetta : atténuée + titre barré, pour la distinguer d'une participation. */
+/* Riga di una prenotazione annullata: più chiara e barrata. */
 .row-cancelled td {
   opacity: 0.55;
 }
@@ -326,7 +326,7 @@ tr:last-child td {
   text-decoration: line-through;
 }
 
-/* ===== Badges de statut de réservation ===== */
+/* ===== Badge stato prenotazione ===== */
 .status-badge {
   display: inline-block;
   padding: 3px 10px;
@@ -342,7 +342,7 @@ tr:last-child td {
   background: #fef2f2;
   color: #791f1f;
 }
-/* Statut de la séance : info secondaire, discrète, sous le badge. */
+/* Stato della séance: informazione secondaria, sotto il badge. */
 .seance-status {
   display: block;
   margin-top: 3px;
@@ -350,7 +350,7 @@ tr:last-child td {
   color: var(--text-muted, #9a9890);
 }
 
-/* ===== Chip compétences (ADR-0005, au lieu des « commentaires ») ===== */
+/* ===== Chip competenze ===== */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -373,7 +373,7 @@ tr:last-child td {
   font-weight: 400;
 }
 
-/* ===== Couleurs par type (pastille), reprises de la charte ===== */
+/* ===== Colori per tipo di corso ===== */
 .type-chiot {
   background: #5a8f4e;
 }

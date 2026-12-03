@@ -11,7 +11,7 @@ import { environment } from '../../../../../environments/environment';
 const api = environment.apiUrl;
 const MEMBER_ID = 5;
 
-/** Date ISO à N jours d'aujourd'hui (positif = futur), pour tester la dérivation « Terminée / À venir ». */
+/** Data ISO a N giorni da oggi (positivo = futuro). */
 function isoOffset(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -62,7 +62,7 @@ describe('AdminAdherentsFiche', () => {
     await TestBed.configureTestingModule({
       imports: [AdminAdherentsFiche],
       providers: [
-        // Rotta stub : la redirection post-suppression vers /admin/adherents doit se résoudre.
+        // Rotta finta: dopo l'eliminazione si va su /admin/adherents.
         provideRouter([{ path: 'admin/adherents', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -118,7 +118,7 @@ describe('AdminAdherentsFiche', () => {
       member(),
       [
         dog({ id: 31, name: 'Nala', owner: { id: MEMBER_ID, firstName: 'S', lastName: 'L' } }),
-        // Chien d'un autre propriétaire : ne doit PAS apparaître.
+        // Cane di un altro proprietario: non deve comparire.
         dog({ id: 99, name: 'Autre', owner: { id: 99, firstName: 'X', lastName: 'Y' } }),
       ],
     );
@@ -170,8 +170,7 @@ describe('AdminAdherentsFiche', () => {
     flush(member());
 
     const html = fixture.nativeElement as HTMLElement;
-    // 37l : le lien porte le destinataire — `compose` = l'id du membre (le `recipientId` de
-    // POST /messages), `name` = son étiquette.
+    // Il link contiene il destinatario: compose = id del socio, name = il suo nome.
     const href = html.querySelector('.btn-outline')?.getAttribute('href') ?? '';
     const url = new URL(href, 'http://localhost');
     expect(url.pathname).toBe('/admin/messagerie');
@@ -190,7 +189,7 @@ describe('AdminAdherentsFiche', () => {
     expect(text()).toContain('Adhérent introuvable');
   });
 
-  // ── Actions de gestion (suspension / ban / réactivation / suppression) ──
+  // ── Azioni (sospendi / banna / riattiva / elimina) ──
 
   it('un adhérent ACTIF propose Suspendre et Bannir, pas Réactiver', () => {
     fixture.detectChanges();
@@ -214,7 +213,7 @@ describe('AdminAdherentsFiche', () => {
 
   it('la pré-confirmation de suspension montre une estimation ; le PUT affiche le consuntivo réel', () => {
     fixture.detectChanges();
-    // 2 réservations CONFIRMED à venir en page → estimation = 2.
+    // 2 prenotazioni CONFIRMED future -> stima = 2.
     flush(member({ memberStatus: 'ACTIVE' }), [], [
       reservation({ course: { id: 1, courseType: { name: 'A' }, date: isoOffset(5), startTime: '10:00:00' } }),
       reservation({ course: { id: 2, courseType: { name: 'B' }, date: isoOffset(9), startTime: '11:00:00' } }),
@@ -227,7 +226,7 @@ describe('AdminAdherentsFiche', () => {
     expect(text()).toContain('2');
 
     component.confirmAction();
-    // Le serveur renvoie le consuntivo RÉEL (3, distinct de l'estimation 2 : quelqu'un a réservé entre-temps).
+    // Il server risponde 3 (qualcuno ha prenotato nel frattempo): conta il numero del server.
     const req = httpMock.expectOne(`${api}/member/${MEMBER_ID}`);
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toMatchObject({ id: MEMBER_ID, memberStatus: 'SUSPENDED' });
@@ -236,7 +235,6 @@ describe('AdminAdherentsFiche', () => {
 
     expect(text()).toContain('Adhérent suspendu');
     expect(text()).toContain('3 réservations à venir annulées');
-    // Le badge est passé à Suspendu.
     expect(component.member()?.memberStatus).toBe('SUSPENDED');
   });
 
@@ -305,12 +303,7 @@ describe('AdminAdherentsFiche', () => {
     expect(component.submitting()).toBe(false);
   });
 
-  /**
-   * Un statut est une CATÉGORIE, pas une cause. Le `DataIntegrityExceptionHandler` choisit le texte du
-   * 409 parmi 14 contraintes ; la fiche en devinait une seule et affichait « a des chiens ou des
-   * réservations » même quand le blocage venait de `fk_message_sender` ou `fk_thread_user_*`. Un
-   * adhérent SANS chien qui a écrit un message lisait une explication fausse.
-   */
+  /** Il 409 può avere cause diverse: la pagina deve mostrare il messaggio del server, non indovinarlo. */
   it('le 409 affiche la cause NOMMÉE PAR LE SERVEUR, pas une cause devinée', () => {
     fixture.detectChanges();
     flush(member());
@@ -325,7 +318,7 @@ describe('AdminAdherentsFiche', () => {
 
     expect(text()).toContain('des messages');
     expect(text()).not.toContain('des chiens');
-    // Le conseil local survit : il porte sur l'ACTION (supprimer → bannir), pas sur la cause.
+    // Il consiglio (bannare invece di eliminare) resta, perché riguarda l'azione e non la causa.
     expect(text()).toContain('Bannissez-le');
   });
 });

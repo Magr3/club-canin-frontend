@@ -17,20 +17,8 @@ import {
 import { formatWeekdayShort, variantOf } from '../../../../core/course-format';
 
 /**
- * Fiche détail d'un chien pour l'admin (maquette 11b_chien_fiche_detail), en lecture seule (37j). De
- * GET /dog/detail/{id} (superficie admin du ticket 33) : Informations (Race, Sexe, Date de naissance, Âge,
- * Catégorie — **sans Puce**, non modélisée sur `Dog`), Propriétaire (recapiti + lien vers sa fiche 37c),
- * Notes médicales, Historique des cours et Compétences acquises (chip, ADR-0005 : le feedback du coach est
- * un `AcquiredSkill`, pas un «commentaire» libre comme le laissait croire la maquette).
- *
- * Historique : les deux stati ne sont pas fusionnés. Le badge principal est celui de la RÉSERVATION
- * (`reservationStatus` : «Présent» si CONFIRMED, «Annulé» si CANCELLED, avec la ligne atténuée) — un chien
- * qui a disdetto une séance COMPLETED ne doit pas être rendu identique à un qui y a partecipato. Le statut
- * de la SÉANCE (`courseStatus`) reste une info secondaire (petit libellé sous le badge).
- *
- * Sola lettura : ni modification ni suppression (le bouton Supprimer de la maquette n'est pas implémenté —
- * la suppression RGPD est l'axe D6). «Envoyer un message» ouvre la messagerie admin (37k) **en composition
- * vers le propriétaire** du chien (46, même forme que le 37l sur les fiches adhérent et coach).
+ * Scheda di un cane per l'admin (GET /dog/detail/{id}), solo lettura: info, proprietario,
+ * note mediche, storico dei corsi e competenze acquisite.
  */
 @Component({
   selector: 'app-admin-chiens-fiche',
@@ -46,32 +34,31 @@ export class AdminChiensFiche {
 
   readonly dog = signal<AdminDogDetail | null>(null);
   readonly loading = signal(true);
-  /** Message d'erreur du chargement (404 introuvable) ; null si ok. */
+  /** Errore di caricamento (404); null se ok. */
   readonly loadError = signal<string | null>(null);
 
   private readonly today = new Date().toLocaleDateString('en-CA');
 
-  /** Historique trié le plus récent d'abord (la projection ne garantit pas l'ordre). */
+  /** Storico dal più recente (il backend non garantisce l'ordine). */
   readonly history = computed<AdminDogCourseHistoryItem[]>(() =>
     [...(this.dog()?.courseHistory ?? [])].sort((a, b) => b.date.localeCompare(a.date)),
   );
 
-  // ── Statistiques dérivées (stats-row de la maquette, toutes calculées depuis les données chargées) ──
-  /** Cours suivis : réservations CONFIRMED sur une séance passée (participation effective). */
+  // ── Statistiche ──
+  // Corsi seguiti: prenotazioni CONFIRMED su séance passate.
   readonly coursSuivis = computed(
     () =>
       this.history().filter(
         (h) => h.reservationStatus === 'CONFIRMED' && h.date < this.today,
       ).length,
   );
-  /** Séances à venir : réservations CONFIRMED sur une date future. */
+  /** Séance future con prenotazione CONFIRMED. */
   readonly aVenir = computed(
     () =>
       this.history().filter(
         (h) => h.reservationStatus === 'CONFIRMED' && h.date >= this.today,
       ).length,
   );
-  /** Compétences acquises (remplace les «commentaires coach» de la maquette, ADR-0005). */
   readonly competencesCount = computed(() => this.dog()?.acquiredSkills.length ?? 0);
 
   constructor() {
@@ -95,7 +82,7 @@ export class AdminChiensFiche {
     });
   }
 
-  // ── Helpers chien ──
+  // ── Helper cane ──
 
   dogInitial(): string {
     const d = this.dog();
@@ -124,24 +111,23 @@ export class AdminChiensFiche {
     return DOG_CATEGORY_CLASSES[dogCategory(this.dog()?.ageInMonths)];
   }
 
-  /** «Chiot (< 5 mois)» : libellé de la fiche, avec la tranche d'âge du palier (maquette 11b). */
+  /** "Chiot (< 5 mois)" */
   categoryLong(): string {
     const c = dogCategory(this.dog()?.ageInMonths);
     return `${DOG_CATEGORY_LABELS[c]} (${DOG_CATEGORY_RANGES[c]})`;
   }
 
-  /** «2025-12-15» → «15/12/2025» (recette dd/mm/yyyy partagée par la date de naissance et l'acquisition). */
+  /** "2025-12-15" → "15/12/2025" */
   private frDate(iso: string): string {
     return new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR');
   }
 
-  /** «2025-12-15» → «15/12/2025» (format de la maquette). */
   birthDate(): string {
     const iso = this.dog()?.dateOfBirth;
     return iso ? this.frDate(iso) : '—';
   }
 
-  /** «Née le …» / «Né le …» selon le sexe (accord). */
+  /** "Née le" o "Né le" in base al sesso. */
   bornLabel(): string {
     const born = this.dog()?.sex === 'FEMALE' ? 'Née' : 'Né';
     return `${born} le ${this.birthDate()}`;
@@ -157,18 +143,13 @@ export class AdminChiensFiche {
     return o ? `${o.firstName.charAt(0)}${o.lastName.charAt(0)}`.toUpperCase() : '';
   }
 
-  /**
-   * Query params pour ouvrir la messagerie admin **en composition** vers le propriétaire du chien (46,
-   * même forme que le 37l) : sans eux le lien tombait sur une messagerie vide et l'admin devait repêcher
-   * le destinataire dans la rubrique. `owner.id` est l'id d'un `Member`, donc bien le `recipientId`
-   * qu'attend `POST /messages` ; `name` n'est que l'étiquette affichée.
-   */
+  /** Query params per aprire la messaggistica admin verso il proprietario (compose = id, name = nome). */
   messageQuery(): Record<string, string> {
     const o = this.dog()?.owner;
     return o ? { compose: String(o.id), name: this.ownerName() } : {};
   }
 
-  // ── Helpers historique ──
+  // ── Helper storico ──
 
   rowDate(item: AdminDogCourseHistoryItem): string {
     return formatWeekdayShort(item.date);
@@ -182,7 +163,7 @@ export class AdminChiensFiche {
     return `${item.coach.firstName} ${item.coach.lastName}`;
   }
 
-  /** Badge principal : statut de la RÉSERVATION (participation vs disdetta), jamais fusionné à la séance. */
+  /** Badge principale: stato della prenotazione (presente o annullata). */
   reservationLabel(item: AdminDogCourseHistoryItem): string {
     return item.reservationStatus === 'CANCELLED' ? 'Annulé' : 'Présent';
   }
@@ -191,12 +172,11 @@ export class AdminChiensFiche {
     return item.reservationStatus === 'CANCELLED' ? 'sb-cancelled' : 'sb-present';
   }
 
-  /** Ligne atténuée pour une disdetta : le refus visuel doit accompagner le badge. */
   rowCancelled(item: AdminDogCourseHistoryItem): boolean {
     return item.reservationStatus === 'CANCELLED';
   }
 
-  /** Info secondaire : statut de la SÉANCE (à venir / terminée / annulée). */
+  /** Informazione secondaria: stato della séance. */
   seanceLabel(item: AdminDogCourseHistoryItem): string {
     switch (item.courseStatus) {
       case 'COMPLETED':
@@ -208,7 +188,6 @@ export class AdminChiensFiche {
     }
   }
 
-  /** «2026-03-15» → «15/03/2026» pour la date d'acquisition d'une compétence. */
   acquisitionDate(iso: string): string {
     return this.frDate(iso);
   }

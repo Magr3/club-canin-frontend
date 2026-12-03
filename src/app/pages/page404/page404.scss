@@ -1,11 +1,7 @@
-/* Page 404. Elle était restée au template d'échafaudage d'Angular (« page404 works! »), sans style ni
-   mise en page : la moindre URL mal tapée l'affichait telle quelle.
-
-   Elle est montée hors de tout layout (la route '**' est de premier niveau, et elle doit le rester : la
-   glisser dans les enfants de PublicLayout ferait avaler par le joker les URL des espaces authentifiés,
-   qui se résolvent par backtracking entre les blocs `path: ''` — cf. le commentaire d'app.routes.ts).
-   Elle porte donc sa propre mise en page, mais avec les tokens de la charte globale (styles.scss), pas
-   une palette à elle. */
+/*
+ * Pagina 404. La rotta '**' è al primo livello e deve restarci:
+ * dentro PublicLayout catturerebbe anche gli URL delle aree private.
+ */
 
 .notfound {
   min-height: 100vh;
@@ -56,7 +52,7 @@
   margin-bottom: 28px;
 }
 
-/* Mêmes formes que les boutons du reste du site : pastille r50, ambre pour l'action principale. */
+/* Stessi bottoni del resto del sito. */
 .btn-amber {
   display: inline-flex;
   align-items: center;

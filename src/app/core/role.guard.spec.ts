@@ -5,7 +5,7 @@ import { Observable, firstValueFrom, isObservable, of, throwError } from 'rxjs';
 import { roleGuard } from './role.guard';
 import { AuthService } from './auth.service';
 
-/** Exécute le guard dans un contexte d'injection et normalise le résultat en Promise. */
+/** Esegue il guard nel contesto di injection e restituisce una Promise. */
 function run(guard: CanActivateFn, url = '/coach/dashboard'): Promise<boolean | UrlTree> {
   const result = TestBed.runInInjectionContext(() =>
     guard({} as never, { url } as never),
@@ -57,11 +57,7 @@ describe('roleGuard', () => {
     );
   });
 
-  // Canary de confinement (ex anti-loop de 21a). Depuis 37a l'admin a son aire /admin/*, donc il n'est
-  // plus superuser : il est renvoyé vers /admin/dashboard depuis l'aire membre comme depuis l'aire
-  // coach. Ces deux tests verrouillent le confinement — si quelqu'un le rétablit en superuser, ils
-  // échouent bruyamment. La cible /admin/dashboard reste joignable (roleGuard('ADMIN') ci-dessus) :
-  // pas de rebond.
+  // L'admin ha la sua area /admin: se prova ad andare nell'area socio o coach viene rimandato a /admin/dashboard.
   it('renvoie un admin de l’aire membre vers /admin/dashboard (roleGuard USER)', async () => {
     const router = setup({ isLoggedIn: () => true, ensureRole: () => of('ADMIN') } as never);
     const result = await run(roleGuard('USER'), '/dashboard');
@@ -84,14 +80,9 @@ describe('roleGuard', () => {
 });
 
 /**
- * **Le défaut du ticket 51.** Le scénario n'est pas exotique : c'est celui d'une soutenance — connexion le
- * soir, démonstration le matin. Le token (24 h) survit dans `localStorage`, le rôle non (il ne vit qu'en
- * mémoire), donc `authGuard` laisse passer sur la seule présence du token et `ensureRole()` part chercher
- * /profile/me, qui répond **401**.
- *
- * Sans `catchError`, l'observable du guard n'émettait pas : il **échouait**. Le routeur recevait une
- * NavigationError et s'arrêtait là — écran **blanc**, URL retombée sur `/`, un `HttpErrorResponse` dans la
- * seule console (constaté à l'exécution, backend réel + token invalide, avant le correctif).
+ * Sessione scaduta: il token (24h) è ancora nel localStorage ma il ruolo no (è solo in memoria).
+ * authGuard lascia passare, ensureRole() chiama /profile/me e riceve 401.
+ * Prima l'errore non veniva gestito e la navigazione restava bloccata.
  */
 describe('roleGuard — session expirée', () => {
   function setupFailing(status: number) {
@@ -113,18 +104,14 @@ describe('roleGuard — session expirée', () => {
     expect(router.serializeUrl(result as UrlTree)).toBe('/connexion?returnUrl=%2Fmes-reservations');
   });
 
-  /** Ce token-là ne vaut plus rien : le garder, c'est représenter le même mur à la navigation suivante. */
+  /** Con un 401 il token non vale più: lo cancello. */
   it('ferme la session sur 401', async () => {
     const { logout } = setupFailing(401);
     await run(roleGuard('USER'), '/mes-reservations');
     expect(logout).toHaveBeenCalled();
   });
 
-  /**
-   * Le pendant : injoignable n'est pas invalide. Un backend éteint ou une coupure réseau ne doit pas
-   * effacer une session parfaitement valide — on redirige (sans rôle établi, aucune aire privée n'est
-   * autorisable) mais on ne déconnecte pas.
-   */
+  /** Se il server non risponde (0 o 5xx) non faccio logout: il token potrebbe essere ancora valido. */
   it('redirige sans déconnecter quand le serveur est injoignable (0 / 5xx)', async () => {
     const { router, logout } = setupFailing(0);
     const result = await run(roleGuard('USER'), '/mes-chiens');

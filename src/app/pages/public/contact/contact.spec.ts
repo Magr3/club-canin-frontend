@@ -19,11 +19,7 @@ describe('Contact', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  /**
-   * B4 : le formulaire validait, n'envoyait rien (`// TODO: inviare al backend`) et annonçait quand même
-   * « Votre message a bien été envoyé ! ». Il n'existe aucun endpoint de contact : la promesse est
-   * retirée, pas habillée.
-   */
+  /** Nessun form di contatto: non c'è un endpoint per inviarlo. */
   it('ne présente aucun formulaire qui ferait croire à un envoi', () => {
     expect(html().querySelector('form')).toBeNull();
     expect(html().querySelectorAll('input').length).toBe(0);
@@ -32,10 +28,10 @@ describe('Contact', () => {
     expect(html().textContent).not.toContain('a bien été envoyé');
   });
 
-  /** À la place, les deux canaux qui existent vraiment : l'adresse publique et la messagerie interne. */
+  /** Al suo posto: l'email del club e la messaggistica interna. */
   it('propose les canaux réels : le mailto public et la messagerie de l’espace adhérent', () => {
     const mailto = html().querySelector('a[href^="mailto:"]');
-    // La même adresse que le pied de page et que les coordonnées — aucune adresse inventée pour l'occasion.
+    // Stessa email del footer.
     expect(mailto?.getAttribute('href')).toBe('mailto:contact@clubcanin.fr');
 
     const espace = Array.from(html().querySelectorAll('a')).find(
@@ -45,10 +41,7 @@ describe('Contact', () => {
     expect(html().textContent).toContain('messagerie interne');
   });
 
-  /**
-   * B7 : deux pastilles Facebook/Instagram en `href="#"` (aucun compte derrière) et un cadre
-   * « Carte interactive » qui n'a jamais contenu de carte.
-   */
+  /** Nessun link vuoto (social) e nessun riquadro mappa vuoto. */
   it('ne garde aucun lien mort ni placeholder de carte', () => {
     const deadLinks = Array.from(html().querySelectorAll('a')).filter(
       (a) => a.getAttribute('href') === '#',

@@ -7,7 +7,7 @@ import { environment } from '../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/** Profil conforme au Contrat API 17 (ProfileResponse : `role`, jamais `status`/`memberStatus`). */
+/** Profilo di GET /profile/me per un coach. */
 const profile = (overrides: Partial<ProfileResponse> = {}): ProfileResponse => ({
   id: 9,
   firstName: 'Marie',
@@ -39,7 +39,7 @@ describe('CoachProfil', () => {
 
   afterEach(() => httpMock.verify());
 
-  /** Répond à l'appel d'init GET /profile/me et déclenche le rendu. */
+  /** Risponde alla GET /profile/me iniziale e aggiorna la vista. */
   function flushMe(p: ProfileResponse): void {
     httpMock.expectOne(`${api}/profile/me`).flush(p);
     fixture.detectChanges();
@@ -71,8 +71,7 @@ describe('CoachProfil', () => {
   });
 
   it('coach INACTIVE côté BE : aucun bandeau de lecture seule, formulaire éditable', () => {
-    // ProfileResponse n'expose pas le statut : le coach n'a pas de cas « SUSPENDED » (asymétrie
-    // assumée vs profil membre 13b). Le form est toujours actif et le bouton d'enregistrement présent.
+    // Il coach non può essere sospeso: il form è sempre attivo.
     fixture.detectChanges();
     flushMe(profile());
 
@@ -94,7 +93,7 @@ describe('CoachProfil', () => {
 
     const put = httpMock.expectOne(`${api}/profile/me`);
     expect(put.request.method).toBe('PUT');
-    // Le form n'envoie QUE firstName/lastName/phoneNumber/photo.
+    // Il form manda solo firstName/lastName/phoneNumber/photo.
     expect(Object.keys(put.request.body).sort()).toEqual(['firstName', 'lastName', 'phoneNumber', 'photo']);
     expect(put.request.body).toEqual({
       firstName: 'Jeanne',
@@ -104,9 +103,8 @@ describe('CoachProfil', () => {
     });
     put.flush(null, { status: 204, statusText: 'No Content' });
 
-    // Ré-GET après le PUT pour rafraîchir l'affichage — et, depuis le ticket 50, un second sur le
-    // même endpoint pour ré-alimenter le cache d'AuthService que lit la sidebar (49/A10) : sans lui
-    // le nom d'AVANT survivait sur tout écran authentifié. Deux appels, une seule source : le serveur.
+    // Dopo il PUT due GET: una per la pagina e una per aggiornare il profilo in AuthService
+    // (altrimenti la sidebar mostrerebbe il nome vecchio).
     const reGets = httpMock.match(`${api}/profile/me`);
     expect(reGets.length).toBe(2);
     reGets.forEach((r) => r.flush(profile({ firstName: 'Jeanne', lastName: 'Bernard' })));

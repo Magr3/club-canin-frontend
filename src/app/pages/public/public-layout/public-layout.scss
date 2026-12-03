@@ -33,7 +33,7 @@
 }
 .nav-mark svg { width: 18px; height: 18px; }
 
-/* Wrapper con display:contents → scompare dal layout desktop */
+/* display: contents -> su desktop il wrapper non esiste nel layout */
 .nav-menu { display: contents; }
 
 .nav-center { display: flex; gap: 36px; }
@@ -75,7 +75,7 @@
   padding: 8px;
 }
 
-/* ===== Mobile nav (drawer) ===== */
+/* ===== Menu mobile ===== */
 @media (max-width: 1024px) {
   .nav-menu {
     display: none;

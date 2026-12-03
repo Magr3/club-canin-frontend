@@ -15,8 +15,7 @@
         <button type="button" class="btn-primary" (click)="openAction('reactivate')">Réactiver</button>
       }
       @if (canDeactivate()) {
-        <!-- Anticipation du 409 : désactivation impossible tant qu'il reste des séances à venir. Le bouton est
-             désactivé (avec explication) plutôt que de laisser l'admin subir le refus (voir fiche.ts). -->
+        <!-- Se il coach ha séance future il server risponde 409: disattivo il bottone e spiego il perché. -->
         <button
           type="button"
           class="btn-warning"

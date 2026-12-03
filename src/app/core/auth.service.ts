@@ -15,7 +15,7 @@ export type RegisterPayload = {
 
 type LoginResponse = { token: string };
 
-/** Profilo del chiamante da GET /profile/me (qualunque AppUser), con il `role` derivato. Mai la password. */
+/** Profilo dell'utente loggato (GET /profile/me), con il ruolo. */
 export type Profile = {
   id: number;
   firstName: string;
@@ -36,14 +36,11 @@ export class AuthService {
   private readonly token = signal<string | null>(localStorage.getItem(TOKEN_KEY));
   readonly isLoggedIn = computed(() => this.token() !== null);
 
-  // Ruolo del chiamante, unica fonte per guard e redirect (21a). Non è persistito: dopo un hard-reload
-  // resta null finché ensureRole() non lo ri-recupera da /profile/me. Vive solo in memoria.
+  // Il ruolo è solo in memoria: dopo un refresh della pagina è null finché ensureRole() non lo ricarica.
   private readonly _role = signal<Role | null>(null);
   readonly role = this._role.asReadonly();
 
-  // Profilo del chiamante, memorizzato allo stesso titolo del ruolo e dalla stessa risposta: /profile/me
-  // le porta entrambe, non ha senso richiamarla per il nome. Serve ai tre gusci d'area, che mostravano
-  // un'etichetta fissa («Mon espace») al posto di chi è connesso. Come il ruolo, vive solo in memoria.
+  // Anche il profilo è in memoria: serve ai layout per mostrare il nome dell'utente.
   private readonly _profile = signal<Profile | null>(null);
   readonly profile = this._profile.asReadonly();
 
@@ -55,10 +52,7 @@ export class AuthService {
     return this.http.post<void>(`${this.api}/api/auth/register`, payload);
   }
 
-  /**
-   * Autentica e, a token ottenuto, recupera il profilo (con il `role`) da /profile/me. Emette il
-   * profilo così che chi chiama (connexion) possa fare il redirect differenziato per ruolo.
-   */
+  /** Login, poi carica il profilo per sapere il ruolo e fare il redirect giusto. */
   login(email: string, password: string): Observable<Profile> {
     return this.http.post<LoginResponse>(`${this.api}/api/auth/login`, { email, password }).pipe(
       tap((res) => this.setToken(res.token)),
@@ -73,7 +67,6 @@ export class AuthService {
     localStorage.removeItem(TOKEN_KEY);
   }
 
-  /** Recupera il profilo del chiamante e memorizza `role` e profilo. */
   loadProfile(): Observable<Profile> {
     return this.http.get<Profile>(`${this.api}/profile/me`).pipe(
       tap((profile) => {
@@ -83,10 +76,7 @@ export class AuthService {
     );
   }
 
-  /**
-   * Profilo corrente, garantito. Stessa logica di `ensureRole` — già noto lo restituisce subito, loggato
-   * ma ignoto (hard-reload) lo recupera, non loggato è null — perché è la stessa risposta a portare i due.
-   */
+  /** Restituisce il profilo: subito se è già in memoria, altrimenti lo ricarica (null se non loggato). */
   ensureProfile(): Observable<Profile | null> {
     const known = this._profile();
     if (known !== null) {
@@ -98,10 +88,7 @@ export class AuthService {
     return this.loadProfile();
   }
 
-  /**
-   * Ruolo corrente, garantito. Se già noto lo restituisce subito; se loggato ma ignoto (hard-reload)
-   * lo recupera da /profile/me; se non loggato è null. Usato dal roleGuard.
-   */
+  /** Restituisce il ruolo: subito se è già in memoria, altrimenti lo ricarica (null se non loggato). Usato da roleGuard. */
   ensureRole(): Observable<Role | null> {
     const known = this._role();
     if (known !== null) {

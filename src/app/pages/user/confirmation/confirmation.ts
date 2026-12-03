@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { formatAge } from '../../../core/dog-age';
 import { formatDate, formatTime } from '../../../core/course-format';
 
-/** Données transmises par la page de réservation via l'état de navigation (history.state). */
+/** Dati passati dalla pagina di prenotazione tramite lo state del router (history.state). */
 type ConfirmationState = {
   reservation: Reservation;
   item: CatalogueItem;
@@ -11,10 +11,8 @@ type ConfirmationState = {
 };
 
 /**
- * Page de confirmation affichée après une réservation réussie (201).
- * Les données proviennent de l'état de navigation (aucun appel réseau) : réservation créée,
- * séance (coach, type) et chien complet. En accès direct/rechargement l'état est absent → on
- * renvoie vers le catalogue. Langage visuel repris de Maquette/user/confirmation.html.
+ * Pagina di conferma dopo una prenotazione riuscita. I dati arrivano dallo state del router, nessuna chiamata HTTP.
+ * Se si ricarica la pagina lo state non c'è più e si torna al catalogo.
  */
 @Component({
   selector: 'app-confirmation',
@@ -40,9 +38,9 @@ export class Confirmation {
     this.dog.set(state.dog ?? null);
   }
 
-  // ── Helpers d'affichage ──
+  // ── Helper ──
 
-  /** Référence lisible construite sur la clé composite (courseId, dogId). */
+  /** Riferimento costruito dalla chiave (courseId, dogId). */
   reference(): string {
     const key = this.reservation()?.id;
     return key ? `#RES-${key.courseId}-${key.dogId}` : '';
@@ -70,7 +68,7 @@ export class Confirmation {
   readonly formatTime = formatTime;
   readonly formatDate = formatDate;
 
-  /** Génère et télécharge un fichier .ics pour la séance réservée. */
+  /** Crea e scarica un file .ics per aggiungere la séance al calendario. */
   addToCalendar(): void {
     const course = this.item();
     const res = this.reservation();

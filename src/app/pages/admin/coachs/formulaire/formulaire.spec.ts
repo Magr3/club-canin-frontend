@@ -89,8 +89,7 @@ describe('AdminCoachsFormulaire', () => {
     component.submit();
 
     const req = httpMock.expectOne(`${api}/coach`);
-    // Ce qui compte pour le contrat (ticket 42) est le payload SÉRIALISÉ : `phoneNumber: undefined` disparaît
-    // au JSON.stringify, la clé n'atteint jamais le serveur. On teste donc la forme sur le fil.
+    // Controllo il JSON vero inviato: phoneNumber undefined sparisce con JSON.stringify.
     expect(JSON.parse(JSON.stringify(req.request.body))).toEqual({
       firstName: 'Paul',
       lastName: 'Durand',

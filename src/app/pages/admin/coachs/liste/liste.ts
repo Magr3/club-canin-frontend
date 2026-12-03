@@ -7,21 +7,10 @@ import {
   coachInitials,
 } from '../../../../core/coach-format';
 
-/** Filtre de la barre : «Tous» ou l'un des deux états réels (`CoachStatus`, jamais «En attente»). */
+/** Filtro: tutti o uno dei due stati. */
 type StatusFilter = 'tous' | CoachStatus;
 
-/**
- * Liste des coachs pour l'admin (maquette 06_coachs_liste), en lecture seule (37e). Rend les coachs de
- * GET /coach/list, avec le statut réel (`CoachStatus = ACTIVE / INACTIVE`, badge «Actif»/«Inactif»).
- *
- * Reinterpretazione VINCOLANTE (37e) : les «Spécialités» (le domaine ne modèle pas de relation Coach↔Skill)
- * et les statistiques («87 séances animées», «245 chiens suivis», «156 commentaires» — aucun endpoint
- * agrégé, aucune entité « commentaire ») de la maquette 06 sont **omises** : pas d'UI sans donnée derrière.
- *
- * «Ajouter» et «Modifier» ouvrent le formulaire (`/admin/coachs/nouveau`, `/:id/modifier`) ; la
- * désactivation (Retirer) et la suppression, dont l'issue dépend du planning (409 si séances à venir / FK),
- * se font depuis la fiche, où ce contexte est visible — pas d'ici (la liste n'a pas la donnée qui décide).
- */
+/** Lista coach per l'admin (GET /coach/list), con ricerca su nome/email e filtro per stato. */
 @Component({
   selector: 'app-admin-coachs-liste',
   imports: [RouterLink],
@@ -38,7 +27,7 @@ export class AdminCoachsListe {
   readonly filter = signal<StatusFilter>('tous');
   readonly search = signal('');
 
-  /** Coachs filtrés par le pill de statut et par la recherche (nom + email). */
+  /** Coach filtrati per stato e ricerca. */
   readonly filtered = computed<AdminCoachItem[]>(() => {
     const f = this.filter();
     const q = this.search().trim().toLowerCase();
@@ -81,13 +70,13 @@ export class AdminCoachsListe {
     this.search.set(value);
   }
 
-  // ── Helpers d'affichage ──
+  // ── Helper ──
 
   initials(coach: AdminCoachItem): string {
     return coachInitials(coach.firstName, coach.lastName);
   }
 
-  /** Variante couleur de l'avatar, cyclée sur 5 teintes comme la maquette (ua-1…ua-5). */
+  /** Colore dell'avatar, a rotazione su 5 colori. */
   avatarClass(index: number): string {
     return `ua-${(index % 5) + 1}`;
   }

@@ -15,7 +15,7 @@ import {
   UpdateMemberPayload,
 } from '../../../../core/member.service';
 
-/** Le mot de passe et sa confirmation doivent coïncider (validation croisée au niveau du groupe). */
+/** Password e conferma devono essere uguali. */
 function passwordMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
   const confirm = group.get('passwordConfirm')?.value;
@@ -23,22 +23,8 @@ function passwordMatch(group: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * Formulaire adhérent pour l'admin (maquette 03_adherent_formulaire), en création
- * (`/admin/adherents/nouveau`) et en modification anagrafica (`/admin/adherents/:id/modifier`). Consomme
- * le contrat 37d : `POST /member` (201) et `PUT /member/{id}` (200, `MemberUpdateResult`).
- *
- * Reinterpretazione della maquette (VINCOLANTE, 37d) : i due select problematici della maquette sono
- * riletti sull'API reale.
- * - **Ruolo** : `POST /member` crea **solo** un propriétaire. Un coach è un altro endpoint (37e), un
- *   admin non è creabile via API. ⇒ ruolo **fisso Propriétaire**, nessun select.
- * - **Statut** : l'enum reale è `ACTIVE / SUSPENDED / BANNED` (mai «En attente»/«Inactif»). In creazione
- *   il socio nasce `ACTIVE` : nessun select, lo stato è implicito. La **sanzione** (suspension/ban) vive
- *   sulla fiche (azione con conseguenze e conferma-con-conteggio), non in questo form.
- *
- * En modification, l'email est en lecture seule (le serveur la préserve) et le mot de passe n'est pas
- * modifiable ici (self-service du socio, ou reset — hors scope) : les champs de mot de passe disparaissent.
- * Le `memberStatus` est renvoyé **inchangé** (chargé depuis la fiche) — modifier l'anagrafica ne doit
- * jamais sanctionner par inadvertance.
+ * Form socio per l'admin: creazione (/admin/adherents/nouveau) e modifica (/admin/adherents/:id/modifier).
+ * POST /member o PUT /member/{id}. Lo stato del socio non si cambia da qui ma dalla scheda.
  */
 @Component({
   selector: 'app-admin-adherents-formulaire',
@@ -52,7 +38,7 @@ export class AdminAdherentsFormulaire {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  /** Id de l'adhérent en édition, ou `null` en création. Pilote le titre, le PUT vs POST et les champs. */
+  /** Id del socio in modifica, null in creazione. */
   readonly editId = signal<number | null>(null);
   readonly isEdit = computed(() => this.editId() !== null);
 
@@ -60,16 +46,10 @@ export class AdminAdherentsFormulaire {
   readonly submitting = signal(false);
   readonly error = signal<string | null>(null);
 
-  /**
-   * Formulaire bloqué : l'adhérent ciblé en édition est introuvable (404). On n'affiche alors que le
-   * message, pas le formulaire (rien à modifier).
-   */
+  /** Socio non trovato (404): mostro solo il messaggio, non il form. */
   readonly blocked = signal(false);
 
-  /**
-   * `memberStatus` de l'adhérent chargé en édition. Renvoyé inchangé au PUT : une modification anagrafica
-   * ne doit pas changer l'état. `null` en création (le serveur force `ACTIVE`).
-   */
+  /** Stato del socio caricato: lo rimando uguale nel PUT, la modifica dei dati non cambia lo stato. */
   private loadedStatus: MemberStatus | null = null;
 
   readonly form = this.fb.nonNullable.group(
@@ -90,9 +70,9 @@ export class AdminAdherentsFormulaire {
       return;
     }
 
-    // ── Mode édition ──
+    // ── Modifica ──
     this.editId.set(Number(idParam));
-    // L'email est préservée par le serveur : lecture seule. Le mot de passe ne se change pas ici.
+    // Email e password non si cambiano da qui.
     this.form.controls.email.disable();
     this.form.controls.password.disable();
     this.form.controls.passwordConfirm.disable();
@@ -139,7 +119,7 @@ export class AdminAdherentsFormulaire {
       firstName: raw.firstName,
       lastName: raw.lastName,
       email: raw.email,
-      // Téléphone facultatif : on n'envoie pas une chaîne vide.
+      // Telefono facoltativo: non mando una stringa vuota.
       phoneNumber: raw.phoneNumber || undefined,
       password: raw.password,
     };
@@ -148,9 +128,7 @@ export class AdminAdherentsFormulaire {
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
         this.error.set(
-          // Le serveur nomme la cause (409 + {message}, ticket 50) : on la lit au lieu de la deviner.
-          // Le texte codé en dur disait « par un autre ADHÉRENT », alors que l'unicité porte sur TOUS
-          // les AppUser — une collision venant d'un coach envoyait chercher là où elle n'est pas.
+          // 409: mostro il messaggio del server (l'email può essere di un coach o di un admin, non per forza di un socio).
           err.status === 409
             ? (apiErrorMessage(err.error) ?? 'Cette adresse email est déjà utilisée par un autre compte.')
             : "La création a échoué. Vérifiez les informations et réessayez.",
@@ -166,7 +144,7 @@ export class AdminAdherentsFormulaire {
       firstName: raw.firstName,
       lastName: raw.lastName,
       phoneNumber: raw.phoneNumber || null,
-      // Statut renvoyé inchangé : l'édition anagrafica ne sanctionne pas.
+      // Stato invariato.
       memberStatus: this.loadedStatus as MemberStatus,
     };
     this.memberService.updateMember(payload).subscribe({

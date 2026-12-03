@@ -16,7 +16,7 @@ describe('Inscription', () => {
     await TestBed.configureTestingModule({
       imports: [Inscription],
       providers: [
-        // Rotta stub : la redirection post-inscription vers /connexion doit se résoudre.
+        // Rotta finta per il redirect verso /connexion.
         provideRouter([{ path: 'connexion', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -50,12 +50,7 @@ describe('Inscription', () => {
     });
   }
 
-  /**
-   * B5, le plus grave des sept liens morts : la case `requiredTrue` « J'accepte les conditions
-   * d'utilisation et la politique de confidentialité » **barrait l'inscription** tant qu'on n'acceptait
-   * pas deux documents qui n'existent pas — leurs deux liens étaient des `href="#"` neutralisés par
-   * `preventDefault()`. Un consentement à un texte introuvable n'est pas une garantie, c'est un obstacle.
-   */
+  /** La checkbox delle condizioni d'uso è stata tolta: i link portavano a documenti che non esistono. */
   it("n'exige plus d'accepter des documents qui n'existent pas", () => {
     expect(html().textContent).not.toContain("conditions d'utilisation");
     expect(html().textContent).not.toContain('politique de confidentialité');
@@ -65,13 +60,7 @@ describe('Inscription', () => {
     expect(component.form.contains('terms')).toBe(false);
   });
 
-  /**
-   * **Le défaut du ticket 51**, même famille que B5 ci-dessus. Trois des quatre avantages promis n'avaient
-   * aucune surface derrière eux : le domaine ne connaît ni **notification** ni **document**, et la
-   * progression du chien — les `AcquiredSkill` — n'est lisible que par le moniteur et l'admin, jamais par
-   * le propriétaire. Cette dernière est la plus dangereuse : elle sonne vraie, donc personne ne la
-   * soupçonne. Les quatre lignes désormais affichées se démontrent chacune dans l'aire membre.
-   */
+  /** La pagina promette solo funzionalità che esistono. */
   it('ne promet que des fonctionnalités qui existent', () => {
     const text = html().textContent ?? '';
     expect(text).not.toContain('rappels automatiques');

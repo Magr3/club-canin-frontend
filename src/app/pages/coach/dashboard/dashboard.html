@@ -11,7 +11,7 @@
       <button type="button" class="link-retry" (click)="load()">Réessayer</button>
     </div>
   } @else {
-    <!-- ── Résumé de la semaine ── -->
+    <!-- ── Riepilogo settimana ── -->
     <div class="section-label">Cette semaine</div>
     <div class="stats-row">
       <div class="stat">
@@ -28,7 +28,7 @@
       </div>
     </div>
 
-    <!-- ── Prochaine séance ── -->
+    <!-- ── Prossima séance ── -->
     <div class="section-label">Prochaine séance</div>
     @if (nextSession(); as next) {
       <div class="next-session">
@@ -65,7 +65,7 @@
       </div>
     }
 
-    <!-- ── Planning : les séances à venir ── -->
+    <!-- ── Séance future ── -->
     @if (hasUpcoming()) {
       <div class="card mt-24">
         <div class="card-header">

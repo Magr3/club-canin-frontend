@@ -93,7 +93,7 @@
   color: var(--text-body);
 }
 
-/* ── En-tête de la séance ── */
+/* ── Intestazione ── */
 .session-header {
   background: var(--white);
   border-radius: 16px;
@@ -159,7 +159,7 @@
   margin-bottom: 16px;
 }
 
-/* ── Cartes participant ── */
+/* ── Card partecipante ── */
 .participants-list {
   display: flex;
   flex-direction: column;
@@ -252,7 +252,7 @@
   flex-shrink: 0;
 }
 
-/* ── Compétences ── */
+/* ── Competenze ── */
 .pc-skills,
 .pc-validate {
   margin-top: 16px;
@@ -272,8 +272,7 @@
   color: var(--text-muted);
   font-style: italic;
 }
-/* Catalogue indisponible : ton d'erreur, pas le gris « rien à signaler » de .pc-skills-empty —
-   c'est justement la confusion entre les deux qui faisait afficher « toutes acquises » à tort. */
+/* Catalogo non disponibile: stile di errore, diverso da "nessuna competenza". */
 .pc-skills-error {
   font-size: 13px;
   color: var(--red-dark);

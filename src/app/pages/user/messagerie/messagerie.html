@@ -3,7 +3,7 @@
 </div>
 
 <div class="messaging-layout">
-  <!-- ── Panneau gauche : conversations / répertoire ── -->
+  <!-- ── Sinistra: conversazioni / rubrica ── -->
   <div class="conv-panel">
     @if (!rubricaOpen()) {
       <div class="conv-header">
@@ -54,7 +54,7 @@
         }
       </div>
     } @else {
-      <!-- Répertoire « Nouvelle conversation » -->
+      <!-- Rubrica "Nouvelle conversation" -->
       <div class="conv-header">
         <div class="conv-header-row">
           <button type="button" class="btn-back" (click)="closeRubrica()">‹ Retour</button>
@@ -89,7 +89,7 @@
     }
   </div>
 
-  <!-- ── Panneau droit : fil / composition / vide ── -->
+  <!-- ── Destra: conversazione / nuovo messaggio / vuoto ── -->
   <div class="detail-panel">
     @if (mode() === 'empty') {
       <div class="detail-placeholder">
@@ -128,7 +128,7 @@
         <div class="detail-avatar" [class]="composeAvatarClass(target.role)">{{ initials(target.displayName) }}</div>
         <div class="detail-info">
           <div class="detail-name">{{ target.displayName }}</div>
-          <!-- Rôle affiché seulement s'il est connu (répertoire) ; sur un deep-link il ne l'est pas. -->
+          <!-- Il ruolo si mostra solo se è noto (dalla rubrica, non da un link diretto). -->
           @if (target.role; as role) {
             <div class="detail-role">{{ roleLabel(role) }}</div>
           }
@@ -143,7 +143,7 @@
       </div>
     }
 
-    <!-- Barre de saisie unique, partagée par les modes fil et composition (send() distingue). -->
+    <!-- Un solo campo di testo per conversazione e nuovo messaggio (send() distingue i casi). -->
     @if (showInput()) {
       @if (sendError()) {
         <div class="alert-error input-error">{{ sendError() }}</div>

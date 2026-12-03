@@ -105,9 +105,10 @@
         </button>
       </div>
 
-      <!-- Danger-zone RGPD (maquette 10). L'admin responsable est inamovible (DELETE /user/{id} → 409) :
-           /admin/profil est admin-only (roleGuard), donc l'occupant est toujours le responsable. Le bouton
-           est statiquement désactivé avec une note — on ne montre pas une action que l'API refuse toujours. -->
+      <!--
+        Zona RGPD: l'admin principale non può cancellare il suo account (il server risponde 409),
+        quindi il bottone è sempre disattivato.
+      -->
       <div class="danger-zone">
         <div class="danger-text">
           <h4>Supprimer mon compte</h4>

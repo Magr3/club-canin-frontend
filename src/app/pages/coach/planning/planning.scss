@@ -173,9 +173,7 @@
   }
 }
 
-/* ===== Badge d'état de séance (mêmes valeurs que la liste des séances admin : même charte) =====
-   Rendu uniquement pour les séances non-OPEN : une séance ANNULÉE se présentait sinon comme une séance
-   normale « 0/4 inscrits », indiscernable d'une séance simplement vide. */
+/* ===== Badge stato séance (solo se non è OPEN) ===== */
 .badge {
   display: inline-block;
   margin-left: 8px;

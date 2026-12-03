@@ -70,7 +70,7 @@ describe('AdminCoachsListe', () => {
     fixture.detectChanges();
     flush([coach()]);
 
-    // Reinterpretazione 37e : ni «Spécialités», ni «Séances animées», ni «Commentaires».
+    // Questi blocchi del mockup non esistono nel modello.
     expect(text()).not.toContain('Spécialités');
     expect(text()).not.toContain('Séances animées');
     expect(text()).not.toContain('Commentaires');
@@ -130,8 +130,7 @@ describe('AdminCoachsListe', () => {
     flush([coach({ id: 42 })]);
 
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('a.action-btn');
-    // Deux actions seulement : Voir → fiche, Modifier → formulaire. Pas de « Retirer » ni « Supprimer » : la
-    // désactivation (409 si séances à venir) et la suppression (409 FK) se décident depuis la fiche.
+    // Solo due azioni: Voir e Modifier. Disattivare ed eliminare si fa dalla scheda.
     expect(links.length).toBe(2);
     expect(links[1].getAttribute('href')).toBe('/admin/coachs/42/modifier');
     expect(text()).not.toContain('Retirer');

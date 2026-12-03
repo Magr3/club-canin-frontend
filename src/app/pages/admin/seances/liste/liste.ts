@@ -18,10 +18,10 @@ import {
   variantOf,
 } from '../../../../core/course-format';
 
-/** I quattro filtri della barra (maq 04) : «Toutes / À venir / Passées / Complètes». */
+/** Filtri: Toutes / À venir / Passées / Complètes. */
 type SeanceFilter = 'toutes' | 'avenir' | 'passees' | 'completes';
 
-/** Una card «Types de cours» : il type + il conteggio séance derivato client-side dalla lista. */
+/** Card "Types de cours": il tipo + quante séance ha. */
 type TypeCard = {
   type: AdminCourseTypeItem;
   variant: string;
@@ -30,15 +30,8 @@ type TypeCard = {
 };
 
 /**
- * Lista delle séance dell'admin (maquette 04_cours_seances_liste). Vista di gestione con storico :
- * rende séance passate e future da GET /course/list, con le card «Types de cours» in cima
- * (GET /course-type/list). Il conteggio séance per type è derivato client-side dalla lista già
- * scaricata (un reduce), non da un campo backend : è un numero derivabile, evitiamo una seconda
- * sorgente per lo stesso valore (⚠️ vale finché la lista non è paginata).
- *
- * Filtri client-side : «À venir/Passées» per confronto di `date` con oggi, «Complètes» per occupazione
- * piena, più una ricerca su type e coach. Il badge di stato riflette il campo reale `courseStatus`.
- * «Nouveau type de cours» è fuori scope (CRUD referenziale = D5, manca la maquette) : reso disattivato.
+ * Lista séance per l'admin (passate e future) con in alto le card dei tipi di corso.
+ * Il numero di séance per tipo lo calcolo dalla lista già scaricata.
  */
 @Component({
   selector: 'app-admin-seances-liste',
@@ -57,19 +50,17 @@ export class AdminSeancesListe {
   readonly filter = signal<SeanceFilter>('toutes');
   readonly search = signal('');
 
-  /** Séance ciblée par le flux d'annulation (dialog ouvert), ou `null` (dialog fermé). */
+  /** Séance del dialog di annullamento, o null se è chiuso. */
   readonly cancelTarget = signal<AdminCourseItem | null>(null);
-  /** PUT d'annulation en vol : verrouille les boutons du dialog. */
+  /** PUT in corso: blocca i bottoni. */
   readonly cancelling = signal(false);
-  /** Riscontro reale (dal 30) : le prenotazioni annullate a cascata restituite dal PUT, o `null` avant. */
+  /** Prenotazioni annullate restituite dal PUT, o null prima. */
   readonly cancelResult = signal<number | null>(null);
-  /** Message d'échec de l'annulation (409 séance passée, ou erreur générique). */
   readonly cancelError = signal<string | null>(null);
 
-  /** Oggi in formato ISO (YYYY-MM-DD), per il confronto lessicografico con `date`. */
+  /** Oggi in ISO (YYYY-MM-DD) per confrontarlo come stringa con date. */
   private readonly today = new Date().toLocaleDateString('en-CA');
 
-  /** Card «Types de cours» : ogni type con la sua variante colore e il conteggio séance derivato. */
   readonly typeCards = computed<TypeCard[]>(() => {
     const counts = this.courses().reduce<Record<number, number>>((acc, c) => {
       acc[c.courseType.id] = (acc[c.courseType.id] ?? 0) + 1;
@@ -83,7 +74,7 @@ export class AdminSeancesListe {
     }));
   });
 
-  /** Séance filtrate dai pill + dalla ricerca (l'ordine decrescente del server è preservato). */
+  /** Séance filtrate (l'ordine del server resta). */
   readonly filtered = computed<AdminCourseItem[]>(() => {
     const f = this.filter();
     const q = this.search().trim().toLowerCase();
@@ -101,15 +92,7 @@ export class AdminSeancesListe {
 
   readonly hasCourses = computed(() => this.filtered().length > 0);
 
-  /**
-   * Une séance est-elle encore annulable ? Non si elle est DÉJÀ annulée, non si elle est PASSÉE.
-   *
-   * Le bouton « Annuler » était proposé sur chaque ligne, y compris ces deux cas. Sur une séance passée
-   * le backend refuse (409) — mais l'admin ne l'apprenait qu'APRÈS avoir confirmé dans la modale ; sur une
-   * séance déjà CANCELLED la confirmation « réussissait » en annonçant « 0 réservation annulée », un
-   * compte rendu qui n'a aucun sens. La liste a déjà les deux données (`date`, `courseStatus`) pour ne pas
-   * l'offrir : c'est exactement ce que fait la fiche coach, qui anticipe son propre 409 au lieu de le subir.
-   */
+  /** Si può annullare solo se non è già annullata e non è passata. */
   isCancellable(course: AdminCourseItem): boolean {
     return course.courseStatus !== 'CANCELLED' && course.date >= this.today;
   }
@@ -145,18 +128,13 @@ export class AdminSeancesListe {
     this.search.set(value);
   }
 
-  /**
-   * Azione «Annuler» di una riga : apre il dialog di conferma con cascata (ticket 37h). Mostra prima
-   * l'impatto (`confirmedCount` della séance, dal 34) e conferma solo dopo. Reset dell'esito/errore d'una
-   * eventuale annulation précédente.
-   */
+  /** Apre il dialog: prima mostro quante prenotazioni verranno annullate (confirmedCount). */
   annuler(course: AdminCourseItem): void {
     this.cancelResult.set(null);
     this.cancelError.set(null);
     this.cancelTarget.set(course);
   }
 
-  /** Ferme le dialog d'annulation (renonciation avant confirmation, ou après avoir lu le riscontro/erreur). */
   closeCancel(): void {
     this.cancelTarget.set(null);
     this.cancelResult.set(null);
@@ -164,10 +142,8 @@ export class AdminSeancesListe {
   }
 
   /**
-   * Confirme l'annulation : `PUT /course/{id}` avec `CANCELLED` (cascade du 30). En 200 on affiche le riscontro
-   * **réel** (`cancelledReservations`, pas le `confirmedCount` de la preview) et on met la ligne à jour sur place
-   * (statut «Annulé», occupation vidée) — sans naviguer. En 409 (séance déjà passée) on montre le message dédié
-   * et rien ne change.
+   * PUT /course/{id} con CANCELLED. Se va bene mostro il numero vero di prenotazioni annullate
+   * e aggiorno la riga. Con 409 (séance passata) mostro l'errore e non cambia niente.
    */
   confirmCancel(): void {
     const target = this.cancelTarget();
@@ -180,7 +156,7 @@ export class AdminSeancesListe {
       next: (result) => {
         this.cancelling.set(false);
         this.cancelResult.set(result.cancelledReservations);
-        // La séance passe «Annulé» et son occupation est vidée (les CONFIRMED sont désormais CANCELLED).
+        // La séance diventa "Annulé" e l'occupazione va a 0.
         this.courses.update((list) =>
           list.map((c) =>
             c.id === target.id ? { ...c, courseStatus: 'CANCELLED', confirmedCount: 0 } : c,
@@ -189,7 +165,7 @@ export class AdminSeancesListe {
       },
       error: (err: HttpErrorResponse) => {
         this.cancelling.set(false);
-        // Sur 409 (séance passée) on affiche le message dédié du backend (ApiError), avec repli local si absent.
+        // Messaggio del server, o un testo di default.
         this.cancelError.set(
           err.status === 409
             ? (apiErrorMessage(err.error) ??
@@ -200,9 +176,9 @@ export class AdminSeancesListe {
     });
   }
 
-  // ── Helpers d'affichage (langage visuel repris de la maquette 04) ──
+  // ── Helper ──
 
-  /** "2026-03-29" → "Sam. 29 mars" (jour abrégé + jour + mois, sans année, comme la maquette). */
+  /** "2026-03-29" → "Sam. 29 mars" */
   rowDate(course: AdminCourseItem): string {
     return formatWeekdayShort(course.date);
   }

@@ -7,7 +7,7 @@ import { AuthService } from '../../../core/auth.service';
 describe('AdminLayout', () => {
   let fixture: ComponentFixture<AdminLayout>;
   let logout: ReturnType<typeof vi.fn>;
-  /** Profil renvoyé par le faux AuthService ; modifiable AVANT la création du composant. */
+  /** Profilo restituito dal finto AuthService; si può cambiare prima di creare il componente. */
   let profileValue: { firstName: string; lastName: string } | null;
 
   beforeEach(async () => {
@@ -17,7 +17,6 @@ describe('AdminLayout', () => {
       imports: [AdminLayout],
       providers: [
         provideRouter([]),
-        // ensureProfile/profile : le bloc utilisateur de la sidebar affiche désormais le nom réel.
         {
           provide: AuthService,
           useValue: {
@@ -30,7 +29,7 @@ describe('AdminLayout', () => {
     }).compileComponents();
   });
 
-  /** Crée le composant après un éventuel réglage de `profileValue`. */
+  /** Crea il componente (dopo aver impostato profileValue). */
   function build(): void {
     fixture = TestBed.createComponent(AdminLayout);
     fixture.detectChanges();
@@ -61,10 +60,7 @@ describe('AdminLayout', () => {
     expect(text).toContain('Responsable du club');
   });
 
-  /**
-   * Le bloc utilisateur affichait « Mon espace » en dur : l'application ne disait jamais qui était
-   * connecté, sur chacun de ses écrans authentifiés, alors que /profile/me était déjà consommée ailleurs.
-   */
+  /** La sidebar mostra il nome dell'utente loggato. */
   it('affiche le nom réel de l’utilisateur connecté', () => {
     profileValue = { firstName: 'Camille', lastName: 'Roux' };
     build();

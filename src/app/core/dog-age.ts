@@ -1,10 +1,7 @@
-/**
- * Utility condivise per l'eta del cane, espressa in MESI (unita di dominio: le regole del CDC
- * sono in mesi). Sotto PUPPY_MAX_MONTHS il cane e considerato un "Chiot".
- */
+/** Età del cane in mesi. Sotto PUPPY_MAX_MONTHS è un "Chiot". */
 export const PUPPY_MAX_MONTHS = 12;
 
-/** Mesi tra una date de naissance ISO (yyyy-MM-dd) e oggi; null se assente o nel futuro. */
+/** Mesi da una data di nascita ISO a oggi; null se manca o è nel futuro. */
 export function monthsSince(birthIso: string | null | undefined): number | null {
   if (!birthIso) {
     return null;
@@ -25,7 +22,6 @@ export function isPuppy(months: number | null | undefined): boolean {
   return (months ?? 0) < PUPPY_MAX_MONTHS;
 }
 
-/** Etichetta leggibile: "8 mois", "1 an" o "3 ans"; "—" se l'eta e ignota. */
 export function formatAge(months: number | null | undefined): string {
   if (months === null || months === undefined) {
     return '—';

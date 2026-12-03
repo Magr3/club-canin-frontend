@@ -32,7 +32,7 @@ describe('MesChiens — suppression refusée', () => {
     fixture = TestBed.createComponent(MesChiens);
     component = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
-    // `remove()` passe par un confirm() natif : sans stub, jsdom répond « non » et rien ne part.
+    // remove() usa confirm(): senza mock jsdom risponde "no".
     vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
@@ -48,13 +48,7 @@ describe('MesChiens — suppression refusée', () => {
     return (fixture.nativeElement as HTMLElement).querySelector('.alert-error')?.textContent?.trim() ?? '';
   }
 
-  /**
-   * **Le défaut du ticket 51.** Le serveur refuse la suppression d'un chien encore référencé et **dit
-   * lequel et pourquoi** : le `DataIntegrityExceptionHandler` compose le texte à partir de la contrainte
-   * FK violée, parmi 14. Le composant jetait ce message et conseillait de « réessayer » — un conseil faux :
-   * réessayer donne exactement le même refus. C'est l'helper `apiErrorMessage` (49/B0), déjà appliqué dans
-   * toute l'aire admin, qui manquait ici.
-   */
+  /** 409: si mostra il messaggio del server (dice cosa blocca la cancellazione), non "riprova". */
   it('affiche le message du serveur quand le 409 nomme ce qui bloque', () => {
     flush([dog()]);
 
@@ -70,11 +64,11 @@ describe('MesChiens — suppression refusée', () => {
     expect(alertText()).toBe(
       'Suppression impossible : le chien #4 est référencé par des réservations.',
     );
-    // Le chien reste dans la liste : la suppression n'a pas eu lieu.
+    // Il cane è ancora nella lista.
     expect(component.dogs().length).toBe(1);
   });
 
-  /** Quand le serveur se tait (corps vide), le repli local reste — c'est l'autre moitié de la règle. */
+  /** Se il server non manda un messaggio si usa il testo di default. */
   it('retombe sur le texte local quand la réponse n’a pas de message', () => {
     flush([dog()]);
 
@@ -85,7 +79,7 @@ describe('MesChiens — suppression refusée', () => {
     expect(alertText()).toBe('La suppression a échoué. Veuillez réessayer.');
   });
 
-  /** Le cas nominal reste intact : 204, le chien disparaît de la liste, aucune alerte. */
+  /** 204: il cane sparisce dalla lista. */
   it('retire le chien de la liste sur un 204', () => {
     flush([dog()]);
 

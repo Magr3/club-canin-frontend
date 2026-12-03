@@ -8,7 +8,7 @@ import { environment } from '../../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/** Une date ISO à N jours d'aujourd'hui (positif = futur), pour tester les filtres de date. */
+/** Data ISO a N giorni da oggi (positivo = futuro). */
 function isoOffset(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -148,7 +148,6 @@ describe('AdminSeancesListe', () => {
     const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('.type-card');
     expect(cards.length).toBe(1);
     expect(text()).toContain('6 – 12 mois');
-    // deux séances de ce type → compte = 2
     expect(cards[0].querySelector('.type-count')?.textContent?.trim()).toBe('2');
   });
 
@@ -185,9 +184,9 @@ describe('AdminSeancesListe', () => {
     expect(btn?.disabled).toBe(true);
   });
 
-  // ── Flux d'annulation avec cascade (37h) ──
+  // ── Annullamento con cascata ──
 
-  /** Ouvre le dialog d'annulation en cliquant le bouton « Annuler » de la (première) ligne. */
+  /** Clicca "Annuler" sulla prima riga. */
   function openCancel(): void {
     (
       (fixture.nativeElement as HTMLElement).querySelector('.action-btn-danger') as HTMLButtonElement
@@ -195,7 +194,7 @@ describe('AdminSeancesListe', () => {
     fixture.detectChanges();
   }
 
-  /** Confirme l'annulation dans le dialog (clic « Confirmer »). */
+  /** Clicca "Confirmer" nel dialog. */
   function confirmCancel(): void {
     ((fixture.nativeElement as HTMLElement).querySelector('.btn-danger') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -208,7 +207,7 @@ describe('AdminSeancesListe', () => {
     openCancel();
 
     expect(text()).toContain('3 réservations');
-    // Aucun PUT tant qu'on n'a pas confirmé.
+    // Nessun PUT prima della conferma.
     httpMock.expectNone(`${api}/course/12`);
   });
 
@@ -234,7 +233,7 @@ describe('AdminSeancesListe', () => {
     flush([course({ id: 12, confirmedCount: 5 })]);
 
     openCancel();
-    // La preview annonce 5.
+    // La stima dice 5.
     expect(text()).toContain('5 réservations');
 
     confirmCancel();
@@ -243,7 +242,7 @@ describe('AdminSeancesListe', () => {
       .flush({ id: 12, courseStatus: 'CANCELLED', cancelledReservations: 2 });
     fixture.detectChanges();
 
-    // Le riscontro montre la valeur réelle (2), pas la preview (5).
+    // Dopo la conferma si vede il numero vero (2), non la stima (5).
     expect(text()).toContain('2 réservations annulées');
     expect(text()).not.toContain('5 réservations annulées');
   });
@@ -264,15 +263,14 @@ describe('AdminSeancesListe', () => {
     fixture.detectChanges();
 
     expect(text()).toContain('la séance #12 est déjà passée');
-    // La ligne reste inchangée : toujours « Ouvert », occupation 3/8.
+    // La riga non cambia.
     expect(text()).toContain('Ouvert');
     expect(text()).toContain('3/8');
   });
 
   it('affiche un message d’erreur si le chargement échoue', () => {
     fixture.detectChanges();
-    // course-type/list résout d'abord ; l'erreur sur course/list fait échouer le forkJoin sans
-    // laisser de requête annulée en suspens.
+    // Prima risponde course-type/list, poi course/list fallisce e il forkJoin va in errore.
     httpMock.expectOne(`${api}/course-type/list`).flush([type()]);
     httpMock.expectOne(`${api}/course/list`).flush(null, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
@@ -280,14 +278,11 @@ describe('AdminSeancesListe', () => {
     expect(text()).toContain('Impossible de charger les séances');
   });
 
-  // ---- « Annuler » n'est proposée que sur ce qui est réellement annulable ----
+  // ---- "Annuler" solo sulle séance che si possono annullare ----
 
   /**
-   * Le défaut : le bouton « Annuler » sortait sur CHAQUE ligne. Sur une séance passée le backend refuse
-   * (409) — mais l'admin ne l'apprenait qu'APRÈS avoir confirmé dans la modale ; sur une séance déjà
-   * CANCELLED la confirmation « réussissait » en annonçant « 0 réservation annulée », un compte rendu qui
-   * n'a aucun sens. La liste possède `date` et `courseStatus` : elle peut anticiper son propre refus,
-   * comme le fait déjà la fiche coach pour le sien.
+   * Prima il bottone c'era su ogni riga: per una séance passata il server rispondeva 409 dopo la conferma,
+   * per una già annullata diceva "0 réservation annulée".
    */
   it('n’offre pas « Annuler » sur une séance déjà annulée', () => {
     fixture.detectChanges();
@@ -314,8 +309,7 @@ describe('AdminSeancesListe', () => {
   });
 
   it('une séance TERMINÉE mais encore à venir reste annulable (l’état seul ne suffit pas)', () => {
-    // Cas limite : COMPLETED avec une date future est incohérent côté données, mais la règle porte sur
-    // « déjà annulée » OU « passée » — pas sur « pas OPEN ». On vérifie qu'on n'a pas resserré au-delà.
+    // Caso limite: COMPLETED con data futura. La regola è "già annullata o passata", non "diversa da OPEN".
     fixture.detectChanges();
     flush([course({ id: 1, date: isoOffset(5), courseStatus: 'COMPLETED' })]);
 

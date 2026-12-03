@@ -46,12 +46,12 @@ describe('AdminSeancesFormulaire', () => {
   let component: AdminSeancesFormulaire;
   let httpMock: HttpTestingController;
 
-  /** Monte le composant avec un éventuel paramètre de route `id` (mode édition). */
+  /** Crea il componente, con un id nella rotta se si testa la modifica. */
   async function setup(routeId: string | null = null): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [AdminSeancesFormulaire],
       providers: [
-        // Rotta stub : la redirection post-submit vers /admin/seances doit se résoudre sans NG04002.
+        // Rotta finta per il redirect dopo il submit.
         provideRouter([{ path: 'admin/seances', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -68,7 +68,7 @@ describe('AdminSeancesFormulaire', () => {
     fixture.detectChanges();
   }
 
-  /** Résout le référentiel (types + coachs), et en édition la liste des séances. */
+  /** Risponde alle chiamate iniziali (tipi + coach, e in modifica la lista séance). */
   function flushReferentiel(
     types: AdminCourseTypeItem[] = [type()],
     coaches: CoachOption[] = [coach()],
@@ -125,7 +125,7 @@ describe('AdminSeancesFormulaire', () => {
     );
 
     const options = html().querySelectorAll('#coach option');
-    // 1 placeholder + le seul coach ACTIVE
+    // placeholder + l'unico coach ACTIVE
     expect(options.length).toBe(2);
     expect(html().textContent).toContain('Marie Dupont');
     expect(html().textContent).not.toContain('Luc Petit');

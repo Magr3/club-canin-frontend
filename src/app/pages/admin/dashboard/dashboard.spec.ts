@@ -69,7 +69,7 @@ describe('AdminDashboard', () => {
     flush(stats({ tauxRemplissage: 0.74 }));
 
     expect(text()).toContain('74%');
-    // Jamais la fraction brute.
+    // Mai la frazione grezza.
     expect(text()).not.toContain('0.74');
   });
 
@@ -101,7 +101,7 @@ describe('AdminDashboard', () => {
     fixture.detectChanges();
     flush(stats());
 
-    // Reinterpretazione 37b : les blocs de la maquette sans donnée derrière sont omis.
+    // I blocchi del mockup senza dati dietro non ci sono.
     expect(text()).not.toContain('Alertes');
     expect(text()).not.toContain('Activité récente');
     expect(text()).not.toContain('en attente de validation');
@@ -131,17 +131,15 @@ describe('AdminDashboard', () => {
   });
 });
 
-// Câblage de la route (assertion pure sur `routes`, sans TestBed ni composant) : la dashboard n’est
-// atteignable que sous le shell /admin gardé — un membre/coach n’y accède pas. Le comportement du
-// roleGuard('ADMIN') lui-même (redirection membre → /dashboard, coach → /coach/dashboard) est vérifié
-// dans role.guard.spec (37a) ; ici on vérifie seulement que la page est bien derrière ces gardes.
+// La dashboard è raggiungibile solo dentro il blocco /admin protetto.
+// Il comportamento di roleGuard è testato in role.guard.spec.ts.
 describe('AdminDashboard — route protégée (37a)', () => {
   const admin = routes.find((r) => r.path === 'admin');
 
   it('la route /admin porte authGuard + roleGuard (deux gardes)', () => {
     expect(admin).toBeDefined();
     expect(admin?.canActivate).toContain(authGuard);
-    // authGuard (« connecté ») + roleGuard('ADMIN') (« quel rôle »).
+    // authGuard + roleGuard('ADMIN').
     expect(admin?.canActivate?.length).toBe(2);
   });
 

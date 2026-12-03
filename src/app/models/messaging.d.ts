@@ -1,24 +1,21 @@
-// Tipi della messagistica a rubrica (Contratto API 08b). Conversazioni a coppia di utenti,
-// senza legame con corsi/prenotazioni: chi puoi contattare lo decide il server (matrice + RGPD).
+// Tipi della messaggistica. Le conversazioni sono tra due utenti, chi può scrivere a chi lo decide il server.
 
-// Ruolo dell'interlocutore/contatto, così come lo espone il server.
 type MessagingRole = "COACH" | "MEMBER" | "ADMIN";
 
-// Voce della rubrica «Nouvelle conversation» (GET /contacts). L'`id` è quello da passare come
-// `recipientId` a POST /messages; per l'Administration è l'id dell'admin canonico.
+// Contatto in rubrica (GET /contacts). id è il recipientId di POST /messages.
 type Contact = {
   id: number;
   displayName: string;
   role: MessagingRole;
 };
 
-// L'altro capo di una conversazione, sempre mascherato lato server (mai il nome reale di un admin).
+// L'altra persona della conversazione (un admin appare sempre come "Club Canin (Administration)").
 type Interlocutor = {
   displayName: string;
   role: MessagingRole;
 };
 
-// Un messaggio, così come lo restituisce il server. `mine` = l'ho inviato io (dal token).
+// mine = l'ho inviato io.
 type MessageDto = {
   id: number;
   content: string;
@@ -27,8 +24,7 @@ type MessageDto = {
   mine: boolean;
 };
 
-// Riga della lista conversazioni (GET /thread), ordinata per lastMessageAt decrescente.
-// `hasNew` = c'è un ultimo messaggio non ancora «letto» da me. Aprire il thread lo azzera.
+// Riga della lista conversazioni. hasNew = c'è un messaggio che non ho letto.
 type ThreadSummary = {
   id: number;
   interlocutor: Interlocutor;
@@ -37,7 +33,6 @@ type ThreadSummary = {
   hasNew: boolean;
 };
 
-// Il thread completo con i suoi messaggi (GET /thread/{id}), ordinati per sentAt crescente.
 type ThreadDetail = {
   id: number;
   interlocutor: Interlocutor;
@@ -45,7 +40,7 @@ type ThreadDetail = {
   messages: MessageDto[];
 };
 
-// Risposta di POST /messages: il thread (get-or-create) e il primo messaggio, in un colpo solo.
+// Risposta di POST /messages.
 type SentMessage = {
   threadId: number;
   message: MessageDto;

@@ -4,10 +4,10 @@ import { CatalogueService } from '../../../core/catalogue.service';
 import { AuthService } from '../../../core/auth.service';
 import { formatTime, variantOf, Variant } from '../../../core/course-format';
 
-/** Séance raggruppate per giorno (vista « Liste »). */
+/** Séance raggruppate per giorno. */
 type Day = { date: string; label: string; items: CatalogueItem[] };
 
-/** Voce di legenda: un tipo di corso presente nel catalogo con la sua variante colore. */
+/** Voce della legenda: un tipo di corso con il suo colore. */
 type LegendEntry = { name: string; variant: Variant };
 
 const STATUS_LABELS: Record<CourseStatus, string> = {
@@ -17,9 +17,8 @@ const STATUS_LABELS: Record<CourseStatus, string> = {
 };
 
 /**
- * Catalogue public des séances (vue « Liste » groupée par jour).
- * Consultable sans connexion. Aucune donnée de participant n'est exposée — seulement le nombre de places.
- * Langage visuel repris de la maquette Maquette/user/catalogue-cours.html.
+ * Catalogo pubblico delle séance, raggruppate per giorno. Non serve il login.
+ * Nessun dato dei partecipanti, solo i posti liberi.
  */
 @Component({
   selector: 'app-catalogue',
@@ -36,14 +35,13 @@ export class Catalogue {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
-  /** Séance triées par date puis heure de début (les plus proches d'abord). */
+  /** Séance ordinate per data e ora. */
   private readonly sorted = computed(() =>
     [...this.items()].sort((a, b) =>
       `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`),
     ),
   );
 
-  /** Séance groupées par jour, dans l'ordre chronologique. */
   readonly days = computed<Day[]>(() => {
     const groups = new Map<string, CatalogueItem[]>();
     for (const item of this.sorted()) {
@@ -56,7 +54,7 @@ export class Catalogue {
     }));
   });
 
-  /** Légende : les types présents dans le catalogue, sans doublon. */
+  /** Legenda: i tipi di corso presenti, senza doppioni. */
   readonly legend = computed<LegendEntry[]>(() => {
     const seen = new Map<string, LegendEntry>();
     for (const item of this.sorted()) {
@@ -116,7 +114,7 @@ export class Catalogue {
     return `${item.coach.firstName} ${item.coach.lastName}`;
   }
 
-  /** "2026-04-15" → "mercredi 15 avril". */
+  /** "2026-04-15" → "mercredi 15 avril" */
   private formatDay(iso: string): string {
     return new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', {
       weekday: 'long',
@@ -129,10 +127,7 @@ export class Catalogue {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  /**
-   * CTA « Réserver ». Cible = page de réservation de la séance (route /reservation/:id, ticket 05b).
-   * Anonyme → connexion avec returnUrl pour revenir à la réservation après login.
-   */
+  /** Bottone "Réserver": va a /reservation/:id. Se non sei loggato va a /connexion con il returnUrl. */
   reserve(item: CatalogueItem): void {
     const target = `/reservation/${item.id}`;
     if (this.auth.isLoggedIn()) {

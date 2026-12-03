@@ -8,7 +8,7 @@
   } @else if (loadError()) {
     <div class="alert-error">Impossible de charger votre profil. Réessayez plus tard.</div>
   } @else if (profile(); as p) {
-    <!-- Bandeau de suspension : explique ce que le membre a perdu et pourquoi (ticket 12/13b). -->
+    <!-- Banner per il socio sospeso: cosa non può più fare. -->
     @if (suspended()) {
       <div class="banner-suspended" role="alert">
         <span class="banner-icon">⚠️</span>

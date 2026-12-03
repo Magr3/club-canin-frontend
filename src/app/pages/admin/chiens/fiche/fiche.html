@@ -8,15 +8,12 @@
   </div>
   @if (!loading() && !loadError()) {
     <div class="topbar-btns">
-      <!-- « Envoyer un message » vers la messagerie admin (37k), en composition vers le PROPRIÉTAIRE du
-           chien (46) : dans le contexte « à propos de ce chien », l'interlocuteur est son maître. Les coachs
-           de l'historique ne sont pas ciblés (ce serait un ajout, pas le cas de base). -->
+      <!-- "Envoyer un message" apre la messaggistica admin verso il proprietario del cane. -->
       <a routerLink="/admin/messagerie" [queryParams]="messageQuery()" class="btn-outline">
         Envoyer un message
       </a>
     </div>
-    <!-- Sola lettura (37j) : les boutons Modifier/Supprimer de la maquette ne sont pas implémentés —
-         l'admin ne modifie ni ne supprime un chien (la suppression RGPD est l'axe D6, hors scope). -->
+    <!-- Solo lettura: l'admin non modifica né elimina i cani. -->
   }
 </div>
 

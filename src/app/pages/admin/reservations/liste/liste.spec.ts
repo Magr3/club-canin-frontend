@@ -8,7 +8,7 @@ import { environment } from '../../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/** Une date ISO à N jours d'aujourd'hui (positif = futur), pour tester les statuts dérivés par date. */
+/** Data ISO a N giorni da oggi (positivo = futuro). */
 function isoOffset(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -86,7 +86,7 @@ describe('AdminReservationsListe', () => {
 
     expect(text()).toContain('Confirmée');
     expect(text()).toContain('Annulée');
-    // « Terminée » n'est pas un champ serveur : dérivée d'une date passée sur une CONFIRMED.
+    // "Terminée" non viene dal server: è una CONFIRMED con data passata.
     expect(text()).toContain('Terminée');
   });
 
@@ -123,7 +123,7 @@ describe('AdminReservationsListe', () => {
     flush([
       reservation({ course: { ...reservation().course, id: 1, date: isoOffset(-5) } }),
       reservation({ course: { ...reservation().course, id: 2, date: isoOffset(5) } }),
-      // Une annulée passée est « Annulée », pas « Terminée » : exclue du filtre Terminées.
+      // Una annullata nel passato è "Annulée", non "Terminée".
       reservation({
         reservationStatus: 'CANCELLED',
         course: { ...reservation().course, id: 3, date: isoOffset(-5) },
@@ -199,7 +199,7 @@ describe('AdminReservationsListe', () => {
     expect(csv).toContain('"Annulée"');
     expect(csv).toContain('"13:30"');
 
-    // L'export suit le filtre courant : ne garder que les annulées → une seule ligne de données.
+    // L'export segue il filtro: solo le annullate -> una riga di dati.
     component.setFilter('annulees');
     fixture.detectChanges();
     const lines = component.toCsv().split('\n');

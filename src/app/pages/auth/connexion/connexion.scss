@@ -18,8 +18,7 @@
   box-shadow: 0 4px 24px rgba(107, 66, 38, 0.06);
 }
 
-/* Ne reste que « Mot de passe oublié ? » depuis le retrait de la case sans effet : aligné à droite,
-   comme il l'était quand la case occupait la gauche. */
+/* Resta solo "Mot de passe oublié ?", allineato a destra. */
 .form-options {
   display: flex;
   align-items: center;

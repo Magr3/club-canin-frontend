@@ -39,7 +39,7 @@
   gap: clamp(20px, 3vw, 32px);
 }
 
-/* ===== CARTE DE GAUCHE (classe conservée : même bloc, contenu remplacé) ===== */
+/* ===== Card di sinistra ===== */
 .form-card {
   background: var(--white);
   border-radius: 16px;
@@ -52,7 +52,7 @@
   color: var(--anthracite);
   margin-bottom: 28px;
 }
-/* ===== Canaux réels (l'ancien formulaire n'envoyait rien) ===== */
+/* ===== Canali di contatto ===== */
 .channel-intro {
   font-size: 15px;
   line-height: 1.7;
@@ -139,7 +139,7 @@
 .hours-time { font-size: 14px; color: var(--text-body); }
 .hours-closed { color: #c0392b; font-weight: 500; font-size: 13px; }
 
-/* ===== Layout stack ===== */
+/* ===== Layout su una colonna ===== */
 @media (max-width: 900px) {
   .contact-section {
     grid-template-columns: 1fr;

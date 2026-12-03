@@ -9,17 +9,12 @@ import {
   memberInitials,
 } from '../../../../core/member-format';
 
-/** Filtre de la barre : «Tous» ou l'un des trois états réels (jamais «En attente», ticket 37c). */
+/** Filtro: tutti o uno dei tre stati. */
 type StatusFilter = 'tous' | MemberStatus;
 
 /**
- * Liste des adhérents pour l'admin (maquette 02_adherents_liste), en lecture seule (37c). Rend les membres
- * de GET /member/list, avec le statut réel (`MemberStatus`, pas les libellés de la maquette) et le comptage
- * chiens dérivé client-side de la superficie cani admin (GET /dog/list, ticket 33) — le contrat de
- * /member/list ne garantit pas ce nombre. Search sur nom/email et filtre par statut réel.
- *
- * «Ajouter» et «Modifier» ouvrent le formulaire 37d (`/admin/adherents/nouveau`, `/:id/modifier`) ; la
- * suspension/ban et la suppression, qui ont des conséquences, se font depuis la fiche (37d), pas d'ici.
+ * Lista soci per l'admin (GET /member/list), con ricerca su nome/email e filtro per stato.
+ * Il numero di cani si calcola da GET /dog/list.
  */
 @Component({
   selector: 'app-admin-adherents-liste',
@@ -39,7 +34,7 @@ export class AdminAdherentsListe {
   readonly filter = signal<StatusFilter>('tous');
   readonly search = signal('');
 
-  /** Nombre de chiens par propriétaire (owner.id → count), dérivé de GET /dog/list (ticket 33). */
+  /** Numero di cani per proprietario (owner.id → count). */
   readonly dogCounts = computed<Record<number, number>>(() =>
     this.dogs().reduce<Record<number, number>>((acc, d) => {
       acc[d.owner.id] = (acc[d.owner.id] ?? 0) + 1;
@@ -47,7 +42,7 @@ export class AdminAdherentsListe {
     }, {}),
   );
 
-  /** Membres filtrés par le pill de statut et par la recherche (nom + email). */
+  /** Soci filtrati per stato e ricerca. */
   readonly filtered = computed<AdminMemberItem[]>(() => {
     const f = this.filter();
     const q = this.search().trim().toLowerCase();
@@ -70,10 +65,7 @@ export class AdminAdherentsListe {
   load(): void {
     this.loading.set(true);
     this.error.set(false);
-    // ⚠️ DÉFAUT DÉCLARÉ (précédent ticket 10 : « un comptage ne justifie pas le téléchargement d'une
-    // collection »). On télécharge tout /dog/list pour n'en tirer qu'un nombre par socio. Non bloquant
-    // (pas de meilleur endpoint aujourd'hui), mais à corriger : un `dogCount` dans AdminMemberItem, ou
-    // `/dog/list?ownerId=`. À déclarer au §7 à la clôture.
+    // TODO: scarico tutti i cani solo per contarli; meglio un dogCount nel DTO o /dog/list?ownerId=.
     forkJoin({
       members: this.memberService.getAdminList(),
       dogs: this.dogService.getAdminList(),
@@ -98,13 +90,13 @@ export class AdminAdherentsListe {
     this.search.set(value);
   }
 
-  // ── Helpers d'affichage ──
+  // ── Helper ──
 
   initials(member: AdminMemberItem): string {
     return memberInitials(member.firstName, member.lastName);
   }
 
-  /** Variante couleur de l'avatar, cyclée sur 5 teintes comme la maquette (ua-1…ua-5). */
+  /** Colore dell'avatar, a rotazione su 5 colori. */
   avatarClass(index: number): string {
     return `ua-${(index % 5) + 1}`;
   }
@@ -126,7 +118,7 @@ export class AdminAdherentsListe {
     return MEMBER_STATUS_CLASSES[member.memberStatus];
   }
 
-  /** "2026-01-15" → "15/01/2026" (format de la colonne Inscription de la maquette). */
+  /** "2026-01-15" → "15/01/2026" */
   inscription(member: AdminMemberItem): string {
     return new Date(`${member.registrationDate.slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR');
   }

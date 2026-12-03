@@ -11,18 +11,15 @@ import {
   occupancyClass,
 } from '../../../core/course-format';
 
-/** Una giornata del planning : la data e le sue séance (già ordinate per ora dal server). */
+/** Un giorno del planning con le sue séance (già ordinate dal server). */
 type PlanningDay = {
   date: string;
   courses: CoachCourse[];
 };
 
 /**
- * Planning del coach (maquette 02_planning_coach), alimentato dal solo GET /course/mine (scoping dal token).
- * La maquette disegna una griglia calendario settimanale con navigazione : qui si rende invece l'elenco delle
- * proprie séance raggruppate per giornata — è ciò che i dati garantiscono (nessun endpoint di navigazione per
- * settimana, nessun «terrain»). Ogni séance è cliccabile → scheda séance (/coach/seance/:id), con l'occupazione
- * «X/Y inscrits» da confirmedCount/maxParticipants.
+ * Planning del coach (GET /course/mine): le sue séance raggruppate per giorno.
+ * Il mockup aveva un calendario settimanale, ma non c'è un endpoint per settimana: uso una lista.
  */
 @Component({
   selector: 'app-coach-planning',
@@ -39,7 +36,7 @@ export class CoachPlanning {
 
   readonly hasCourses = computed(() => this.courses().length > 0);
 
-  /** Séance raggruppate per giornata, preservando l'ordine crescente per data/ora del Contratto API. */
+  /** Séance raggruppate per giorno, nell'ordine del server. */
   readonly days = computed<PlanningDay[]>(() => {
     const byDate = new Map<string, CoachCourse[]>();
     for (const course of this.courses()) {
@@ -72,7 +69,7 @@ export class CoachPlanning {
     });
   }
 
-  // ── Helpers d'affichage (langage visuel repris de la maquette 02_planning_coach) ──
+  // ── Helper ──
 
   dayLabel(date: string): string {
     return formatDate(date);
@@ -94,13 +91,12 @@ export class CoachPlanning {
     return `${course.confirmedCount}/${course.maxParticipants}`;
   }
 
-  /** Classe couleur de l'occupation : complet (rouge), presque complet (corail), sinon vert. */
+  /** Colore dell'occupazione: pieno (rosso), quasi pieno (corallo), altrimenti verde. */
   placesClass(course: CoachCourse): string {
     return occupancyClass(course.confirmedCount, course.maxParticipants);
   }
 
-  /** Une séance non-OPEN (annulée, terminée) doit se distinguer : sans cela elle passait pour une séance
-   *  normale « 0/4 inscrits », visuellement identique à une séance simplement vide. */
+  /** Le séance non OPEN (annullate, terminate) hanno un badge. */
   isNotOpen(course: CoachCourse): boolean {
     return course.courseStatus !== 'OPEN';
   }

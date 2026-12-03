@@ -9,9 +9,7 @@ describe('avatarClassOf', () => {
     expect(avatarClassOf('ADMIN')).toBe('admin');
   });
 
-  // Le membre est le cas courant : les teintes distinguent les rôles notables, pas la règle.
-  // Sans ce troisième cas, un MEMBRE tombait dans la branche du moniteur et portait sa mauve
-  // alors que le libellé disait « Membre » — texte juste, couleur fausse.
+  // Il socio resta con il colore neutro: i colori servono a distinguere coach e amministrazione.
   it('laisse le membre en teinte neutre', () => {
     expect(avatarClassOf('MEMBER')).toBe('neutral');
   });

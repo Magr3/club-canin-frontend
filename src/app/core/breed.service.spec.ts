@@ -4,11 +4,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { BreedService } from './breed.service';
 import { environment } from '../../environments/environment';
 
-/**
- * Le chemin appelé est la seule chose que ce service décide — et c'est exactement ce que la fixture
- * `fe-contracts/paths.txt` du backend transcrit à la main (ticket 48). Tant que l'appel vivait dans
- * `ajout-chien`, il était hors du périmètre déclaré « les services de core/ » de cette fixture.
- */
 describe('BreedService', () => {
   let service: BreedService;
   let httpMock: HttpTestingController;

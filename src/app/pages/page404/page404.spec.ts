@@ -17,10 +17,7 @@ describe('Page404', () => {
     await fixture.whenStable();
   });
 
-  /**
-   * Le défaut : le template d'échafaudage d'Angular, « page404 works! », jamais réécrit — en anglais,
-   * sans style ni mise en page. C'est la page la plus facile à atteindre par accident (une URL mal tapée).
-   */
+  /** Non mostra più il template di default di Angular ("page404 works!"). */
   it('ne rend plus le template d’échafaudage d’Angular', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).not.toContain('works!');
@@ -32,7 +29,6 @@ describe('Page404', () => {
     expect(text).toContain('Cette page n’existe pas');
   });
 
-  /** Une 404 utile propose une sortie : le catalogue, porte d'entrée de la réservation. */
   it('offre un lien vers le catalogue et vers l’accueil', () => {
     const hrefs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map((a) =>
       a.getAttribute('href'),

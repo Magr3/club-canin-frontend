@@ -154,8 +154,7 @@ describe('AdminAdherentsListe', () => {
     flush([member({ id: 42 })]);
 
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('a.action-btn');
-    // Deux actions seulement : Voir → fiche, Modifier → formulaire. Pas de « Supprimer » : sanction et
-    // suppression (conséquences) se décident depuis la fiche.
+    // Solo due azioni: Voir e Modifier. Eliminare e sospendere si fa dalla scheda.
     expect(links.length).toBe(2);
     expect(links[1].getAttribute('href')).toBe('/admin/adherents/42/modifier');
     expect(text()).not.toContain('Supprimer');

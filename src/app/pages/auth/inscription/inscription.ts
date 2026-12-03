@@ -11,7 +11,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth.service';
 
-/** I due mot de passe devono coincidere. */
+/** Le due password devono essere uguali. */
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
   const confirm = group.get('passwordConfirm')?.value;
@@ -53,12 +53,7 @@ export class Inscription {
         [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*\d).{8,}$/)],
       ],
       passwordConfirm: ['', [Validators.required]],
-      // Une case `requiredTrue` « J'accepte les conditions d'utilisation et la politique de
-      // confidentialité » bloquait l'inscription tant qu'on n'acceptait pas **deux documents qui
-      // n'existent pas** : les deux liens étaient des `href="#"` avec `preventDefault()`. Exiger un
-      // consentement à un texte introuvable n'est pas une garantie juridique, c'est une case à cocher
-      // sans objet — et c'était le plus grave des sept liens morts, parce qu'il barrait le parcours
-      // d'inscription. Retirée : quand les documents existeront, la case reviendra avec eux.
+      // Niente checkbox "J'accepte les conditions": le condizioni d'uso non esistono ancora.
     },
     { validators: passwordsMatch },
   );
@@ -115,7 +110,7 @@ export class Inscription {
         error: (err) => {
           this.submitting.set(false);
           this.error.set(
-            // Le serveur nomme la cause (409 + {message}, ticket 50) ; repli local s'il se tait.
+            // 409: messaggio del server, altrimenti un testo di default.
             err.status === 409
               ? (apiErrorMessage(err.error) ?? 'Cette adresse email est déjà utilisée par un autre compte.')
               : 'Une erreur est survenue. Veuillez réessayer.',

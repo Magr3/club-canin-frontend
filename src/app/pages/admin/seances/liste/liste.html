@@ -150,7 +150,7 @@
   <div class="modal-overlay" (click)="closeCancel()">
     <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
       @if (cancelResult() !== null) {
-        <!-- Riscontro (dal 30) : le valeur RÉEL renvoyé par le PUT, pas la preview. -->
+        <!-- Numero restituito dal PUT, non la stima. -->
         <h2 class="modal-title">Séance annulée</h2>
         <p class="modal-text">
           {{ cancelResult() }} réservation{{ cancelResult()! > 1 ? 's' : '' }} annulée{{ cancelResult()! > 1 ? 's' : '' }}.
@@ -165,7 +165,7 @@
           <button type="button" class="btn-outline" (click)="closeCancel()">Fermer</button>
         </div>
       } @else {
-        <!-- Pré-confirmation (dal 34) : l'impact avant d'agir, depuis confirmedCount. -->
+        <!-- Prima di confermare mostro quante prenotazioni verranno annullate. -->
         <h2 class="modal-title">Annuler la séance ?</h2>
         <p class="modal-text">
           Cette séance a <strong>{{ target.confirmedCount }}</strong> réservation{{ target.confirmedCount > 1 ? 's' : '' }}

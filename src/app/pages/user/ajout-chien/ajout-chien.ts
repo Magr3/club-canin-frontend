@@ -5,7 +5,7 @@ import { BreedService } from '../../../core/breed.service';
 import { DogService } from '../../../core/dog.service';
 import { ageStage, formatAge, monthsSince } from '../../../core/dog-age';
 
-/** La date de naissance deve essere nel passato. */
+/** La data di nascita deve essere nel passato. */
 function pastDate(control: AbstractControl): ValidationErrors | null {
   if (!control.value) {
     return null;
@@ -13,7 +13,7 @@ function pastDate(control: AbstractControl): ValidationErrors | null {
   return new Date(control.value) < new Date() ? null : { notPast: true };
 }
 
-/** Form di creazione di un cane per il proprietario loggato. */
+/** Form per aggiungere un cane. */
 @Component({
   selector: 'app-ajout-chien',
   imports: [ReactiveFormsModule, RouterLink],
@@ -27,12 +27,7 @@ export class AjoutChien {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  /**
-   * Où retourner après la création (51). Sans lui, le parcours « catalogue → réservation → je n'ai pas
-   * encore de chien → Ajouter » se terminait toujours sur /mes-chiens : **la séance était perdue** et il
-   * fallait repartir du catalogue, sans que rien à l'écran ne dise qu'on était à un clic de réserver.
-   * Même mécanique et même nom de paramètre que le deep-link de connexion (`connexion.ts`).
-   */
+  /** Dove tornare dopo la creazione (es. la prenotazione in corso). Default: /mes-chiens. */
   private readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
   readonly breeds = signal<Breed[]>([]);
@@ -59,7 +54,7 @@ export class AjoutChien {
     this.form.controls.sex.markAsTouched();
   }
 
-  /** Anteprima dell'età (label) calcolata lato client dalla date de naissance scelta. */
+  /** Età calcolata dalla data di nascita scelta. */
   agePreviewLabel(): string {
     const months = monthsSince(this.form.controls.dateOfBirth.value);
     if (months === null) {

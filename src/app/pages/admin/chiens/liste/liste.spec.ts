@@ -126,7 +126,7 @@ describe('AdminChiensListe', () => {
     flush([dog({ id: 31 })]);
 
     const actions = (fixture.nativeElement as HTMLElement).querySelectorAll('.actions-cell a');
-    // Une seule action : Voir → fiche. La maquette a Modifier/Supprimer, non implémentés (sola lettura).
+    // Una sola azione (Voir): i cani sono in sola lettura.
     expect(actions.length).toBe(1);
     expect(actions[0].getAttribute('href')).toBe('/admin/chiens/31');
     expect(text()).not.toContain('Modifier');

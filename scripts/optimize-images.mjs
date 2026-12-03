@@ -1,12 +1,7 @@
 /**
- * Optimize images: resize + convert to WebP + delete originals.
- *
- * Usage: node scripts/optimize-images.mjs
- *
- * - Target directory: public/dogs/
- * - Resize to max 1200px wide (preserves aspect ratio)
- * - Convert to WebP quality 80
- * - Deletes source JPG/PNG only if WebP was created successfully
+ * Ridimensiona le immagini di public/dogs/ (max 1200px di larghezza), le converte in WebP (qualità 80)
+ * e cancella gli originali JPG/PNG solo se la conversione è riuscita.
+ * Uso: node scripts/optimize-images.mjs
  */
 
 import sharp from 'sharp';

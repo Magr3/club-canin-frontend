@@ -24,7 +24,7 @@ describe('AdminAdherentsFormulaire', () => {
   let component: AdminAdherentsFormulaire;
   let httpMock: HttpTestingController;
 
-  /** Monte le composant avec un éventuel `id` de route (mode édition). */
+  /** Crea il componente, con un id nella rotta se si testa la modifica. */
   async function setup(routeId: string | null = null): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [AdminAdherentsFormulaire],
@@ -156,7 +156,7 @@ describe('AdminAdherentsFormulaire', () => {
     expect(component.isEdit()).toBe(true);
     expect(component.form.controls.firstName.value).toBe('Sophie');
     expect(component.form.controls.email.disabled).toBe(true);
-    // Le mot de passe n'est pas éditable ici.
+    // Qui la password non si modifica.
     expect(html().querySelector('#password')).toBeNull();
   });
 

@@ -17,33 +17,10 @@ import {
   variantOf,
 } from '../../../../core/course-format';
 
-/**
- * Les trois actions de gestion depuis la fiche (37e). `deactivate`/`reactivate` sont la transition d'état
- * `CoachStatus` (ACTIVE↔INACTIVE) via PUT ; `delete` est physique (409 si FK). La sanction du membre
- * (SUSPENDED/BANNED) n'existe PAS pour un coach.
- */
+/** Azioni sulla scheda coach: disattiva/riattiva (PUT con lo status) ed elimina (DELETE, 409 se ci sono FK). */
 type ActionKind = 'deactivate' | 'reactivate' | 'delete';
 
-/**
- * Fiche détail d'un coach pour l'admin (maquette 06b_coach_fiche_detail), 37e. Coordonnées de
- * GET /coach/{id} + «Planning de la semaine» de GET /course/list?coachId (ticket 34) — le planning n'est
- * pas dans le graphe du coach.
- *
- * Reinterpretazione VINCOLANTE (37e) : «Spécialités» (pas de relation Coach↔Skill dans le domaine),
- * statistiques («87 séances animées», «245 chiens suivis», «156 commentaires») et «Derniers commentaires»
- * (le feedback est `AcquiredSkill`, pas un « commentaire ») sont **omis** : aucune UI sans donnée derrière.
- *
- * Le coach est la ressource primaire : son 404 rend un message. Le planning est tolérant (un échec → section
- * vide) pour ne pas masquer les coordonnées.
- *
- * ── Anticipation du 409 (désactivation) ──
- * La désactivation `ACTIVE→INACTIVE` est refusée (409, ticket 16) si le coach a des **séances à venir** : il
- * faut d'abord les réassigner. Cette donnée EST le planning affiché ici. On la **précède** : si le coach a
- * des séances à venir, le bouton «Retirer» est **désactivé** avec l'explication, plutôt que de laisser
- * l'admin confirmer pour se prendre un refus qu'il ne comprendrait qu'en revenant lire le planning. Même
- * distinction préventif/consuntivo que la fiche adhérent (37d) et l'annulation séance (37h). Le handler 409
- * reste néanmoins présent : garde-fou si le planning a changé entre le chargement et la confirmation.
- */
+/** Scheda di un coach per l'admin: dati da GET /coach/{id}, planning da GET /course/list?coachId=. */
 @Component({
   selector: 'app-admin-coachs-fiche',
   imports: [RouterLink],
@@ -61,32 +38,27 @@ export class AdminCoachsFiche {
   readonly coach = signal<AdminCoachDetail | null>(null);
   readonly planning = signal<AdminCourseItem[]>([]);
   readonly loading = signal(true);
-  /** Message d'erreur du chargement du coach (404 introuvable) ; null si ok. */
+  /** Errore di caricamento (404); null se ok. */
   readonly loadError = signal<string | null>(null);
 
-  // ── État du flux d'action (désactivation / réactivation / suppression) ──
-  /** Action ciblée par le dialog ouvert, ou `null` (dialog fermé). */
+  // ── Dialog delle azioni ──
+  // Azione del dialog aperto, o null se è chiuso.
   readonly actionTarget = signal<ActionKind | null>(null);
-  /** Requête en vol : verrouille les boutons du dialog. */
+  /** Richiesta in corso: blocca i bottoni. */
   readonly submitting = signal(false);
-  /** Confirme qu'une action (transition d'état) a réussi, pour afficher l'écran de riscontro. */
+  /** L'azione è andata a buon fine (per mostrare la conferma). */
   readonly actionDone = signal(false);
-  /** Message d'échec de l'action (409 séances à venir / 409 FK, ou erreur générique). */
   readonly actionError = signal<string | null>(null);
 
   private readonly today = new Date().toLocaleDateString('en-CA');
 
-  /**
-   * Les séances à venir du coach (date ≥ aujourd'hui, hors annulées) : celles qu'il faudrait réassigner
-   * avant une désactivation. C'est le prédicat du 409 (ticket 16), dérivé du planning chargé. Une séance
-   * `CANCELLED` n'a plus de participants à réassigner : elle ne bloque pas.
-   */
+  /** Séance future non annullate: finché ce ne sono, il coach non si può disattivare (il server dà 409). */
   readonly upcomingSeances = computed<AdminCourseItem[]>(() =>
     this.planning().filter((c) => c.date >= this.today && c.courseStatus !== 'CANCELLED'),
   );
   readonly hasUpcoming = computed(() => this.upcomingSeances().length > 0);
 
-  /** Actions proposées selon l'état courant (transition distincte : un select à deux valeurs le masquerait). */
+  /** Azioni disponibili in base allo stato attuale. */
   readonly canDeactivate = computed(() => this.coach()?.status === 'ACTIVE');
   readonly canReactivate = computed(() => this.coach()?.status === 'INACTIVE');
 
@@ -99,7 +71,7 @@ export class AdminCoachsFiche {
     this.loadError.set(null);
     forkJoin({
       coach: this.coachService.getAdminDetail(this.coachId),
-      // Planning tolérant : un échec ne doit pas masquer les coordonnées.
+      // Se il planning non si carica mostro comunque i dati del coach.
       planning: this.courseService
         .getAdminList({ coachId: this.coachId })
         .pipe(catchError(() => of<AdminCourseItem[]>([]))),
@@ -118,7 +90,7 @@ export class AdminCoachsFiche {
     });
   }
 
-  // ── Helpers coach ──
+  // ── Helper coach ──
 
   fullName(): string {
     const c = this.coach();
@@ -140,18 +112,13 @@ export class AdminCoachsFiche {
     return c ? COACH_STATUS_CLASSES[c.status] : '';
   }
 
-  /**
-   * Query params pour ouvrir la messagerie admin **en composition** vers ce coach (37l) : sans eux le
-   * lien tombait sur une messagerie vide et l'admin devait repêcher le destinataire dans la rubrique.
-   * `compose` est l'id de la fiche : c'est bien le `recipientId` qu'attend `POST /messages` — le même
-   * identifiant que le `Contact.id` de la rubrique. `name` n'est que l'étiquette affichée.
-   */
+  /** Query params per aprire la messaggistica admin verso questo coach (compose = id, name = nome). */
   messageQuery(): Record<string, string> {
     const c = this.coach();
     return c ? { compose: String(c.id), name: this.fullName() } : {};
   }
 
-  /** "2024-09-10" → "10 septembre 2024" (format long de la maquette). */
+  /** "2024-09-10" → "10 septembre 2024" */
   inscription(): string {
     const c = this.coach();
     if (!c) return '';
@@ -162,7 +129,7 @@ export class AdminCoachsFiche {
     });
   }
 
-  // ── Helpers planning ──
+  // ── Helper planning ──
 
   rowDate(course: AdminCourseItem): string {
     return `${formatWeekdayShort(course.date)} ${formatTime(course.startTime)}`;
@@ -180,12 +147,10 @@ export class AdminCoachsFiche {
     return occupancyClassOf(course.confirmedCount, course.maxParticipants);
   }
 
-  // ── Flux d'action (désactivation / réactivation / suppression) ──
+  // ── Azioni (disattiva / riattiva / elimina) ──
 
-  /** Ouvre le dialog de confirmation pour l'action donnée (reset du résultat/erreur précédents). */
   openAction(kind: ActionKind): void {
-    // Garde-fou : la désactivation n'est pas proposée tant qu'il reste des séances à venir (bouton désactivé
-    // côté template). On la bloque aussi ici, au cas où.
+    // Il bottone è già disattivato nel template, ma controllo anche qui.
     if (kind === 'deactivate' && this.hasUpcoming()) {
       return;
     }
@@ -194,14 +159,12 @@ export class AdminCoachsFiche {
     this.actionTarget.set(kind);
   }
 
-  /** Ferme le dialog (renonciation, ou après avoir lu le riscontro/erreur). */
   closeAction(): void {
     this.actionTarget.set(null);
     this.actionDone.set(false);
     this.actionError.set(null);
   }
 
-  /** Libellé du bouton de confirmation, selon l'action ciblée. */
   confirmLabel(): string {
     switch (this.actionTarget()) {
       case 'deactivate':
@@ -216,10 +179,8 @@ export class AdminCoachsFiche {
   }
 
   /**
-   * Confirme l'action ciblée. Désactivation/réactivation : `PUT /coach/{id}` avec le `status` voulu,
-   * l'anagrafica renvoyée inchangée → **204** (le coach n'a pas changé son contrat 204→200). En succès on met
-   * à jour le badge en place, sans quitter la fiche. Suppression : `DELETE /coach/{id}` → retour à la liste
-   * en 204 ; message dédié en 409 (FK : une séance, même passée → la voie propre est INACTIVE, pas DELETE).
+   * Disattiva/riattiva: PUT /coach/{id} con il nuovo status (204), aggiorno il badge senza lasciare la pagina.
+   * Elimina: DELETE /coach/{id} e torno alla lista; 409 se il coach è ancora referenziato.
    */
   confirmAction(): void {
     const kind = this.actionTarget();
@@ -237,10 +198,8 @@ export class AdminCoachsFiche {
           this.submitting.set(false);
           this.actionError.set(
             err.status === 409
-              ? // Même correction que sur la fiche adhérent : le blocage n'est pas toujours une séance
-                // (fk_course_coach) — il peut venir d'une validation de compétence signée par ce coach
-                // (fk_acquired_skill_coach). Le serveur sait laquelle des 14 contraintes a sauté ; le
-                // texte figé ici accusait toujours la séance.
+              ? // Mostro il messaggio del server: il blocco può venire da una séance
+                // o da una competenza validata da questo coach.
                 `${apiErrorMessage(err.error) ?? 'Suppression impossible : ce coach est référencé par des données existantes.'} Désactivez-le plutôt (Inactif) pour conserver l'historique.`
               : 'La suppression a échoué. Veuillez réessayer.',
           );
@@ -262,20 +221,13 @@ export class AdminCoachsFiche {
         next: () => {
           this.submitting.set(false);
           this.actionDone.set(true);
-          // Le badge passe au nouvel état ; les actions proposées se recalculent (computed).
+          // Aggiorno lo stato: le azioni disponibili si ricalcolano (computed).
           this.coach.update((cur) => (cur ? { ...cur, status: newStatus } : cur));
         },
         error: (err: HttpErrorResponse) => {
           this.submitting.set(false);
           this.actionError.set(
-            // Garde-fou : le planning a pu changer depuis le chargement (une séance à venir est apparue).
-            // Une seule cause documentée aujourd'hui (CoachLifecycleService), donc le texte figé était
-            // encore vrai — mais c'est le même schéma fragile : une règle de plus sous le même 409 et il
-            // devient faux. Le serveur envoie déjà son {message} ; on le lit maintenant, pas plus tard.
-            // Rien n'est ajouté au texte du serveur ici : « Réassignez-les d'abord » nomme la CAUSE
-            // (des séances) et redeviendrait faux à la règle suivante — contrairement au conseil des
-            // suppressions ci-dessus, qui porte sur l'ACTION (supprimer → bannir/désactiver) et reste
-            // vrai quelle que soit la contrainte qui a sauté.
+            // Nel frattempo potrebbe essere stata aggiunta una séance futura: mostro il messaggio del server se c'è.
             err.status === 409 && kind === 'deactivate'
               ? (apiErrorMessage(err.error) ??
                 'Désactivation impossible : ce coach a des séances à venir. Réassignez-les d’abord.')

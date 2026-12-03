@@ -51,46 +51,33 @@ export const routes: Routes = [
   },
   { path: 'connexion', component: Connexion },
   { path: 'inscription', component: Inscription },
-  // Area proprietario: guscio con sidebar (UserLayout) + pagine figlie. authGuard («loggato») +
-  // roleGuard('USER'): un COACH qui è respinto verso /coach/dashboard (simmetrico a /coach/*), un
-  // admin passa (non ha area dedicata). Fine del «coach sulla dashboard membre con 403 ovunque».
-  // Deve restare DOPO il blocco PublicLayout (anch'esso path:'') e PRIMA di '**': se un URL come
-  // /mes-chiens non matcha tra i figli del PublicLayout, il router fa backtracking e lo risolve qui.
+  // Area socio: layout con sidebar + pagine figlie. authGuard (loggato) + roleGuard('USER').
+  // Deve stare DOPO il blocco PublicLayout (anche lui con path '') e PRIMA di '**':
+  // se un URL non corrisponde alle rotte pubbliche, il router prova qui.
   {
     path: '',
     component: UserLayout,
     canActivate: [authGuard, roleGuard('USER')],
     children: [
-      // Destination post-connexion de l'espace réservé (07b).
+      // Pagina dopo il login.
       { path: 'dashboard', component: Dashboard },
       { path: 'mes-chiens', component: MesChiens },
       { path: 'ajout-chien', component: AjoutChien },
-      // Catalogue DENTRO il guscio membre (51). Stesso componente della rotta pubblica /catalogue, montato
-      // una seconda volta — come Messagerie sotto le tre aree. La voce «Cours disponibles» della sidebar
-      // puntava a /catalogue, che è figlia di PublicLayout: il socio ne USCIVA (sidebar via, nav pubblica
-      // con «Se connecter / S'inscrire» mentre è connesso), al primo passo del percorso di prenotazione.
-      // Il path deve essere DIVERSO: per il vincolo qui sopra il blocco PublicLayout matcha per primo, e
-      // un 'catalogue' duplicato qui sotto sarebbe codice morto. Non '/cours', che si confonde con
-      // /nos-cours — la vetrina dei TIPI di corso, non il calendario delle séance.
+      // Catalogo dentro l'area socio (stesso componente di /catalogue), così il socio non esce dalla sua area.
+      // Il path deve essere diverso da 'catalogue', altrimenti vincerebbe sempre la rotta pubblica.
       { path: 'cours-disponibles', component: Catalogue },
-      // Flusso prenotazione: arrivo dal catalogo con l'id séance (04b → /reservation/:id),
-      // conferma → /confirmation (recap passato via router state).
+      // Prenotazione: dal catalogo con l'id della séance, poi /confirmation (i dati passano nello state del router).
       { path: 'reservation/:id', component: Reservation },
       { path: 'confirmation', component: Confirmation },
-      // Liste des réservations du propriétaire, avec annulation (06b).
       { path: 'mes-reservations', component: MesReservations },
-      // Messagerie à répertoire (08b) : liste des conversations et fil (même composant, deux routes,
-      // pour que le panneau gauche persiste au passage à un fil). `basePath` : base des navigations
-      // internes du composant (réutilisé sous /coach avec une base différente, ticket 21c).
+      // Messaggistica: lista e conversazione sono lo stesso componente su due rotte, così la lista a sinistra resta.
+      // basePath serve perché lo stesso componente è usato anche in /coach e /admin.
       { path: 'messagerie', component: Messagerie, data: { basePath: '/messagerie' } },
       { path: 'messagerie/:id', component: Messagerie, data: { basePath: '/messagerie' } },
-      // Profilo del membre (13b) : lettura + modifica dei propri dati, con stato di sospensione.
       { path: 'profil', component: Profil },
     ],
   },
-  // Area coach: guscio con sidebar (CoachLayout) + pagine figlie. Doppio guard: authGuard («loggato»)
-  // e roleGuard('COACH') («quale ruolo»). Un membre qui è respinto verso /dashboard, un anonimo verso
-  // /connexion. Le pagine planning/séance (21b) e messagerie/profil (21c) si agganciano qui.
+  // Area coach: authGuard + roleGuard('COACH'). Un socio viene rimandato a /dashboard, un anonimo a /connexion.
   {
     path: 'coach',
     component: CoachLayout,
@@ -98,25 +85,17 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: CoachDashboard },
-      // Planning del coach (21b) : elenco delle proprie séance da GET /course/mine.
       { path: 'planning', component: CoachPlanning },
-      // Scheda séance (21b) : partecipanti + validazione di competenza (POST /acquired-skill).
+      // Scheda séance: partecipanti + validazione delle competenze.
       { path: 'seance/:id', component: CoachSeance },
-      // Messagerie del coach (21c) : riuso del componente del membre, montato con base /coach/messagerie
-      // (le stesse due rotte lista + fil). Chiude il seam del link «Message» della scheda séance (21b).
       { path: 'messagerie', component: Messagerie, data: { basePath: '/coach/messagerie' } },
       { path: 'messagerie/:id', component: Messagerie, data: { basePath: '/coach/messagerie' } },
-      // Profilo del coach (21c) : lettura + modifica su GET/PUT /profile/me, sempre editabile
-      // (nessun banner di sola-lettura : il coach non ha un caso «SUSPENDED»).
+      // Profilo del coach (sempre modificabile: un coach non viene sospeso).
       { path: 'profil', component: CoachProfil },
     ],
   },
-  // Area admin: guscio con sidebar (AdminLayout) + router-outlet. Doppio guard: authGuard («loggato») e
-  // roleGuard('ADMIN') («quale ruolo»). Un membre qui è respinto verso /dashboard, un coach verso
-  // /coach/dashboard, un anonimo verso /connexion. Da 37a l'admin non è più superuser: il suo unico
-  // ingresso è /admin/*, e un suo tentativo su /dashboard o /coach/* lo riporta a /admin/dashboard.
-  // Le pagine 37b–37k sono agganciate come figlie qui sotto (dashboard, adhérents, coachs, séances,
-  // réservations, chiens, messagerie, profil).
+  // Area admin: authGuard + roleGuard('ADMIN'). Un socio va a /dashboard, un coach a /coach/dashboard,
+  // un anonimo a /connexion.
   {
     path: 'admin',
     component: AdminLayout,
@@ -124,42 +103,27 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminDashboard },
-      // Adhérents : liste (maq 02), fiche detail (maq 08), formulaire création/modification (maq 03, 37d).
-      // Ordre impératif : `nouveau` et `:id/modifier` (littéraux/plus spécifiques) AVANT `:id`, sinon
-      // «nouveau» matcherait le paramètre `:id` (la fiche s'ouvrirait pour un id « nouveau »).
+      // L'ordine conta: 'nouveau' e ':id/modifier' prima di ':id', altrimenti "nouveau" verrebbe letto come un id.
       { path: 'adherents', component: AdminAdherentsListe },
       { path: 'adherents/nouveau', component: AdminAdherentsFormulaire },
       { path: 'adherents/:id/modifier', component: AdminAdherentsFormulaire },
       { path: 'adherents/:id', component: AdminAdherentsFiche },
-      // Chiens : liste (maq 11) et fiche detail (maq 11b), en lecture seule (37j). Alimentées par la
-      // superficie cani admin du ticket 33 (GET /dog/list, GET /dog/detail/{id}). Le lien propriétaire
-      // pointe vers la fiche adhérent (/admin/adherents/:id, 37c).
+      // Cani: lista e scheda, solo lettura.
       { path: 'chiens', component: AdminChiensListe },
       { path: 'chiens/:id', component: AdminChiensFiche },
-      // Coachs : liste (maq 06), fiche detail + planning (maq 06b), formulaire création/modification (37e).
-      // Même ordre impératif : `nouveau` et `:id/modifier` (littéraux) AVANT `:id`, sinon « nouveau »
-      // matcherait le paramètre `:id`.
+      // Stesso ordine degli adhérents: 'nouveau' e ':id/modifier' prima di ':id'.
       { path: 'coachs', component: AdminCoachsListe },
       { path: 'coachs/nouveau', component: AdminCoachsFormulaire },
       { path: 'coachs/:id/modifier', component: AdminCoachsFormulaire },
       { path: 'coachs/:id', component: AdminCoachsFiche },
-      // Lista séance con storico + card «Types de cours» (37f). Le rotte del form (37g) e il flusso
-      // d'annullamento (37h) si agganciano da qui via /admin/seances/nouvelle e /:id/modifier.
       { path: 'seances', component: AdminSeancesListe },
-      // Formulaire de planification (37g) : création et modification d'une séance (maquette 05).
-      // `nouvelle` avant `:id/modifier` (sinon «nouvelle» matcherait le paramètre `:id`).
+      // 'nouvelle' prima di ':id/modifier'.
       { path: 'seances/nouvelle', component: AdminSeancesFormulaire },
       { path: 'seances/:id/modifier', component: AdminSeancesFormulaire },
-      // Liste des réservations (37i, maq 07) : tableau alimenté par GET /reservation/list (`@IsAdmin`, 35).
-      // Le lien « Voir » d'une ligne pointe vers la fiche adhérent du propriétaire (/admin/adherents/:id, 37c).
       { path: 'reservations', component: AdminReservationsListe },
-      // Messagerie de l'admin (37k) : réutilisation directe du composant Messagerie (comme coach 21c),
-      // monté avec `basePath = '/admin/messagerie'` — les mêmes deux routes (liste + fil) pour que le
-      // panneau gauche persiste. La matrice de contacts est gérée côté serveur (MessagePolicy).
+      // Stesso componente Messagerie del socio e del coach, con un altro basePath.
       { path: 'messagerie', component: Messagerie, data: { basePath: '/admin/messagerie' } },
       { path: 'messagerie/:id', component: Messagerie, data: { basePath: '/admin/messagerie' } },
-      // Profil de l'admin (37k) : lecture + modification sur GET/PUT /profile/me (17), changement de mot
-      // de passe (14) ; danger-zone RGPD dont la suppression est désactivée pour l'admin responsable.
       { path: 'profil', component: AdminProfil },
     ],
   },

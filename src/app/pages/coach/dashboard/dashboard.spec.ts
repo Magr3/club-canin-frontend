@@ -7,19 +7,14 @@ import { environment } from '../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/**
- * Date ISO à `days` jours d'aujourd'hui. Les dates des fixtures étaient écrites en dur : le composant
- * filtre `date >= aujourd'hui` pour ne pas présenter une séance passée comme « prochaine », si bien que
- * les fixtures devenaient du passé au fil du calendrier et le test tombait tout seul, un matin, sans
- * qu'une ligne de code ait bougé. Même principe que le jeu d'essai, relatif à CURRENT_DATE.
- */
+/** Data ISO a N giorni da oggi. Con date fisse il test si rompeva da solo col passare del tempo. */
 function isoInDays(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
-/** Une séance du planning, conforme au Contrat API 21a / 18 (projection CoachCourseItem). */
+/** Séance del planning (come CoachCourseItem). */
 const course = (overrides: Partial<CoachCourse> = {}): CoachCourse => ({
   id: 12,
   date: isoInDays(1),
@@ -71,11 +66,7 @@ describe('CoachDashboard', () => {
     expect(text).toContain('5/8');
   });
 
-  /**
-   * Le défaut : `courseStatus` arrivait dans CoachCourseItem mais aucun template ne le rendait — une
-   * séance ANNULÉE se présentait comme une séance normale « 0/4 inscrits », indiscernable d'une séance
-   * simplement vide. Le badge ne sort que pour les séances non-OPEN : l'état normal n'est pas du bruit.
-   */
+  /** Una séance annullata ha il badge "Annulé" (solo le séance non OPEN hanno il badge). */
   it('une séance ANNULÉE porte un badge « Annulé » dans la liste', () => {
     fixture.detectChanges();
     flush([course({ courseStatus: 'CANCELLED', confirmedCount: 0, maxParticipants: 4 })]);
@@ -86,18 +77,7 @@ describe('CoachDashboard', () => {
     expect(badges).toContain('Annulé');
   });
 
-  /**
-   * Ticket 50 : « Cette semaine » ne compte pas les séances annulées — elles n'ont pas lieu, donc elles
-   * ne sont pas prévues, ne portent pas d'inscrits et n'occupent aucune place au dénominateur.
-   *
-   * Le défaut venait du 49/A2, qui a **déplacé** la séance annulée du jeu d'essai dans la semaine
-   * courante pour montrer le badge « Annulée » dans le planning : le correctif qui devait *remplir* le
-   * bloc l'a rempli avec une séance qui n'existe plus. Sur le jeu d'essai le coach lisait
-   * « 2 séances / 8 % » au lieu de « 1 séance / 13 % » — le taux dilué par 4 places fantômes.
-   *
-   * Les deux fixtures sont datées d'**aujourd'hui** et non de `isoInDays(1)` : demain peut tomber la
-   * semaine suivante (un dimanche), et le test dépendrait du jour où il tourne — l'écueil du 49/43.
-   */
+  /** "Cette semaine" non conta le séance annullate (né i loro posti). */
   it('« Cette semaine » ne compte ni les séances annulées ni leurs places', () => {
     fixture.detectChanges();
     flush([
@@ -107,11 +87,11 @@ describe('CoachDashboard', () => {
 
     expect(component.weekCount()).toBe(1);
     expect(component.weekInscrits()).toBe(5);
-    // 5/8 = 63 %, et non 5/12 = 42 % : les 4 places de la séance annulée ne comptent pas.
+    // 5/8 = 63%, non 5/12 = 42%: i 4 posti della séance annullata non contano.
     expect(component.weekRemplissage()).toBe(63);
   });
 
-  /** La séance annulée disparaît des COMPTEURS, pas de la liste : son badge reste (49/A11). */
+  /** La séance annullata non conta nei numeri ma resta nella lista con il badge. */
   it('la séance annulée reste visible dans la liste avec son badge', () => {
     fixture.detectChanges();
     flush([
@@ -125,12 +105,7 @@ describe('CoachDashboard', () => {
     expect(badges).toContain('Annulé');
   });
 
-  /**
-   * Ticket 50 : « Prochaine séance » écarte elle aussi les annulées. C'est la même question que
-   * « cette semaine » posée sur un autre horizon — une séance qui n'a pas lieu n'est pas la prochaine
-   * séance du coach — et deux compteurs voisins du même écran avec deux définitions de « séance » se
-   * contredisent à l'œil nu. Même définition que la fiche coach de l'admin.
-   */
+  /** Anche "Prochaine séance" salta le séance annullate. */
   it('« Prochaine séance » saute la séance annulée et désigne la suivante', () => {
     fixture.detectChanges();
     flush([
@@ -141,11 +116,7 @@ describe('CoachDashboard', () => {
     expect(component.nextSession()?.id).toBe(2);
   });
 
-  /**
-   * Le corollaire : s'il ne reste que des séances annulées, il n'y a **pas** de prochaine séance — mais
-   * la liste, elle, continue de les montrer avec leur badge (49/A11). Ne rien annoncer et tout montrer
-   * n'est pas contradictoire : l'un désigne, l'autre informe.
-   */
+  /** Se le séance future sono tutte annullate non c'è una prossima séance, ma la lista le mostra. */
   it('aucune prochaine séance si toutes les séances à venir sont annulées, mais la liste les garde', () => {
     fixture.detectChanges();
     flush([course({ id: 1, date: isoInDays(1), courseStatus: 'CANCELLED' })]);

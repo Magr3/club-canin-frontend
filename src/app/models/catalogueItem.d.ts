@@ -1,5 +1,4 @@
-// Forma catalogo di una séance, conforme al Contratto API 04a (GET /course/catalogue).
-// Data minimization: nessun partecipante/owner/email — solo il conteggio dei posti liberi.
+// Séance nel catalogo (GET /course/catalogue): solo i posti liberi, nessun dato dei partecipanti.
 
 type CatalogueCourseType = {
   id: number;

@@ -7,7 +7,7 @@ import { environment } from '../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/** Une réservation upcoming minimale, conforme au Contrat API 07a. */
+/** Prenotazione futura minima. */
 const upcoming = (courseId: number, dogId: number): Reservation =>
   ({
     id: { courseId, dogId },
@@ -43,7 +43,7 @@ describe('Dashboard', () => {
 
   afterEach(() => httpMock.verify());
 
-  /** Répond aux trois appels d'init (upcoming + dogs + threads) avec les données fournies. */
+  /** Risponde alle tre chiamate iniziali (upcoming, cani, conversazioni). */
   function flushInit(reservations: Reservation[], dogs: Dog[], threads: ThreadSummary[] = []): void {
     httpMock.expectOne(`${api}/reservation/upcoming`).flush(reservations);
     httpMock.expectOne(`${api}/dog`).flush(dogs);
@@ -87,8 +87,7 @@ describe('Dashboard', () => {
       },
     ]);
 
-    // Cette carte vit dans un autre fichier scss que la messagerie : c'est la surface qui resterait
-    // en arrière si la teinte n'était corrigée que là-bas.
+    // Questa card ha il suo scss: controllo anche qui il colore neutro.
     const avatar = fixture.nativeElement.querySelector('.msg-avatar') as HTMLElement;
     expect(avatar.classList.contains('coach')).toBe(false);
     expect(avatar.classList.contains('neutral')).toBe(true);

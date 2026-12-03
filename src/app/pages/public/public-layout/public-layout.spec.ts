@@ -19,10 +19,7 @@ describe('PublicLayout', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  /**
-   * B5 : la colonne « Légal » du pied de page nommait trois documents — Règlement intérieur, Mentions
-   * légales, Politique RGPD — derrière trois `href="#"`. Un menu qui promet des documents inexistants.
-   */
+  /** Nessun link vuoto (href="#") nel footer. */
   it('ne garde aucun lien mort dans le pied de page', () => {
     const dead = Array.from(html().querySelectorAll('a')).filter(
       (a) => a.getAttribute('href') === '#',
@@ -33,7 +30,7 @@ describe('PublicLayout', () => {
     expect(html().textContent).not.toContain('Politique RGPD');
   });
 
-  /** Les liens qui restent mènent quelque part : nav et pied de page pointent des routes réelles. */
+  /** Tutti i link portano a una rotta che esiste. */
   it('tous les liens restants portent une cible résolue', () => {
     const hrefs = Array.from(html().querySelectorAll('a')).map((a) => a.getAttribute('href') ?? '');
     expect(hrefs.length).toBeGreaterThan(0);

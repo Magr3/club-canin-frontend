@@ -1,5 +1,4 @@
-/* Stile delle pagine di autenticazione — ripreso dalle maquette
-   (Maquette/user/connexion.html e inscription.html), charte graphique. */
+/* Stile delle pagine di login e registrazione. */
 :host {
   --muted: #9a9890;
   --danger: #e24b4a;
@@ -64,7 +63,7 @@
   color: var(--white);
 }
 
-/* ── Card top logo circle ── */
+/* ── Logo ── */
 .card-logo {
   text-align: center;
   margin-bottom: 20px;
@@ -97,7 +96,7 @@
   margin-bottom: 28px;
 }
 
-/* ── Error alert ── */
+/* ── Errore ── */
 .alert-error {
   display: flex;
   align-items: center;
@@ -116,7 +115,7 @@
   flex-shrink: 0;
 }
 
-/* ── Fields ── */
+/* ── Campi ── */
 .field {
   margin-bottom: 18px;
 }
@@ -229,7 +228,7 @@
   flex-shrink: 0;
 }
 
-/* ── Password strength ── */
+/* ── Forza password ── */
 .pw-strength {
   display: flex;
   align-items: center;
@@ -297,7 +296,7 @@
   }
 }
 
-/* ── Divider ── */
+/* ── Separatore ── */
 .divider {
   display: flex;
   align-items: center;
@@ -317,7 +316,7 @@
   font-weight: 500;
 }
 
-/* ── Bottom / footer links ── */
+/* ── Link in fondo ── */
 .bottom-link {
   text-align: center;
   font-size: 14px;

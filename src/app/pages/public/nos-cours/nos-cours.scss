@@ -33,7 +33,7 @@
   line-height: 1.7;
 }
 
-/* ===== Section shared ===== */
+/* ===== Sezioni ===== */
 .section { padding: clamp(40px, 6vw, 60px) 0; }
 .section-header {
   text-align: center;
@@ -52,7 +52,7 @@
   color: var(--text-body);
 }
 
-/* ===== États de chargement / erreur / vide (même langage que le catalogue) ===== */
+/* ===== Caricamento / errore / vuoto ===== */
 .state {
   text-align: center;
   padding: clamp(48px, 8vw, 80px) 20px;
@@ -120,7 +120,7 @@
   font-weight: 500;
   color: var(--anthracite);
 }
-/* Renvoi vers le catalogue : les horaires et les places vivent là-bas, séance par séance. */
+/* Link al catalogo. */
 .course-link {
   display: inline-block;
   font-size: 14px;
@@ -164,7 +164,7 @@
 }
 .faq-q.open .arrow { transform: rotate(45deg); }
 
-/* Smooth collapse via grid-template-rows trick */
+/* Apertura animata con il trucco di grid-template-rows */
 .faq-a-wrapper {
   display: grid;
   grid-template-rows: 0fr;
@@ -180,7 +180,7 @@
   line-height: 1.6;
 }
 
-/* ===== Mobile: course-card stacks vertically ===== */
+/* ===== Mobile: card in colonna ===== */
 @media (max-width: 600px) {
   .course-card { grid-template-columns: 1fr; }
   .course-icon {

@@ -10,18 +10,12 @@ import {
   dogCategory,
 } from '../../../../core/dog-category';
 
-/** Filtre de la barre : «Tous» ou l'une des trois catégories dérivées de l'âge (maquette 11). */
+/** Filtro: tutti o una delle tre categorie d'età. */
 type CategoryFilter = 'tous' | DogCategory;
 
 /**
- * Liste des chiens pour l'admin (maquette 11_chiens_liste), en lecture seule (37j). Rend les chiens de
- * GET /dog/list (superficie admin du ticket 33) : nom + race, sexe, âge (`ageInMonths` → texte), catégorie
- * (badge DÉRIVÉ de l'âge côté FE, jamais un champ d'entité), propriétaire (lien vers sa fiche adhérent 37c)
- * et notes médicales. Search sur nom/race/propriétaire et filtre par catégorie.
- *
- * Sola lettura : seule l'action «Voir» (vers la fiche 37j) est proposée. Les boutons Modifier/Supprimer de
- * la maquette ne sont PAS implémentés — l'admin ne modifie ni ne supprime un chien (la suppression RGPD est
- * l'axe D6, hors scope).
+ * Lista cani per l'admin (GET /dog/list), solo lettura. La categoria è calcolata dall'età.
+ * Ricerca su nome/razza/proprietario e filtro per categoria.
  */
 @Component({
   selector: 'app-admin-chiens-liste',
@@ -39,7 +33,7 @@ export class AdminChiensListe {
   readonly filter = signal<CategoryFilter>('tous');
   readonly search = signal('');
 
-  /** Chiens filtrés par la pastille de catégorie (dérivée de l'âge) et par la recherche. */
+  /** Cani filtrati per categoria e ricerca. */
   readonly filtered = computed<AdminDogItem[]>(() => {
     const f = this.filter();
     const q = this.search().trim().toLowerCase();
@@ -83,7 +77,7 @@ export class AdminChiensListe {
     this.search.set(value);
   }
 
-  // ── Helpers d'affichage ──
+  // ── Helper ──
 
   dogInitial(dog: AdminDogItem): string {
     return dogInitial(dog.name);

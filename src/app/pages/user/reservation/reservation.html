@@ -17,7 +17,7 @@
       </div>
     } @else if (item(); as course) {
 
-      <!-- Détail de la séance -->
+      <!-- Dettaglio séance -->
       <div class="course-detail-card">
         <div class="cd-title">{{ course.courseType.name }}</div>
         <span class="cd-badge badge-type">{{ course.courseType.name }}</span>
@@ -42,7 +42,7 @@
         </div>
       </div>
 
-      <!-- Panneau de réservation -->
+      <!-- Prenotazione -->
       <div class="resa-panel">
         <div class="resa-card">
           <div class="resa-card-title">Réserver ce cours</div>
@@ -51,8 +51,7 @@
           @if (dogs().length === 0) {
             <div class="empty">
               <p>Vous n'avez pas encore de chien enregistré.</p>
-              <!-- returnUrl : on revient ICI après la création, la séance n'est pas perdue (51). Même
-                   forme que le deep-link de connexion. -->
+              <!-- Con returnUrl dopo aver creato il cane si torna qui. -->
               <a
                 routerLink="/ajout-chien"
                 [queryParams]="{ returnUrl: '/reservation/' + courseId }"

@@ -89,7 +89,7 @@ describe('AdminChiensFiche', () => {
     expect(text()).toContain('Border Collie');
     expect(text()).toContain('Femelle');
     expect(text()).toContain('Chiot');
-    // Le champ « Puce » de la maquette 11b n'est pas modélisé : il ne doit jamais apparaître.
+    // Il microchip non esiste nel modello: non deve comparire.
     expect(text()).not.toContain('Puce');
   });
 
@@ -131,10 +131,10 @@ describe('AdminChiensFiche', () => {
       }),
     );
 
-    // Les deux séances ont le MÊME courseStatus (COMPLETED) : seule la réservation les distingue.
+    // Le due séance hanno lo stesso courseStatus: solo la prenotazione le distingue.
     expect(text()).toContain('Présent');
     expect(text()).toContain('Annulé');
-    // La ligne annulée est atténuée (classe dédiée), pas rendue identique à la participation.
+    // La riga annullata ha una classe diversa.
     const cancelledRows = (fixture.nativeElement as HTMLElement).querySelectorAll('tr.row-cancelled');
     expect(cancelledRows.length).toBe(1);
     const allRows = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');
@@ -162,8 +162,7 @@ describe('AdminChiensFiche', () => {
       }),
     );
 
-    // 46 : le lien porte le destinataire — `compose` = l'id du PROPRIÉTAIRE (le `recipientId` de
-    // POST /messages), `name` = son étiquette. On lit les query params, pas l'href nu (encodage).
+    // Il link contiene il destinatario: compose = id del proprietario, name = il suo nome.
     const href =
       (fixture.nativeElement as HTMLElement)
         .querySelector('.topbar-btns a')

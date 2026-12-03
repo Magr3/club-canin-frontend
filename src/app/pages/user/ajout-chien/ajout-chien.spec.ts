@@ -8,13 +8,8 @@ import { environment } from '../../../../environments/environment';
 const api = environment.apiUrl;
 
 /**
- * **Le défaut du ticket 51.** Le parcours de l'utilisateur nouveau — catalogue → /reservation/:id → « je
- * n'ai pas encore de chien » → Ajouter — se terminait **toujours** sur /mes-chiens. La séance qu'on était
- * en train de réserver était perdue, sans que rien à l'écran ne dise qu'on était à un clic du but : il
- * fallait repartir du catalogue et tout refaire. C'est le chemin qu'emprunte un évaluateur qui s'inscrit
- * pendant la démonstration.
- *
- * Le correctif est celui déjà en place pour le deep-link de connexion : un `returnUrl`.
+ * Se arrivo dalla prenotazione (returnUrl), dopo aver creato il cane torno alla prenotazione
+ * invece di finire su /mes-chiens.
  */
 describe('AjoutChien — retour après création', () => {
   let fixture: ComponentFixture<AjoutChien>;
@@ -71,7 +66,7 @@ describe('AjoutChien — retour après création', () => {
     expect(navigate).toHaveBeenCalledWith('/reservation/3');
   });
 
-  /** Les deux autres entrées (mes-chiens, tableau de bord) n'en passent pas : rien ne change pour elles. */
+  /** Senza returnUrl si va su /mes-chiens. */
   it('va sur /mes-chiens quand il n’y a pas de returnUrl', () => {
     setup(null);
     submitValidForm();

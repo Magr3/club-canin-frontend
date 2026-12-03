@@ -139,7 +139,7 @@
   color: var(--amber);
 }
 
-/* Réservations — reprise de .resa-row (Maquette/user/dashboard.html) */
+/* Prenotazioni */
 .resa-row {
   display: flex;
   align-items: center;
@@ -198,7 +198,7 @@
   color: var(--green-dark);
 }
 
-/* Chiens — reprise de .dog-row (Maquette/user/dashboard.html) */
+/* Cani */
 .dog-row {
   display: flex;
   align-items: center;
@@ -264,7 +264,7 @@
   font-size: 20px;
 }
 
-/* Card « Mes messages » (08b) */
+/* Card "Mes messages" */
 .msg-row {
   display: flex;
   align-items: center;
@@ -295,7 +295,7 @@
   background: var(--amber-light);
   color: var(--amber-dark);
 }
-/* Membre : cas courant, teinte neutre — mauve et ambre restent aux rôles notables. */
+/* Socio: colore neutro. */
 .msg-avatar.neutral {
   background: var(--cream-mid);
   color: var(--text-body);
@@ -324,7 +324,7 @@
   flex-shrink: 0;
 }
 
-/* CTA catalogue */
+/* Link al catalogo */
 .cta-catalogue {
   margin-top: 32px;
   display: flex;

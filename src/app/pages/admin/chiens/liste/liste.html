@@ -92,8 +92,7 @@
                 </td>
                 <td class="medical-note">{{ dog.medicalNotes || '—' }}</td>
                 <td>
-                  <!-- Sola lettura (37j) : seule la consultation. Modifier/Supprimer de la maquette ne sont
-                       pas proposés — l'admin ne modifie ni ne supprime un chien (RGPD delete = axe D6). -->
+                  <!-- Solo consultazione: l'admin non modifica né elimina i cani. -->
                   <div class="actions-cell">
                     <a class="action-btn" [routerLink]="['/admin/chiens', dog.id]" title="Voir">Voir</a>
                   </div>

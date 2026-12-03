@@ -26,7 +26,7 @@ describe('Connexion — redirect post-login', () => {
   let httpMock: HttpTestingController;
   let router: Router;
 
-  /** Monte le composant avec un returnUrl éventuel dans l'ActivatedRoute. */
+  /** Crea il componente, con un returnUrl opzionale. */
   function mount(returnUrl: string | null = null): void {
     TestBed.configureTestingModule({
       imports: [Connexion],
@@ -52,7 +52,7 @@ describe('Connexion — redirect post-login', () => {
 
   afterEach(() => httpMock.verify());
 
-  /** Remplit le formulaire, soumet, puis répond au login et au /profile/me avec le rôle donné. */
+  /** Compila il form, invia e risponde a login e /profile/me con il ruolo dato. */
   function login(role: Role): ReturnType<typeof vi.spyOn> {
     const nav = vi.spyOn(router, 'navigateByUrl').mockImplementation(() => Promise.resolve(true));
     component.form.setValue({ email: 'a@b.fr', password: 'secret' });
@@ -86,11 +86,7 @@ describe('Connexion — redirect post-login', () => {
     expect(nav).toHaveBeenCalledWith('/coach/dashboard/deep');
   });
 
-  /**
-   * B6 : « Se souvenir de moi » était un contrôle que personne ne lisait. Le token part dans
-   * `localStorage` dans tous les cas — la case cochée ne changeait rien, la case décochée promettait
-   * une session éphémère que l'application ne donne pas.
-   */
+  /** "Se souvenir de moi" è stato tolto: il token finiva comunque nel localStorage. */
   it('n’offre plus « Se souvenir de moi » : la case n’avait aucun effet sur la session', () => {
     mount();
     fixture.detectChanges();

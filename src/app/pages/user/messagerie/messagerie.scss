@@ -43,7 +43,7 @@
   color: var(--anthracite);
 }
 
-/* Layout 35/65 : liste à gauche, détail à droite. */
+/* Layout 35/65: lista a sinistra, dettaglio a destra. */
 .messaging-layout {
   flex: 1;
   display: grid;
@@ -52,7 +52,7 @@
   height: calc(100vh - 64px);
 }
 
-/* ── Panneau gauche : conversations ── */
+/* ── Sinistra: conversazioni ── */
 .conv-panel {
   background: var(--white);
   border-right: 1px solid var(--border);
@@ -140,8 +140,7 @@
   background: var(--amber-light);
   color: var(--amber-dark);
 }
-/* Membre : cas courant, teinte neutre — mauve et ambre restent aux rôles notables.
-   Couvre la liste des conversations et le répertoire « Nouvelle conversation ». */
+/* Socio: colore neutro (lista e rubrica). */
 .conv-item-avatar.neutral {
   background: var(--cream-mid);
   color: var(--text-body);
@@ -187,7 +186,7 @@
   background: var(--amber);
 }
 
-/* ── Panneau droit : détail ── */
+/* ── Destra: dettaglio ── */
 .detail-panel {
   display: flex;
   flex-direction: column;
@@ -244,9 +243,7 @@
   background: var(--amber-light);
   color: var(--amber-dark);
 }
-/* Teinte neutre de la charte (crème + texte courant), deux cas : rôle inconnu (composition sur
-   deep-link, la pastille ne colore pas ce qu'elle ignore) et rôle connu mais non notable (le
-   membre). Même règle vue des deux côtés : on ne colore que ce qui vaut la peine d'être distingué. */
+/* Colore neutro: ruolo sconosciuto (link diretto) o socio. */
 .detail-avatar.neutral {
   background: var(--cream-mid);
   color: var(--text-body);
@@ -360,7 +357,7 @@
   height: 20px;
 }
 
-/* ── États partagés ── */
+/* ── Stati comuni ── */
 .hint {
   font-size: 14px;
   color: var(--text-muted);
@@ -419,7 +416,7 @@
   cursor: pointer;
 }
 
-/* Mobile : une seule colonne, le fil prend toute la largeur. */
+/* Mobile: una sola colonna. */
 @media (max-width: 768px) {
   .messaging-layout {
     grid-template-columns: 1fr;

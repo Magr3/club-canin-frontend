@@ -14,26 +14,15 @@ import {
 } from '../../../core/messaging-format';
 
 /**
- * Recipient pré-sélectionné en mode composition (aucun thread encore : le 1er envoi le crée).
- * `role` est optionnel : il n'est connu que si la cible vient du répertoire. Sur un deep-link
- * `?compose=…` l'URL ne le porte pas — on l'omet plutôt que de le deviner, et l'en-tête n'affiche
- * alors ni libellé ni teinte de rôle. Dès le 1er envoi, le fil existe et le rôle vient du serveur.
+ * Destinatario di un nuovo messaggio (la conversazione la crea il primo invio).
+ * role c'è solo se viene dalla rubrica; da un link ?compose= non si conosce e non lo invento.
  */
 type ComposeTarget = { recipientId: number; displayName: string; role?: MessagingRole };
 
 /**
- * Messagerie sécurisée à répertoire (08b). Layout 35/65 : à gauche la liste des conversations
- * (+ répertoire « Nouvelle conversation »), à droite le fil sélectionné. Deux routes, un seul
- * composant : `messagerie` (liste) et `messagerie/:id` (fil), afin que le panneau gauche persiste.
- *
- * Le panneau droit a trois modes : `empty` (rien de sélectionné), `thread` (fil chargé, avec polling
- * ~10 s) et `compose` (destinataire pré-sélectionné, pas encore de thread — le 1er envoi via
- * POST /messages le matérialise puis navigue vers messagerie/:threadId).
- *
- * Écarts assumés vs maquette (axes d'amélioration, non implémentés) : pas de badge nav, pas de « Vu »,
- * pas de « En ligne », pas de cloche. Seul indicateur conservé : le point non-lu par conversation (hasNew).
- * Écart délibéré en composition : la maquette montre le rôle sous le nom, mais sur un deep-link il est
- * inconnu — on l'omet (libellé et teinte) plutôt que de le deviner ; connu depuis le répertoire, il s'affiche.
+ * Messaggistica: lista delle conversazioni a sinistra, conversazione a destra.
+ * Stesso componente su due rotte (messagerie e messagerie/:id), così la lista resta.
+ * A destra tre modi: vuoto, conversazione o nuovo messaggio.
  */
 @Component({
   selector: 'app-messagerie',
@@ -47,30 +36,28 @@ export class Messagerie implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   /**
-   * Base des routes de messagerie sous laquelle ce composant est monté (`/messagerie` pour le membre,
-   * `/coach/messagerie` pour le coach — ticket 21c). Lue depuis les `data` de la route pour que le même
-   * composant, réutilisé sous CoachLayout, navigue vers /coach/messagerie/:id et non vers l'espace membre
-   * (qui rejetterait un coach via roleGuard). Défaut `/messagerie` si non fournie (rétrocompat des tests).
+   * Base delle rotte (/messagerie, /coach/messagerie o /admin/messagerie), presa dai data della rotta.
+   * Senza, un coach verrebbe mandato nell'area socio e roleGuard lo bloccherebbe.
    */
   private readonly basePath: string = this.route.snapshot.data['basePath'] ?? '/messagerie';
 
-  // ── Liste des conversations (panneau gauche) ──
+  // ── Lista conversazioni ──
   readonly threads = signal<ThreadSummary[]>([]);
   readonly threadsLoading = signal(true);
   readonly threadsError = signal(false);
   readonly hasThreads = computed(() => this.threads().length > 0);
 
-  // ── Répertoire « Nouvelle conversation » ──
+  // ── Rubrica ──
   readonly rubricaOpen = signal(false);
   readonly contacts = signal<Contact[]>([]);
   readonly contactsLoading = signal(false);
   readonly contactsError = signal(false);
 
-  // ── Panneau droit ──
+  // ── Pannello destro ──
   readonly currentThreadId = signal<number | null>(null);
   readonly thread = signal<ThreadDetail | null>(null);
   readonly threadLoading = signal(false);
-  /** Message d'erreur (403/404) du fil, affiché tel quel dans le panneau droit. */
+  /** Errore della conversazione (403/404). */
   readonly threadError = signal<string | null>(null);
   readonly compose = signal<ComposeTarget | null>(null);
 
@@ -80,17 +67,17 @@ export class Messagerie implements OnInit, OnDestroy {
     return 'empty';
   });
 
-  /** La barre de saisie s'affiche en composition et sur un fil chargé (pas en vide/erreur/chargement). */
+  /** Il campo di testo si vede in modalità nuovo messaggio e su una conversazione caricata. */
   readonly showInput = computed(
     () =>
       this.mode() === 'compose' ||
       (this.mode() === 'thread' && this.thread() !== null && this.threadError() === null),
   );
 
-  // ── Saisie / envoi ──
+  // ── Invio ──
   draft = '';
   readonly sending = signal(false);
-  /** Message d'échec d'un envoi (server { message } ou générique), affiché tel quel. */
+  /** Errore dell'invio. */
   readonly sendError = signal<string | null>(null);
 
   private routeSub?: Subscription;
@@ -98,7 +85,7 @@ export class Messagerie implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadThreads();
-    // paramMap (fil) + queryParamMap (compose) combinés : le fil l'emporte sur la composition.
+    // Guardo insieme paramMap (conversazione) e queryParamMap (compose): vince la conversazione.
     this.routeSub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(
       ([params, query]) => {
         const idStr = params.get('id');
@@ -109,7 +96,7 @@ export class Messagerie implements OnInit, OnDestroy {
           }
           return;
         }
-        // Pas de fil dans l'URL → on quitte le mode thread.
+        // Nessuna conversazione nell'URL.
         this.leaveThread();
         const composeStr = query.get('compose');
         if (composeStr) {
@@ -126,7 +113,7 @@ export class Messagerie implements OnInit, OnDestroy {
     this.stopPoll();
   }
 
-  // ── Chargements ──
+  // ── Caricamenti ──
 
   loadThreads(): void {
     this.threadsLoading.set(true);
@@ -171,7 +158,7 @@ export class Messagerie implements OnInit, OnDestroy {
     });
   }
 
-  /** Choix d'un contact dans le répertoire → mode composition (aucun appel encore). */
+  /** Scelta di un contatto: modalità nuovo messaggio (nessuna chiamata per ora). */
   pickContact(contact: Contact): void {
     this.rubricaOpen.set(false);
     this.currentThreadId.set(null);
@@ -183,12 +170,11 @@ export class Messagerie implements OnInit, OnDestroy {
     this.compose.set({ recipientId: contact.id, displayName: contact.displayName, role: contact.role });
   }
 
-  // ── Mode composition (depuis un lien externe : fiche adhérent/coach/chien, séance, réservation) ──
+  // ── Nuovo messaggio da un link esterno ──
 
   /**
-   * L'URL ne porte que le destinataire (`compose`) et son étiquette (`name`) : le rôle, lui, reste
-   * inconnu ici — les liens externes visent aussi bien un moniteur qu'un membre. On ne le renseigne
-   * donc pas (il ne participe pas à l'envoi : POST /messages n'a que { recipientId, content }).
+   * Dall'URL ho solo destinatario (compose) e nome (name), non il ruolo: non lo invento.
+   * POST /messages vuole solo recipientId e content.
    */
   private enterCompose(recipientId: number, name: string | null): void {
     this.sendError.set(null);
@@ -199,7 +185,7 @@ export class Messagerie implements OnInit, OnDestroy {
     });
   }
 
-  // ── Mode fil + polling ──
+  // ── Conversazione + polling ──
 
   private openThread(id: number): void {
     this.currentThreadId.set(id);
@@ -212,14 +198,14 @@ export class Messagerie implements OnInit, OnDestroy {
     this.threadError.set(null);
     this.stopPoll();
     this.loadThread(id, true);
-    // Polling ~10 s : recharge le fil (et re-marque lu). Arrêté à la sortie de la vue (ngOnDestroy).
+    // Polling ogni 10 s (fermato in ngOnDestroy).
     this.pollSub = interval(10_000).subscribe(() => this.loadThread(id, false));
   }
 
   private loadThread(id: number, initial: boolean): void {
     this.messaging.getThread(id).subscribe({
       next: (detail) => {
-        // Un poll obsolète (l'utilisateur a déjà changé de fil) ne doit pas écraser l'affichage.
+        // Se nel frattempo l'utente ha cambiato conversazione ignoro la risposta.
         if (this.currentThreadId() !== id) return;
         this.thread.set(detail);
         this.threadLoading.set(false);
@@ -227,8 +213,7 @@ export class Messagerie implements OnInit, OnDestroy {
       },
       error: (err: HttpErrorResponse) => {
         if (!initial) {
-          // Poll : une erreur transitoire (réseau/500) est ignorée, on garde le dernier état.
-          // Mais un 403/404 durable (accès perdu / thread supprimé) doit stopper le polling.
+          // Durante il polling ignoro gli errori temporanei (rete/500), ma con 403/404 fermo il polling.
           if (err.status === 403 || err.status === 404) {
             this.stopPoll();
           }
@@ -248,7 +233,6 @@ export class Messagerie implements OnInit, OnDestroy {
     });
   }
 
-  /** Quitte le mode fil (sans effacer une éventuelle erreur si on reste sur la même route). */
   private leaveThread(): void {
     this.stopPoll();
     this.currentThreadId.set(null);
@@ -262,14 +246,14 @@ export class Messagerie implements OnInit, OnDestroy {
     this.pollSub = undefined;
   }
 
-  /** Ouvrir un fil le marque lu côté serveur : on reflète l'azzeramento de hasNew dans la liste. */
+  /** Aprire una conversazione la segna come letta: aggiorno hasNew anche nella lista. */
   private markReadLocally(id: number): void {
     this.threads.update((list) =>
       list.map((t) => (t.id === id && t.hasNew ? { ...t, hasNew: false } : t)),
     );
   }
 
-  // ── Envoi ──
+  // ── Invio ──
 
   send(): void {
     const text = this.draft.trim();
@@ -290,14 +274,14 @@ export class Messagerie implements OnInit, OnDestroy {
       next: (res) => {
         this.sending.set(false);
         this.draft = '';
-        // Le thread existe désormais : on rafraîchit la liste et on navigue vers le fil.
+        // La conversazione ora esiste: ricarico la lista e la apro.
         this.loadThreads();
         this.router.navigate([this.basePath, res.threadId]);
       },
       error: (err: HttpErrorResponse) => {
         this.sending.set(false);
         if (this.redirectIfUnauthorized(err)) return;
-        // 403 (destinataire non autorisé) / 400 (contenu) : message serveur affiché tel quel.
+        // 403 (destinatario non permesso) / 400: mostro il messaggio del server.
         this.sendError.set(this.serverMessage(err, "L'envoi a échoué. Veuillez réessayer."));
       },
     });
@@ -312,7 +296,7 @@ export class Messagerie implements OnInit, OnDestroy {
       next: (msg) => {
         this.sending.set(false);
         this.draft = '';
-        // Ajout optimiste ; le polling réconcilie ensuite les messages de l'interlocuteur.
+        // Aggiungo subito il messaggio; il polling aggiorna il resto.
         this.thread.update((t) => (t ? { ...t, messages: [...t.messages, msg] } : t));
         this.loadThreads();
       },
@@ -324,7 +308,7 @@ export class Messagerie implements OnInit, OnDestroy {
     });
   }
 
-  // ── Navigation liste ──
+  // ── Navigazione ──
 
   openConversation(summary: ThreadSummary): void {
     this.router.navigate([this.basePath, summary.id]);
@@ -334,7 +318,7 @@ export class Messagerie implements OnInit, OnDestroy {
     return this.currentThreadId() === summary.id;
   }
 
-  // ── Helpers d'affichage ──
+  // ── Helper ──
 
   initials(name: string): string {
     return initialsOf(name);
@@ -356,20 +340,17 @@ export class Messagerie implements OnInit, OnDestroy {
     return avatarClassOf(role);
   }
 
-  /**
-   * Teinte de la pastille en composition. Rôle inconnu (deep-link) → teinte neutre : un avatar qui
-   * colore un rôle deviné dirait la même chose fausse que le libellé, dans un autre canal.
-   */
+  /** Colore dell'avatar in modalità nuovo messaggio: neutro se il ruolo non è noto. */
   composeAvatarClass(role: MessagingRole | undefined): string {
     return role ? avatarClassOf(role) : 'neutral';
   }
 
-  /** Message du serveur, repli local s'il se tait. La lecture du corps est déléguée à l'unique helper. */
+  /** Messaggio del server, o il testo di default. */
   private serverMessage(err: HttpErrorResponse, fallback: string): string {
     return apiErrorMessage(err?.error) ?? fallback;
   }
 
-  /** 401 (token absent/expiré) : on renvoie vers la connexion. Retourne true si redirigé. */
+  /** 401: rimando al login. Restituisce true se ha fatto il redirect. */
   private redirectIfUnauthorized(err: HttpErrorResponse): boolean {
     if (err.status === 401) {
       this.router.navigate(['/connexion'], { queryParams: { returnUrl: this.basePath } });

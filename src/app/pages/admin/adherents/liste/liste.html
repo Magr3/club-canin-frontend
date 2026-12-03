@@ -87,9 +87,7 @@
                 <td><span class="badge" [class]="statusClass(member)">{{ statusLabel(member) }}</span></td>
                 <td class="cell-muted">{{ inscription(member) }}</td>
                 <td>
-                  <!-- Suspension/ban et suppression ont des conséquences (cascade, 409 FK) : elles se
-                       décident depuis la fiche, où l'admin voit le contexte (chiens, réservations). La liste
-                       n'ouvre que la consultation et l'édition anagrafica. -->
+                  <!-- Sospensione, ban ed eliminazione si fanno dalla scheda, dove l'admin vede cani e prenotazioni. -->
                   <div class="actions-cell">
                     <a class="action-btn" [routerLink]="['/admin/adherents', member.id]" title="Voir">
                       Voir

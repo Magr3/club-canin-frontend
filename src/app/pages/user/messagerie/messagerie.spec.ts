@@ -33,7 +33,7 @@ describe('Messagerie', () => {
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
-  /** Monte le composant avec une base de routes donnée (membre `/messagerie` par défaut, coach sinon). */
+  /** Crea il componente con un basePath (socio di default, coach se passato). */
   function setup(basePath?: string): void {
     paramMap$ = new BehaviorSubject(convertToParamMap({}));
     queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
@@ -71,7 +71,7 @@ describe('Messagerie', () => {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 
-  /** Init : GET /thread (liste des conversations) répondu avec `list`. */
+  /** Risponde a GET /thread con la lista data. */
   function initThreads(list: ThreadSummary[] = [summary()]): void {
     fixture.detectChanges();
     httpMock.expectOne(`${api}/thread`).flush(list);
@@ -106,7 +106,7 @@ describe('Messagerie', () => {
     setup();
     initThreads([]);
 
-    // Mode composition via ?compose=5 (lien externe « Message »).
+    // Nuovo messaggio da link (?compose=5).
     queryParamMap$.next(convertToParamMap({ compose: '5', name: 'Alice Durand' }));
     expect(component.mode()).toBe('compose');
 
@@ -118,9 +118,9 @@ describe('Messagerie', () => {
     expect(post.request.body).toEqual({ recipientId: 5, content: 'Bonjour Alice' });
     post.flush({ threadId: 42, message: { id: 1, content: 'Bonjour Alice', sentAt: '2026-07-28T11:00:00', senderName: 'Moi', mine: true } });
 
-    // loadThreads() est ré-appelé après l'envoi.
+    // Dopo l'invio si ricarica la lista.
     httpMock.expectOne(`${api}/thread`).flush([]);
-    // Navigation vers le fil fraîchement créé, sous la base membre.
+    // Va alla conversazione appena creata.
     expect(navigate).toHaveBeenCalledWith(['/messagerie', 42]);
   });
 
@@ -128,7 +128,7 @@ describe('Messagerie', () => {
     setup();
     initThreads();
 
-    // Ouverture du fil 7 via le paramMap.
+    // Apre la conversazione 7.
     paramMap$.next(convertToParamMap({ id: '7' }));
     httpMock.expectOne(`${api}/thread/7`).flush(detail());
     fixture.detectChanges();
@@ -142,7 +142,7 @@ describe('Messagerie', () => {
     expect(post.request.body).toEqual({ content: 'Ravi de vous lire' });
     post.flush({ id: 2, content: 'Ravi de vous lire', sentAt: '2026-07-28T12:00:00', senderName: 'Moi', mine: true });
 
-    // loadThreads() ré-appelé après l'envoi.
+    // Dopo l'invio si ricarica la lista.
     httpMock.expectOne(`${api}/thread`).flush([summary()]);
     expect(component.thread()?.messages.map((m) => m.content)).toContain('Ravi de vous lire');
   });
@@ -151,17 +151,16 @@ describe('Messagerie', () => {
     setup();
     initThreads([]);
 
-    // Le lien « Envoyer un message » d'une fiche adhérent vise un MEMBRE : l'URL ne porte pas le rôle,
-    // et le composant ne doit pas l'inventer (45). Le rôle réel arrivera du serveur dès le 1er envoi.
+    // Il link dalla scheda socio non contiene il ruolo: il componente non deve inventarlo.
     queryParamMap$.next(convertToParamMap({ compose: '5', name: 'Alice Durand' }));
     fixture.detectChanges();
 
     expect(component.mode()).toBe('compose');
     expect(component.compose()?.role).toBeUndefined();
     expect(text()).toContain('Alice Durand');
-    // Ni « Moniteur » (libellé faux) ni « Membre » (deviné) : la ligne rôle est absente.
+    // Nessuna riga del ruolo.
     expect(fixture.nativeElement.querySelector('.detail-role')).toBeNull();
-    // La pastille non plus ne colore pas un rôle inventé : teinte neutre, pas la mauve du moniteur.
+    // E colore neutro.
     const avatar = fixture.nativeElement.querySelector('.detail-avatar') as HTMLElement;
     expect(avatar.classList.contains('coach')).toBe(false);
     expect(avatar.classList.contains('neutral')).toBe(true);
@@ -180,12 +179,10 @@ describe('Messagerie', () => {
     component.pickContact({ id: 5, displayName: 'Alice Durand', role: 'MEMBER' });
     fixture.detectChanges();
 
-    // Ici le rôle est connu : on l'affiche, et « Membre » n'est pas « Moniteur ».
+    // Qui il ruolo è noto: si mostra.
     const role = fixture.nativeElement.querySelector('.detail-role') as HTMLElement;
     expect(role.textContent).toContain('Membre');
-    // La pastille dit la même chose que le libellé : le membre porte la teinte neutre, pas la mauve
-    // du moniteur. Ce qui distingue ce cas du deep-link n'est donc pas la couleur mais la ligne
-    // rôle — absente là-bas, présente ici.
+    // Socio -> colore neutro, ma qui la riga del ruolo c'è.
     const avatar = fixture.nativeElement.querySelector('.detail-avatar') as HTMLElement;
     expect(avatar.classList.contains('coach')).toBe(false);
     expect(avatar.classList.contains('neutral')).toBe(true);
@@ -202,7 +199,7 @@ describe('Messagerie', () => {
     httpMock.expectOne(`${api}/messages`).flush({ threadId: 42, message: { id: 1, content: 'Bonjour', sentAt: '2026-07-28T11:00:00', senderName: 'Moi', mine: true } });
     httpMock.expectOne(`${api}/thread`).flush([]);
 
-    // La base coach l'emporte : on ne renvoie PAS vers l'espace membre.
+    // Con il basePath del coach si resta nell'area coach.
     expect(navigate).toHaveBeenCalledWith(['/coach/messagerie', 42]);
   });
 });

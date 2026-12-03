@@ -18,14 +18,10 @@ import {
 import { ageLabel } from '../../../../core/course-format';
 import { apiErrorMessage } from '../../../../core/api-error';
 
-/**
- * Statut proposto in pianificazione : sottoinsieme di `CourseStatus` **senza** `CANCELLED`. Annullare una
- * séance con iscritti innesca la cascata del 30 e richiede la conferma-con-conteggio del 37h : la
- * transizione a `CANCELLED` è deferita a quel ticket (pianificazione ≠ annullamento con conseguenze).
- */
+/** Stati scelti nel form: niente CANCELLED, l'annullamento si fa dalla lista (con conferma). */
 type PlanningStatus = Extract<CourseStatus, 'OPEN' | 'COMPLETED'>;
 
-/** L'heure de fin doit être postérieure à l'heure de début (validation croisée au niveau du groupe). */
+/** L'ora di fine deve essere dopo l'ora di inizio. */
 function timeOrder(group: AbstractControl): ValidationErrors | null {
   const start = group.get('startTime')?.value;
   const end = group.get('endTime')?.value;
@@ -36,19 +32,8 @@ function timeOrder(group: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * Formulaire de planification d'une séance (maquette 05_seance_formulaire), en création
- * (`/admin/seances/nouvelle`) et en modification (`/admin/seances/:id/modifier`). Consomme le contrat 37g :
- * `POST /course` (201) et `PUT /course/{id}` (200), avec le référentiel `GET /course-type/list` et
- * `GET /coach/list`.
- *
- * Reinterpretazione della maquette (37g) : **niente «min participants»** (solo `maxParticipants`, D7) ;
- * le type de cours pilota una **age-preview in sola lettura** (il vincolo d'età vive nel `CourseType`) ; il
- * select coach mostra i soli `ACTIVE` (un `INACTIVE` assegnato lato server → 422) ; il select statut offre
- * **solo** `OPEN`/`COMPLETED` (l'`Annulé` è deferito a 37h). In modifica il `courseType` è **immutabile**
- * (il server lo preserva → il select è disabilitato).
- *
- * Assenza di `GET /course/{id}` singolo nel contratto : per pre-riempire il form in modifica si riusa
- * `GET /course/list` e si cerca l'id (robusto anche su navigazione diretta all'URL).
+ * Form séance per l'admin: creazione (/admin/seances/nouvelle) e modifica (/admin/seances/:id/modifier).
+ * POST /course (201) o PUT /course/{id} (200).
  */
 @Component({
   selector: 'app-admin-seances-formulaire',
@@ -68,18 +53,14 @@ export class AdminSeancesFormulaire {
   readonly submitting = signal(false);
   readonly error = signal<string | null>(null);
 
-  /** Id de la séance en édition, ou `null` en création. Pilote le titre, le PUT vs POST et le verrou du type. */
+  /** Id della séance in modifica, null in creazione. */
   readonly editId = signal<number | null>(null);
   readonly isEdit = computed(() => this.editId() !== null);
 
-  /**
-   * Formulaire bloqué : la séance ciblée existe mais ne peut pas être planifiée ici (annulée). On n'affiche
-   * alors que le message, pas le formulaire — rééditer une séance `CANCELLED` reviendrait à la ré-ouvrir
-   * (`OPEN`), la transition inverse de l'annulation, hors de ce ticket (l'annulation est du ressort du 37h).
-   */
+  /** Una séance annullata non si modifica da qui: mostro solo il messaggio. */
   readonly blocked = signal(false);
 
-  /** Coach assegnabili : i soli `ACTIVE` (un `INACTIVE` non è proposto — ticket 16). */
+  /** Solo i coach ACTIVE. */
   readonly activeCoaches = computed(() => this.coaches().filter((c) => c.status === 'ACTIVE'));
 
   readonly form = this.fb.nonNullable.group(
@@ -105,7 +86,7 @@ export class AdminSeancesFormulaire {
     forkJoin({
       types: this.courseService.getTypes(),
       coaches: this.courseService.getCoaches(),
-      // Nessun GET /course/{id} singolo : in modifica si pesca dalla lista admin.
+      // Non c'è un GET /course/{id}: in modifica la prendo dalla lista admin.
       course: editing ? this.courseService.getAdminList() : of(null),
     }).subscribe({
       next: ({ types, coaches, course }) => {
@@ -117,12 +98,11 @@ export class AdminSeancesFormulaire {
             this.error.set('Séance introuvable.');
             this.blocked.set(true);
           } else if (found.courseStatus === 'CANCELLED') {
-            // Annuler/ré-ouvrir est du ressort du 37h : on refuse de rééditer une séance annulée.
             this.error.set("Une séance annulée ne peut pas être modifiée ici.");
             this.blocked.set(true);
           } else {
             this.patchFrom(found);
-            // `courseType` immutabile in modifica : verrouillé (le serveur le préserve de toute façon).
+            // In modifica il tipo di corso non si cambia (il server lo ignora comunque).
             this.form.controls.courseTypeId.disable();
           }
         }
@@ -135,7 +115,7 @@ export class AdminSeancesFormulaire {
     });
   }
 
-  /** Pré-remplit le formulaire depuis la séance à modifier (horaires ramenés à HH:mm pour l'input time). */
+  /** Riempie il form con la séance (orari in HH:mm per l'input time). */
   private patchFrom(c: AdminCourseItem): void {
     this.form.patchValue({
       courseTypeId: c.courseType.id,
@@ -143,13 +123,13 @@ export class AdminSeancesFormulaire {
       date: c.date,
       startTime: c.startTime.slice(0, 5),
       endTime: c.endTime.slice(0, 5),
-      // Une séance CANCELLED ne se modifie pas ici (→ 37h) : par sûreté on retombe sur OPEN.
+      // Per sicurezza CANCELLED diventa OPEN (ma qui non si arriva, vedi blocked).
       courseStatus: c.courseStatus === 'COMPLETED' ? 'COMPLETED' : 'OPEN',
       coachId: c.coach.id,
     });
   }
 
-  /** Tranche d'âge du type sélectionné, en lecture seule : «6 – 12 mois» ou «6 mois et plus» (ageMax null). */
+  /** Fascia d'età del tipo scelto: "6 – 12 mois" o "6 mois et plus". */
   agePreviewLabel(): string {
     const id = this.form.controls.courseTypeId.value;
     const type = this.types().find((t) => t.id === id);
@@ -179,17 +159,14 @@ export class AdminSeancesFormulaire {
       ? this.courseService.updateCourse(this.editId() as number, payload)
       : this.courseService.createCourse(payload);
 
-    // Le corps d'erreur du backend est un ApiError {message} ; null si absent ou mal formé.
     request.subscribe({
       next: () => this.router.navigateByUrl('/admin/seances'),
       error: (err: { status?: number; error?: unknown }) => {
         this.submitting.set(false);
         this.error.set(
           err.status === 422
-            ? // Il y a désormais PLUSIEURS règles en 422 sur PUT /course : coach désactivé (16) et
-              // capacité réduite sous les inscriptions confirmées. Chacune renvoie son propre
-              // {message} ; l'afficher tel quel évite de nommer la mauvaise cause — le texte était
-              // figé sur le coach et aurait menti sur le refus de capacité.
+            ? // Il 422 può avere più cause (coach inattivo, posti sotto il numero di iscritti):
+              // mostro il messaggio del server.
               (apiErrorMessage(err.error) ??
               'Ce coach est désactivé et ne peut pas être assigné à une séance.')
             : "L'enregistrement a échoué. Vérifiez les informations et réessayez.",

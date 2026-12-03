@@ -8,7 +8,7 @@ export class CatalogueService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
 
-  /** Catalogo pubblico delle séance (nessun token: endpoint pubblico). */
+  /** Catalogo pubblico (senza token). */
   getCatalogue(): Observable<CatalogueItem[]> {
     return this.http.get<CatalogueItem[]>(`${this.api}/course/catalogue`);
   }

@@ -10,21 +10,16 @@ import { Messagerie } from './pages/user/messagerie/messagerie';
 import { environment } from '../environments/environment';
 
 /**
- * Test d'intégration du CÂBLAGE (pas de la fonction). Les tests unitaires de roleGuard prouvent que la
- * fonction repousse un non-admin ; ils restent verts même si quelqu'un retire le `canActivate` du bloc
- * /admin/* ou monte une future page 37b–37k comme route top-level au lieu d'enfant du bloc — et alors
- * /admin/* serait ouverte. Ce test monte le tableau `routes` RÉEL et vérifie qu'un non-admin déjà
- * connecté (il passe donc authGuard : seul roleGuard peut le repousser) n'atteint jamais /admin/*.
- * Même esprit que le canary backend WRITE_ONLY (08a) : on ne teste pas que le garde marche, on teste
- * qu'il est bien accroché. Un garde correct mais non câblé est invisible aux tests unitaires du garde.
+ * Test sulle rotte vere (non sulla funzione roleGuard): un utente loggato che non è admin
+ * non deve mai arrivare su /admin/*. Fallisce se qualcuno toglie il canActivate dal blocco /admin
+ * o aggiunge una pagina admin fuori dal blocco.
  */
 describe('app.routes — câblage du guard sur /admin/*', () => {
   it('repousse un membre connecté hors de /admin/dashboard vers sa home', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        // La cible du redirect (/dashboard) monte un composant qui appelle des endpoints à l'init :
-        // on absorbe ces requêtes sans les vérifier, elles ne concernent pas ce test.
+        // La pagina di arrivo (/dashboard) fa delle chiamate HTTP all'avvio: le ignoro, non servono a questo test.
         provideHttpClient(),
         provideHttpClientTesting(),
         {
@@ -43,18 +38,12 @@ describe('app.routes — câblage du guard sur /admin/*', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/dashboard');
 
-    // roleGuard('ADMIN') du bloc renvoie le membre vers homeForRole('USER') : il n'entre pas dans /admin.
+    // roleGuard('ADMIN') rimanda il socio alla sua home: non entra in /admin.
     expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
 });
 
-/**
- * Câblage de la réutilisation de la messagerie sous /admin (37k). Le composant `Messagerie` n'a pas de
- * variante admin : il est réutilisé tel quel, la base de ses navigations internes venant des `data` de
- * la route (`basePath`). Ce test vérifie que la route admin monte bien `Messagerie` avec la bonne base —
- * un `basePath` erroné (ou une réécriture du composant) casserait les liens sans qu'un test unitaire du
- * composant ne le voie, puisqu'il reçoit sa base par injection.
- */
+/** Sotto /admin si riusa il componente Messagerie con un basePath diverso: controllo che la rotta passi quello giusto. */
 describe('app.routes — messagerie admin réutilisée avec basePath (37k)', () => {
   function adminChildren() {
     return routes.find((r) => r.path === 'admin')?.children ?? [];
@@ -76,18 +65,9 @@ describe('app.routes — messagerie admin réutilisée avec basePath (37k)', () 
 });
 
 /**
- * **Le défaut du ticket 51.** L'entrée « Cours disponibles » de la barre latérale pointait sur /catalogue,
- * qui est une **enfant de PublicLayout** : le membre connecté SORTAIT de son espace — barre latérale
- * disparue, nav publique à la place, avec « Se connecter / S'inscrire » alors qu'il est connecté. C'est le
- * premier pas du parcours « je veux réserver ».
- *
- * Le correctif est un **second point de montage** du même composant `Catalogue`, sous `UserLayout` (comme
- * `Messagerie` sous les trois aires). Le chemin doit différer : le bloc PublicLayout est déclaré avant et
- * capte `catalogue` — un doublon du même chemin serait du code mort (contrainte de backtracking annotée
- * dans app.routes.ts).
- *
- * Ce test **monte la vraie route** et regarde l'écran : c'est là que le défaut se voyait. Vérifier la table
- * des routes ne l'aurait pas couvert — le composant est le même dans les deux cas, seule la coquille change.
+ * Il link "Cours disponibles" del socio portava a /catalogue, che è dentro il layout pubblico:
+ * il socio usciva dalla sua area (sparivano la sidebar e compariva "Se connecter").
+ * Ora lo stesso componente è montato anche in /cours-disponibles dentro UserLayout.
  */
 describe('app.routes — le catalogue du membre reste dans sa coquille (51)', () => {
   it('monte Catalogue avec la barre latérale membre, sans les liens de la nav publique', async () => {
@@ -111,24 +91,23 @@ describe('app.routes — le catalogue du membre reste dans sa coquille (51)', ()
 
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/cours-disponibles');
-    // Le catalogue charge ses séances à l'init : on absorbe l'appel, il n'est pas l'objet du test.
+    // Il catalogo carica le séance all'avvio: ignoro la chiamata.
     TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/course/catalogue`).flush([]);
     harness.detectChanges();
 
     expect(TestBed.inject(Router).url).toBe('/cours-disponibles');
 
     const dom = harness.fixture.nativeElement as HTMLElement;
-    // La coquille membre est là…
+    // La sidebar del socio c'è...
     expect(dom.querySelector('.sidebar')).not.toBeNull();
     expect(dom.textContent).toContain('Mes chiens');
-    // …et la page publique n'a pas repris la main.
+    // ...e non si vede la navbar pubblica.
     expect(dom.textContent).not.toContain('Se connecter');
     expect(dom.textContent).not.toContain("S'inscrire");
-    // La page rendue est bien le catalogue.
     expect(dom.textContent).toContain('Cours disponibles');
   });
 
-  /** L'autre moitié : /catalogue reste la page publique, accessible sans compte. */
+  /** /catalogue invece resta pubblico, senza login. */
   it('laisse /catalogue public, hors de toute aire privée', () => {
     const publicChildren = routes.find((r) => r.path === '' && !r.canActivate)?.children ?? [];
     expect(publicChildren.some((r) => r.path === 'catalogue')).toBe(true);

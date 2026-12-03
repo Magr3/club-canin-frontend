@@ -16,7 +16,7 @@
       <a class="link-retry" routerLink="/coach/planning">Retour au planning</a>
     </div>
   } @else if (sheet(); as seance) {
-    <!-- ── En-tête de la séance ── -->
+    <!-- ── Intestazione ── -->
     <div class="session-header">
       <div>
         <span class="sh-badge">{{ seance.courseType.name }}</span>
@@ -76,7 +76,7 @@
               </div>
             }
 
-            <!-- ── Compétences déjà acquises (lecture seule) ── -->
+            <!-- ── Competenze già acquisite ── -->
             <div class="pc-skills">
               <div class="pc-skills-label">Compétences acquises</div>
               @if (p.acquiredSkills.length > 0) {
@@ -90,7 +90,7 @@
               }
             </div>
 
-            <!-- ── Validation d'une compétence (ADR-0005 : pas de commentaire libre) ── -->
+            <!-- ── Validazione di una competenza ── -->
             <div class="pc-validate">
               <div class="pc-skills-label">Valider une compétence</div>
               @if (skillsError()) {

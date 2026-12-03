@@ -92,7 +92,7 @@
   color: var(--text-body);
 }
 
-/* ── Résumé de la semaine ── */
+/* ── Riepilogo settimana ── */
 .stats-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -116,7 +116,7 @@
   margin-top: 4px;
 }
 
-/* ── Prochaine séance ── */
+/* ── Prossima séance ── */
 .next-session {
   background: var(--white);
   border-radius: 0 14px 14px 0;
@@ -186,7 +186,7 @@
   background: var(--green);
 }
 
-/* ── Liste des séances ── */
+/* ── Lista séance ── */
 .card {
   background: var(--white);
   border-radius: 14px;
@@ -277,9 +277,7 @@
   }
 }
 
-/* ===== Badge d'état de séance (mêmes valeurs que la liste des séances admin : même charte) =====
-   Rendu uniquement pour les séances non-OPEN : une séance ANNULÉE se présentait sinon comme une séance
-   normale « 0/4 inscrits », indiscernable d'une séance simplement vide. */
+/* ===== Badge stato séance (solo se non è OPEN, così una séance annullata si riconosce) ===== */
 .badge {
   display: inline-block;
   margin-left: 8px;

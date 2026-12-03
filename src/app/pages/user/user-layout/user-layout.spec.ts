@@ -7,7 +7,7 @@ import { AuthService } from '../../../core/auth.service';
 describe('UserLayout', () => {
   let fixture: ComponentFixture<UserLayout>;
   let logout: ReturnType<typeof vi.fn>;
-  /** Profil renvoyé par le faux AuthService ; modifiable AVANT la création du composant. */
+  /** Profilo restituito dal finto AuthService; si può cambiare prima di creare il componente. */
   let profileValue: { firstName: string; lastName: string } | null;
 
   beforeEach(async () => {
@@ -36,16 +36,7 @@ describe('UserLayout', () => {
 
   beforeEach(() => build());
 
-  /**
-   * Le défaut initial : l'entrée « Cours disponibles » était un `<span class="disabled">` marqué
-   * « Bientôt », alors que la route existait depuis longtemps et que la page était complète. Le chemin le
-   * plus naturel du socio — « je veux réserver, je cherche le catalogue dans le menu » — butait dessus.
-   *
-   * **Ticket 51** : elle pointait alors vers `/catalogue`, enfant de `PublicLayout` — le lien marchait mais
-   * **éjectait de la coquille membre**. Elle vise désormais `/cours-disponibles`, le même composant monté
-   * sous `UserLayout`. Toutes les entrées de la barre restent donc à l'intérieur de l'aire : c'est ce que
-   * cette liste verrouille.
-   */
+  /** "Cours disponibles" è un link attivo verso una rotta dell'area socio (non /catalogue). */
   it('l’entrée « Cours disponibles » est un lien actif, vers une route de l’aire membre', () => {
     const links = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.sidebar-nav a.nav-item'),
@@ -60,7 +51,7 @@ describe('UserLayout', () => {
       '/messagerie',
       '/profil',
     ]);
-    // Aucune entrée ne renvoie vers la vitrine publique.
+    // Nessun link verso le pagine pubbliche.
     expect(hrefs).not.toContain('/catalogue');
   });
 

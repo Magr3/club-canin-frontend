@@ -5,7 +5,7 @@
 <div class="content">
   @if (reservation(); as res) {
 
-    <!-- Bandeau de succès -->
+    <!-- Banner di conferma -->
     <div class="success-banner">
       <div class="success-icon">
         <svg viewBox="0 0 36 36" fill="none">
@@ -16,7 +16,7 @@
       <div class="success-subtitle">Votre place a été réservée avec succès.</div>
     </div>
 
-    <!-- Récapitulatif -->
+    <!-- Riepilogo -->
     <div class="booking-card">
       <div class="booking-card-header">
         <div class="booking-card-title">Récapitulatif</div>
@@ -70,7 +70,7 @@
       }
     </div>
 
-    <!-- Actions -->
+    <!-- Azioni -->
     <div class="actions">
       <a routerLink="/cours-disponibles" class="btn-primary">Réserver un autre cours</a>
       <button type="button" class="btn-ghost" (click)="addToCalendar()">

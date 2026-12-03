@@ -124,7 +124,7 @@
   margin-top: 28px;
 }
 
-/* ===== En-tête profil ===== */
+/* ===== Intestazione profilo ===== */
 .profile-header {
   display: flex;
   align-items: center;
@@ -208,7 +208,7 @@
   margin-top: 4px;
 }
 
-/* ===== Cartes ===== */
+/* ===== Card ===== */
 .card {
   background: var(--white);
   border-radius: 14px;
@@ -240,7 +240,7 @@
   color: #378add;
 }
 
-/* ===== Cartes chien ===== */
+/* ===== Card cane ===== */
 .dog-card {
   display: flex;
   align-items: center;
@@ -301,7 +301,7 @@
   margin-top: 4px;
 }
 
-/* ===== Tableau historique ===== */
+/* ===== Tabella storico ===== */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -337,7 +337,7 @@ tr:last-child td {
   vertical-align: middle;
 }
 
-/* ===== Badges de statut réservation (dérivés) ===== */
+/* ===== Badge stato prenotazione ===== */
 .status-badge {
   display: inline-block;
   padding: 3px 10px;
@@ -358,7 +358,7 @@ tr:last-child td {
   color: #791f1f;
 }
 
-/* ===== Couleurs par type (pastille), reprises de la charte ===== */
+/* ===== Colori per tipo di corso ===== */
 .type-chiot {
   background: #5a8f4e;
 }
@@ -381,7 +381,7 @@ tr:last-child td {
   background: #d4941a;
 }
 
-/* ===== Dialog d'action (suspension / ban / réactivation / suppression, 37d) ===== */
+/* ===== Dialog azioni (sospendi / banna / riattiva / elimina) ===== */
 .modal-overlay {
   position: fixed;
   inset: 0;

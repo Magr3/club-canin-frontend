@@ -3,13 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
-/**
- * Profilo self-service generico (GET/PUT /profile/me, ticket 17), condiviso da tutti i ruoli.
- * A differenza di GET /member/me (che espone `memberStatus`), qui il discriminante è `role`:
- * lo stato amministrativo (coach INACTIVE, membre SUSPENDED) NON è esposto — di proposito, per non
- * decidere caso per caso cosa restituire per ogni ruolo. Il profilo personale resta leggibile e
- * scrivibile indipendentemente dallo stato (la 403 sul PUT riguarda solo il membre SUSPENDED, lato BE).
- */
+/** Profilo per tutti i ruoli (GET/PUT /profile/me). Contiene il ruolo ma non lo stato (sospeso, inattivo). */
 export type ProfileResponse = {
   id: number;
   firstName: string;
@@ -22,7 +16,7 @@ export type ProfileResponse = {
   role: MessagingRole;
 };
 
-/** I soli campi modificabili via PUT /profile/me. email/role/status/password sono ignorati dal server. */
+/** Campi modificabili con PUT /profile/me. */
 export type UpdateProfileRequest = {
   firstName: string;
   lastName: string;
@@ -30,7 +24,7 @@ export type UpdateProfileRequest = {
   photo?: string;
 };
 
-/** Cambio password: la verifica di `currentPassword` è lato server (403 se errata, senza dire quale campo). */
+/** La password attuale la controlla il server (403 se sbagliata). */
 export type ChangePasswordRequest = {
   currentPassword: string;
   newPassword: string;
@@ -41,17 +35,16 @@ export class ProfileService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
 
-  /** Il proprio profilo (scoping lato server dal token). */
   getMe(): Observable<ProfileResponse> {
     return this.http.get<ProfileResponse>(`${this.api}/profile/me`);
   }
 
-  /** Aggiorna il proprio profilo. Risponde 204 senza corpo: chi chiama deve ri-GET per rinfrescare. */
+  /** Risponde 204 senza body: per avere i dati aggiornati bisogna rifare la GET. */
   updateMe(payload: UpdateProfileRequest): Observable<void> {
     return this.http.put<void>(`${this.api}/profile/me`, payload);
   }
 
-  /** Cambio password. 204 successo; 403 se `currentPassword` errata; 401 anonimo. */
+  /** 204 se ok, 403 se la password attuale è sbagliata. */
   changePassword(payload: ChangePasswordRequest): Observable<void> {
     return this.http.post<void>(`${this.api}/profile/me/password`, payload);
   }

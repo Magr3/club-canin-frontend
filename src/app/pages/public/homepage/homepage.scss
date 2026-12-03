@@ -34,7 +34,7 @@
   font-weight: 300;
 }
 .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-/* .btn-dark / .btn-line : bottoni della charte, definiti negli stili globali (styles.scss). */
+/* .btn-dark / .btn-line sono in styles.scss. */
 
 .hero-right { position: relative; height: 100%; min-height: 520px; }
 .hero-card {
@@ -108,7 +108,7 @@
   max-width: 400px;
   margin-left: auto;
 }
-/* Échec ou référentiel vide : dit, jamais rendu comme une grille vide. */
+/* Errore o nessun tipo di corso: mostro un messaggio. */
 .types-state {
   text-align: center;
   padding: clamp(32px, 5vw, 56px) 20px;
@@ -272,9 +272,7 @@
 }
 .quiz-result-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 24px; }
 .quiz-result-tags span { padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-/* La pastille d'âge du résultat. Les couleurs étaient auparavant portées par des `[style.background]`
-   posés dans la table de recommandations du composant : elles reviennent ici avec la table qui disparaît
-   (ticket 51), en reprenant l'ambre déjà utilisé par les étiquettes de la vitrine. */
+/* Badge dell'età nel risultato del quiz. */
 .quiz-tag-age { background: #FAEEDA; color: #9A6B0F; }
 .quiz-result-actions {
   display: flex;
@@ -284,7 +282,7 @@
 }
 .quiz-result-actions .quiz-back { margin-top: 0; }
 
-/* ===== SPLIT SECTION ===== */
+/* ===== SPLIT ===== */
 .split {
   max-width: 1440px;
   margin: 0 auto;
@@ -444,10 +442,10 @@
   z-index: 1;
 }
 .cta p { font-size: 16px; color: rgba(253, 246, 227, 0.85); position: relative; z-index: 1; }
-/* .btn-cream : base nella charte globale (styles.scss) ; ici seul l'empilement au-dessus du cercle ::after. */
+/* .btn-cream è in styles.scss; qui solo lo z-index sopra il cerchio ::after. */
 .cta-inner .btn-cream { position: relative; z-index: 1; }
 
-/* ===== LAYOUT STACK (unica soglia per layout asimmetrici) ===== */
+/* ===== Layout su una colonna ===== */
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;

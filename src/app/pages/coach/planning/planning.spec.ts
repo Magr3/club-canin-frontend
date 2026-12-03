@@ -93,11 +93,7 @@ describe('CoachPlanning', () => {
     expect(text).toContain('Impossible de charger votre planning');
   });
 
-  /**
-   * Le défaut : `courseStatus` arrivait bien dans CoachCourseItem mais aucun template ne le rendait — une
-   * séance ANNULÉE s'affichait comme une séance normale « 0/4 inscrits », indiscernable d'une séance
-   * simplement vide. Le badge n'apparaît que pour les séances non-OPEN : l'état normal n'est pas du bruit.
-   */
+  /** Una séance annullata ha il badge "Annulé". */
   it('une séance ANNULÉE porte un badge « Annulé »', () => {
     fixture.detectChanges();
     flush([course({ courseStatus: 'CANCELLED', confirmedCount: 0, maxParticipants: 4 })]);

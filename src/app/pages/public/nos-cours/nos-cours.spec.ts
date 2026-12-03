@@ -7,7 +7,7 @@ import { environment } from '../../../../environments/environment';
 
 const api = environment.apiUrl;
 
-/** Les types du jeu d'essai : bornes EN MOIS, « Adulte » sans borne haute (ageMax null). */
+/** Tipi dei dati di prova (età in mesi, "Adulte" senza limite). */
 const courseTypes: CourseType[] = [
   {
     id: 1,
@@ -59,10 +59,7 @@ describe('NosCours', () => {
     fixture.detectChanges();
   }
 
-  /**
-   * Le défaut : la page rendait cinq cartes écrites en dur (`const COURSES`) avec la typographie des
-   * données réelles. Elle lit désormais le référentiel public.
-   */
+  /** La pagina mostra i tipi di corso del backend. */
   it('rend les types de cours du backend, pas des cartes écrites en dur', () => {
     loadOk();
 
@@ -71,16 +68,11 @@ describe('NosCours', () => {
     expect(text()).toContain('École du chiot');
     expect(text()).toContain('Sociabilisation et premiers apprentissages par le jeu.');
     expect(text()).toContain('Adulte');
-    // Les cinq titres inventés ont disparu avec les cartes en dur.
     expect(text()).not.toContain('Les premiers pas vers le monde');
     expect(text()).not.toContain('Rappel, marche, obéissance');
   });
 
-  /**
-   * Durée, capacité et horaires sont des attributs de la SÉANCE (`startTime`/`endTime`,
-   * `maxParticipants`), pas du type : la page les affichait comme des propriétés du cours, sans qu'aucune
-   * ne vienne — ni ne puisse venir — du backend.
-   */
+  /** Durata, posti e orari dipendono dalla séance, non dal tipo: qui non ci sono. */
   it("n'affiche aucune durée, capacité ou horaire : ce sont des attributs de la séance", () => {
     loadOk();
 
@@ -90,11 +82,10 @@ describe('NosCours', () => {
     expect(text()).not.toMatch(/Samedi \d{1,2}h/);
     expect(text()).not.toContain('Durée');
     expect(text()).not.toContain('Groupe');
-    // Le renvoi vers la surface qui les connaît, séance par séance.
     expect(html().querySelector('.course-link')?.getAttribute('href')).toBe('/catalogue');
   });
 
-  /** Troisième surface à utiliser `ageLabel` : les bornes sont en MOIS, `ageMax` nullable. */
+  /** Età in mesi con ageLabel, mai "null" o "ans". */
   it('rend les tranches d’âge en MOIS via ageLabel, sans jamais « null » ni « ans »', () => {
     loadOk();
 
@@ -106,10 +97,7 @@ describe('NosCours', () => {
     expect(text()).not.toContain(' ans');
   });
 
-  /**
-   * B1 : la FAQ annonçait « L'annulation est gratuite jusqu'à 48h avant le cours. Au-delà, le cours est
-   * comptabilisé. » — `BookingPolicy` ne connaît aucun seuil et `cancel()` ne regarde pas la date.
-   */
+  /** La FAQ non parla di un limite di 48h per annullare: il backend non lo prevede. */
   it("n'annonce aucun délai d'annulation : le domaine n'en connaît aucun", () => {
     loadOk();
 
@@ -119,7 +107,6 @@ describe('NosCours', () => {
     expect(annulation?.a).toContain('ni délai ni frais');
   });
 
-  /** Aucune promesse que l'application ne tient : ni certificat vétérinaire, ni report de séance. */
   it('ne promet ni certificat vétérinaire ni report de séance', () => {
     loadOk();
 
@@ -128,10 +115,7 @@ describe('NosCours', () => {
     expect(text()).not.toContain('reporté');
   });
 
-  /**
-   * Une erreur avalée laisserait une page vide qui se lit comme « le club ne propose aucun cours » :
-   * c'est le défaut A1bis, sur la vitrine.
-   */
+  /** Se la chiamata fallisce si vede un errore con "riprova". */
   it('une erreur de chargement est dite, pas avalée, et se rejoue', () => {
     fixture.detectChanges();
     httpMock

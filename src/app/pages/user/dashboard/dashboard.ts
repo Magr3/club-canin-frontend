@@ -8,11 +8,8 @@ import { avatarClassOf, formatConversationWhen, initialsOf } from '../../../core
 import { formatAge, isPuppy } from '../../../core/dog-age';
 
 /**
- * Tableau de bord du propriétaire : destination post-connexion de l'espace réservé. En un coup d'œil,
- * les « prochaines réservations » (futures, confirmées, via ReservationService.getUpcoming()),
- * « mes chiens » (DogService.getMyDogs(), ticket 03) et un CTA vers le catalogue.
- *
- * Les deux sections se chargent indépendamment : l'échec de l'une n'efface pas l'autre.
+ * Dashboard del socio (pagina dopo il login): prossime prenotazioni, i suoi cani, messaggi e link al catalogo.
+ * Le sezioni si caricano separatamente: se una fallisce le altre si vedono lo stesso.
  */
 @Component({
   selector: 'app-dashboard',
@@ -35,8 +32,7 @@ export class Dashboard {
   readonly dogsError = signal(false);
   readonly hasDogs = computed(() => this.dogs().length > 0);
 
-  // Card « Mes messages » : réutilise GET /thread (aucun endpoint dédié). On n'affiche que les
-  // premières conversations, un lien mène à la messagerie complète.
+  // Card "Mes messages": usa GET /thread e mostra solo le prime conversazioni.
   readonly threads = signal<ThreadSummary[]>([]);
   readonly threadsLoading = signal(true);
   readonly threadsError = signal(false);
@@ -94,7 +90,7 @@ export class Dashboard {
     });
   }
 
-  // ── Helpers d'affichage (langage visuel repris de Maquette/user/dashboard.html) ──
+  // ── Helper ──
 
   dayNumber(course: Course): string {
     return formatDayNumber(course.date);
@@ -104,7 +100,7 @@ export class Dashboard {
     return formatMonthShort(course.date);
   }
 
-  /** Sous-titre d'une réservation : jour · horaire · coach · chien. */
+  /** Sottotitolo: giorno · orario · coach · cane. */
   subLine(reservation: Reservation): string {
     const course = reservation.course;
     const day = formatWeekday(course.date);
@@ -124,7 +120,7 @@ export class Dashboard {
     return formatAge(dog.ageInMonths);
   }
 
-  // ── Helpers « Mes messages » ──
+  // ── Helper messaggi ──
 
   threadInitials(thread: ThreadSummary): string {
     return initialsOf(thread.interlocutor.displayName);
@@ -134,7 +130,7 @@ export class Dashboard {
     return avatarClassOf(thread.interlocutor.role);
   }
 
-  /** Sous-titre : émetteur du dernier message + horodatage (« Vous · 14h30 » / « 22 juil. »). */
+  /** Sottotitolo: chi ha scritto l'ultimo messaggio + quando ("Vous · 14h30"). */
   threadSubLine(thread: ThreadSummary): string {
     const who = thread.lastMessageFromMe ? 'Vous' : thread.interlocutor.displayName;
     return `${who} · ${formatConversationWhen(thread.lastMessageAt)}`;

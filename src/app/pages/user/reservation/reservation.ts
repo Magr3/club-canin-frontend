@@ -10,10 +10,8 @@ import { formatDate, formatTime } from '../../../core/course-format';
 import { apiErrorMessage } from '../../../core/api-error';
 
 /**
- * Page de réservation d'une séance (arrivée depuis le catalogue avec l'id de la séance).
- * Le propriétaire choisit un de SES chiens et confirme. Les 8 règles métier sont validées par le
- * backend : en cas de rejet on affiche le message exact renvoyé (champ `message`), source de vérité.
- * Langage visuel repris de Maquette/user/reservation.html.
+ * Pagina di prenotazione: il socio sceglie uno dei suoi cani e conferma.
+ * Le 8 regole sono nel backend: se la prenotazione è rifiutata mostro il suo messaggio.
  */
 @Component({
   selector: 'app-reservation',
@@ -28,8 +26,7 @@ export class Reservation {
   private readonly dogService = inject(DogService);
   private readonly reservationService = inject(ReservationService);
 
-  // Public : le template le relit pour construire le `returnUrl` du lien « Ajouter un chien » (51) —
-  // sans lui, créer son premier chien depuis ici faisait perdre la séance qu'on était en train de réserver.
+  // Pubblico perché il template lo usa per il returnUrl di "Ajouter un chien".
   readonly courseId = Number(this.route.snapshot.paramMap.get('id'));
 
   readonly item = signal<CatalogueItem | null>(null);
@@ -39,7 +36,7 @@ export class Reservation {
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly submitting = signal(false);
-  /** Message de rejet renvoyé par le backend (un des 8 cas), affiché tel quel. */
+  /** Messaggio di rifiuto del backend. */
   readonly bookingError = signal<string | null>(null);
 
   readonly canSubmit = computed(
@@ -91,8 +88,8 @@ export class Reservation {
     this.reservationService.create(this.courseId, dogId).subscribe({
       next: (reservation) => {
         const dog = this.dogs().find((d) => d.id === dogId) ?? null;
-        // On transmet à la confirmation la réservation créée + la séance (coach, type) + le chien
-        // complet (race, âge) : la réponse du POST ne contient qu'un chien allégé { id, name }.
+        // Passo alla pagina di conferma la prenotazione, la séance e il cane completo
+        // (la risposta del POST contiene solo id e nome del cane).
         this.router.navigate(['/confirmation'], {
           state: { reservation, item: this.item(), dog },
         });
@@ -106,7 +103,7 @@ export class Reservation {
     });
   }
 
-  // ── Helpers d'affichage ──
+  // ── Helper ──
 
   readonly formatTime = formatTime;
   readonly formatDate = formatDate;
@@ -134,9 +131,8 @@ export class Reservation {
   }
 
   /**
-   * Indice d'éligibilité par l'âge (donnée disponible : ageMin/ageMax du type de cours).
-   * Purement informatif : tous les chiens restent sélectionnables, car la validation complète
-   * (âge, compétences, statut…) et le message exact appartiennent au backend.
+   * Indica se l'età del cane va bene per il corso. Solo informativo:
+   * tutti i cani si possono scegliere, il controllo vero lo fa il backend.
    */
   isAgeEligible(dog: Dog): boolean {
     const type = this.item()?.courseType;

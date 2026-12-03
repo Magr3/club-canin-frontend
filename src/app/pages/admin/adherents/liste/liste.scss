@@ -57,7 +57,7 @@
   text-decoration: underline;
 }
 
-/* ===== Toolbar (recherche + filtres) ===== */
+/* ===== Toolbar (ricerca + filtri) ===== */
 .toolbar {
   display: flex;
   align-items: center;
@@ -103,7 +103,7 @@
   margin-left: auto;
 }
 
-/* ===== Tableau ===== */
+/* ===== Tabella ===== */
 .table-card {
   background: var(--white);
   border-radius: 14px;
@@ -145,7 +145,7 @@ tbody tr:hover {
   color: var(--anthracite);
 }
 
-/* ===== Cellule adhérent (avatar + nom + email) ===== */
+/* ===== Cella socio (avatar + nome + email) ===== */
 .user-cell {
   display: flex;
   align-items: center;
@@ -190,7 +190,7 @@ tbody tr:hover {
   color: var(--text-muted, #9a9890);
 }
 
-/* ===== Badges de statut (enum réel : Actif / Suspendu / Banni) ===== */
+/* ===== Badge di stato ===== */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -211,7 +211,7 @@ tbody tr:hover {
   color: #791f1f;
 }
 
-/* ===== Actions ===== */
+/* ===== Azioni ===== */
 .actions-cell {
   display: flex;
   gap: 6px;

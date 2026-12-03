@@ -55,7 +55,7 @@
   }
 }
 
-/* ── Bandeau de succès ── */
+/* ── Banner di conferma ── */
 .success-banner {
   background: var(--white);
   border: 1px solid var(--border);
@@ -90,7 +90,7 @@
   color: var(--text-body);
 }
 
-/* ── Récapitulatif ── */
+/* ── Riepilogo ── */
 .booking-card {
   background: var(--white);
   border: 1px solid var(--border);
@@ -213,7 +213,7 @@
   color: var(--text-muted);
 }
 
-/* ── Actions ── */
+/* ── Azioni ── */
 .actions {
   display: flex;
   flex-direction: column;
@@ -267,7 +267,7 @@
   height: 16px;
 }
 
-/* Accessibilité — focus visible */
+/* Accessibilità: focus visibile */
 a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--amber);

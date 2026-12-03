@@ -119,7 +119,7 @@
   <div class="modal-overlay" (click)="closeAction()">
     <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
       @if (actionResult(); as result) {
-        <!-- Consuntivo réel (ticket 31) : le nombre RENVOYÉ par le PUT, pas la pré-estimation. -->
+        <!-- Numero restituito dal server, non la stima fatta prima. -->
         @switch (kind) {
           @case ('suspend') { <h2 class="modal-title">Adhérent suspendu</h2> }
           @case ('ban') { <h2 class="modal-title">Adhérent banni</h2> }
@@ -145,7 +145,7 @@
           <button type="button" class="btn-outline" (click)="closeAction()">Fermer</button>
         </div>
       } @else {
-        <!-- Pré-confirmation, distincte par action : les conséquences ne sont PAS symétriques. -->
+        <!-- Messaggio di conferma diverso per ogni azione. -->
         @switch (kind) {
           @case ('suspend') {
             <h2 class="modal-title">Suspendre l'adhérent ?</h2>

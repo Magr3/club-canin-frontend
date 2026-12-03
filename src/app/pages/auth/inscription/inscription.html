@@ -36,7 +36,6 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <!-- Prénom -->
         <div class="field">
           <label for="firstName"><span class="required-dot"></span> Prénom</label>
           <div class="input-wrap">
@@ -53,7 +52,6 @@
           }
         </div>
 
-        <!-- Nom -->
         <div class="field">
           <label for="lastName"><span class="required-dot"></span> Nom</label>
           <div class="input-wrap">
@@ -70,7 +68,6 @@
           }
         </div>
 
-        <!-- Email -->
         <div class="field">
           <label for="email"><span class="required-dot"></span> Email</label>
           <div class="input-wrap">
@@ -87,7 +84,6 @@
           }
         </div>
 
-        <!-- Téléphone -->
         <div class="field">
           <label for="phoneNumber">Téléphone <span class="optional">(optionnel)</span></label>
           <div class="input-wrap">
@@ -100,7 +96,6 @@
           }
         </div>
 
-        <!-- Mot de passe -->
         <div class="field">
           <label for="password"><span class="required-dot"></span> Mot de passe</label>
           <div class="input-wrap">
@@ -131,7 +126,6 @@
           }
         </div>
 
-        <!-- Confirmer -->
         <div class="field">
           <label for="passwordConfirm"><span class="required-dot"></span> Confirmer le mot de passe</label>
           <div class="input-wrap">
@@ -152,10 +146,7 @@
           }
         </div>
 
-        <!-- La case CGU exigeait l'acceptation de deux documents inexistants (href="#") : voir le
-             commentaire du contrôle retiré dans inscription.ts. -->
-
-        <button type="submit" class="btn-submit" [disabled]="submitting()">
+<button type="submit" class="btn-submit" [disabled]="submitting()">
           @if (submitting()) { <span class="spinner"></span> }
           {{ submitting() ? 'Création en cours…' : 'Créer mon compte' }}
         </button>
@@ -167,7 +158,7 @@
       </form>
     </div>
 
-    <!-- Colonna destra: benefici -->
+    <!-- Colonna destra: vantaggi -->
     <div class="benefits-panel">
       <div class="benefits-logo">
         <span class="circle">
@@ -183,15 +174,7 @@
       <h2>Rejoignez le Club Canin</h2>
       <p class="tagline">Votre espace pour organiser la vie de votre compagnon et ne rien manquer de ses activités.</p>
 
-      <!-- Ticket 51 : trois de ces quatre promesses n'avaient AUCUNE surface derrière elles.
-           « Recevez des rappels automatiques » et « Gérez vos documents facilement » : le domaine ne
-           connaît ni notification ni document — inventées de toutes pièces.
-           « Suivez la progression de votre chien » est la pire des trois parce qu'elle SONNE vraie : les
-           AcquiredSkill existent, le moniteur les valide (20) et l'admin les voit dans la fiche chien
-           (37j) — mais **aucune surface membre ne les expose**. Une promesse qui correspond presque à
-           quelque chose n'est pas soupçonnable par qui la lit. C'est une lacune de domaine, portée aux
-           axes : le jour où le propriétaire verra les compétences de son chien, la ligne revient ici.
-           Les quatre restantes se démontrent chacune dans l'aire membre. -->
+      <!-- Solo funzionalità che esistono davvero (niente notifiche, documenti o progressi del cane). -->
       <ul class="benefits-list">
         <li><span class="check-circle"><svg viewBox="0 0 13 13" fill="none"><path d="M2.5 7l2.5 2.5 5.5-5.5" stroke="#27500A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Réservez vos cours en ligne</li>
         <li><span class="check-circle"><svg viewBox="0 0 13 13" fill="none"><path d="M2.5 7l2.5 2.5 5.5-5.5" stroke="#27500A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Gérez les fiches de vos chiens</li>

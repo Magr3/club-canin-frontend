@@ -4,11 +4,8 @@ import { MemberProfile, MemberService } from '../../../core/member.service';
 import { AuthService } from '../../../core/auth.service';
 
 /**
- * Pagina profilo del membre (M1) : lettura dei propri dati e modifica di quelli consentiti
- * (firstName/lastName/phoneNumber/photo). L'email è in sola lettura (il BE la ignora comunque).
- *
- * Stato SUSPENDED : bandeau esplicativo in cima + form in sola lettura. Le letture restano attive.
- * Il disabled è cortesia UX — la garanzia resta lato server (12a risponde 403). Cfr. «Principio FE/BE».
+ * Profilo del socio: lettura e modifica di nome, cognome, telefono e foto. L'email non si cambia.
+ * Se è SUSPENDED: banner in alto e form in sola lettura (il controllo vero è nel backend, che risponde 403).
  */
 @Component({
   selector: 'app-profil',
@@ -53,7 +50,7 @@ export class Profil {
           phoneNumber: profile.phoneNumber ?? '',
           photo: profile.photo ?? '',
         });
-        // Un compte suspendu peut lire mais pas écrire : form en lecture seule (cortesia UX).
+        // Socio sospeso: form in sola lettura.
         if (profile.memberStatus === 'SUSPENDED') {
           this.form.disable();
         } else {
@@ -69,7 +66,7 @@ export class Profil {
   }
 
   submit(): void {
-    // Garde-fou : un suspendu ne soumet pas (le form est déjà disabled, mais la garantie reste ici).
+    // Il form è già disabilitato, ma controllo anche qui.
     if (this.suspended()) {
       return;
     }
@@ -91,16 +88,11 @@ export class Profil {
       })
       .subscribe({
         next: () => {
-          // Le PUT renvoie 204 sans corps : on ré-exécute GET /member/me pour rafraîchir l'affichage.
+          // Il PUT risponde 204 senza body: ricarico con GET /member/me.
           this.submitting.set(false);
           this.saved.set(true);
           this.loadProfile();
-          // Le PUT ne renvoie rien : la page se recharge (ci-dessus) — mais la sidebar lit le profil
-          // mis en cache par AuthService (49/A10), qui n'était PAS invalidé : le nom d'avant survivait
-          // sur tout écran authentifié jusqu'au prochain rechargement complet. On re-lit la source
-          // (le serveur) plutôt que de recopier à la main les champs dans le cache : deux copies
-          // synchronisées à la main sont une divergence en attente (ticket 10). Un PUT en échec ne
-          // touche à rien (ticket 50).
+          // Ricarico anche il profilo in AuthService, se no la sidebar mostra il nome vecchio.
           this.auth.loadProfile().subscribe({ error: () => undefined });
         },
         error: () => {
@@ -110,7 +102,7 @@ export class Profil {
       });
   }
 
-  /** Initiales pour l'avatar (ex. « Marie Curie » → « MC »). */
+  /** Iniziali: "Marie Curie" → "MC". */
   initials(): string {
     const p = this.profile();
     if (!p) {
@@ -119,7 +111,7 @@ export class Profil {
     return `${p.firstName.charAt(0)}${p.lastName.charAt(0)}`.toUpperCase();
   }
 
-  /** Date d'inscription lisible : "2026-07-28" → "28 juillet 2026" (charte : dates en français). */
+  /** "2026-07-28" → "28 juillet 2026" */
   memberSince(): string {
     const iso = this.profile()?.registrationDate;
     if (!iso) {

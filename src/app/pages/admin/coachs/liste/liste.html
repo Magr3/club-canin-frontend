@@ -75,11 +75,10 @@
                 <td>{{ coach.phoneNumber || '—' }}</td>
                 <td><span class="badge" [class]="statusClass(coach)">{{ statusLabel(coach) }}</span></td>
                 <td>
-                  <!-- Désactivation (Retirer) et suppression ont une issue conditionnelle : 409 si le coach a
-                       des séances à venir (désactivation) ou une séance en base (suppression). Cette donnée —
-                       le planning — n'est visible que sur la fiche : elles s'y décident, pas ici, sinon l'admin
-                       agit à l'aveugle et ne comprend le refus qu'après coup. La liste n'ouvre que la
-                       consultation et l'édition anagrafica. -->
+                  <!--
+                    Disattivazione ed eliminazione si fanno dalla scheda, dove si vede il planning
+                    (con séance future il server risponde 409).
+                  -->
                   <div class="actions-cell">
                     <a class="action-btn" [routerLink]="['/admin/coachs', coach.id]" title="Voir">
                       Voir

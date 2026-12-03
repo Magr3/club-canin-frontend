@@ -44,7 +44,7 @@
   text-decoration: underline;
 }
 
-/* ===== Toolbar (recherche + filtres) ===== */
+/* ===== Toolbar (ricerca + filtri) ===== */
 .toolbar {
   display: flex;
   align-items: center;
@@ -91,7 +91,7 @@
   margin-left: auto;
 }
 
-/* ===== Tableau ===== */
+/* ===== Tabella ===== */
 .table-card {
   background: var(--white);
   border-radius: 14px;
@@ -124,7 +124,7 @@ tbody tr:hover {
   background: var(--cream);
 }
 
-/* ===== Cellule chien (avatar + nom + race) ===== */
+/* ===== Cella cane (avatar + nome + razza) ===== */
 .dog-cell {
   display: flex;
   align-items: center;
@@ -157,7 +157,7 @@ tbody tr:hover {
   color: var(--text-muted, #9a9890);
 }
 
-/* ===== Badges de catégorie (dérivés de l'âge, maquette 11) ===== */
+/* ===== Badge categoria (dall'età) ===== */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -178,7 +178,7 @@ tbody tr:hover {
   color: #534ab7;
 }
 
-/* ===== Propriétaire ===== */
+/* ===== Proprietario ===== */
 .owner-link {
   color: #378add;
   font-weight: 500;
@@ -189,7 +189,7 @@ tbody tr:hover {
   }
 }
 
-/* ===== Notes médicales ===== */
+/* ===== Note mediche ===== */
 .medical-note {
   font-size: 12px;
   color: var(--text-muted, #9a9890);
@@ -199,7 +199,7 @@ tbody tr:hover {
   text-overflow: ellipsis;
 }
 
-/* ===== Actions ===== */
+/* ===== Azioni ===== */
 .actions-cell {
   display: flex;
   gap: 6px;

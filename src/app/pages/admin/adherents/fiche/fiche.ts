@@ -18,7 +18,7 @@ import { apiErrorMessage } from '../../../../core/api-error';
 import { formatAge, ageStage, monthsSince } from '../../../../core/dog-age';
 import { formatTime, formatWeekdayShort, variantOf } from '../../../../core/course-format';
 
-/** Une ligne d'historique : la réservation + son statut d'affichage dérivé (jamais un champ du backend). */
+/** Riga dello storico: la prenotazione + uno stato calcolato per la visualizzazione. */
 type HistoryRow = {
   reservation: AdminReservationItem;
   statusLabel: string;
@@ -26,24 +26,14 @@ type HistoryRow = {
 };
 
 /**
- * Les quatre actions de gestion depuis la fiche (37d). Séparées à dessein : `suspend`/`ban`/`reactivate`
- * ne sont **pas** symétriques (un BANNED ne se connecte plus, un SUSPENDED oui mais en lecture seule), un
- * select à deux valeurs le masquerait. `delete` est physique (409 si FK).
+ * Le quattro azioni sulla scheda. Sono separate perché non sono simmetriche
+ * (un BANNED non può fare login, un SUSPENDED sì ma in sola lettura). delete è una DELETE vera (409 se ci sono FK).
  */
 type ActionKind = 'suspend' | 'ban' | 'reactivate' | 'delete';
 
 /**
- * Fiche détail d'un adhérent pour l'admin (maquette 08_adherent_fiche_detail), en lecture seule (37c).
- * Coordonnées de GET /member/{id}, section «Chiens» de GET /dog/list filtré par propriétaire (ticket 33),
- * «Historique des réservations» de GET /reservation/list?memberId (ticket 35). Les statistiques (chiens,
- * cours suivis, à venir, ancienneté) sont DÉRIVÉES des données chargées.
- *
- * Le membre est la ressource primaire : son 404 rend un message. Les sous-sections (chiens, historique)
- * sont tolérantes (un échec → section vide) pour ne pas vider toute la page. Sola lettura : «Modifier»,
- * «Supprimer», «Envoyer un message» lient vers 37d / 37k.
- *
- * Statut d'historique : `CANCELLED` → «Annulée» ; `CONFIRMED` + `course.date < aujourd'hui` → «Terminée»
- * (dérivée, ce n'est pas un état du domaine) ; `CONFIRMED` + date à venir → «À venir».
+ * Scheda di un socio per l'admin: dati da GET /member/{id}, cani da GET /dog/list (filtrati qui),
+ * prenotazioni da GET /reservation/list?memberId. Le statistiche sono calcolate da questi dati.
  */
 @Component({
   selector: 'app-admin-adherents-fiche',
@@ -64,24 +54,22 @@ export class AdminAdherentsFiche {
   readonly dogs = signal<AdminDogItem[]>([]);
   readonly reservations = signal<AdminReservationItem[]>([]);
   readonly loading = signal(true);
-  /** Message d'erreur du chargement du membre (404 introuvable) ; null si ok. */
+  /** Errore di caricamento (404); null se ok. */
   readonly loadError = signal<string | null>(null);
 
-  // ── État du flux d'action (suspension / ban / réactivation / suppression) ──
-  /** Action ciblée par le dialog ouvert, ou `null` (dialog fermé). */
+  // ── Dialog delle azioni ──
+  // Azione del dialog aperto, o null se è chiuso.
   readonly actionTarget = signal<ActionKind | null>(null);
-  /** Requête en vol : verrouille les boutons du dialog. */
+  /** Richiesta in corso: blocca i bottoni. */
   readonly submitting = signal(false);
   /**
-   * Consuntivo **réel** renvoyé par le PUT (ticket 31) après une sanction : `cancelledReservations` est le
-   * nombre effectif de réservations annulées, à distinguer de la pré-estimation affichée avant confirmation
-   * (elles peuvent diverger si un socio réserve entre-temps). `null` avant confirmation.
+   * Risultato del PUT dopo una sanzione: il numero vero di prenotazioni annullate
+   * (può essere diverso dalla stima mostrata prima se qualcuno ha prenotato nel frattempo).
    */
   readonly actionResult = signal<MemberUpdateResult | null>(null);
-  /** Message d'échec de l'action (409 FK sur suppression, ou erreur générique). */
   readonly actionError = signal<string | null>(null);
 
-  /** Actions proposées selon l'état courant (jamais un select simmetrico : chaque transition est distincte). */
+  /** Azioni disponibili in base allo stato attuale. */
   readonly canSuspend = computed(() => this.member()?.memberStatus === 'ACTIVE');
   readonly canBan = computed(() => {
     const s = this.member()?.memberStatus;
@@ -94,7 +82,7 @@ export class AdminAdherentsFiche {
 
   private readonly today = new Date().toLocaleDateString('en-CA');
 
-  /** Historique trié le plus récent d'abord, avec le statut d'affichage dérivé. */
+  /** Storico, dal più recente. */
   readonly history = computed<HistoryRow[]>(() =>
     [...this.reservations()]
       .sort((a, b) => `${b.course.date}${b.course.startTime}`.localeCompare(`${a.course.date}${a.course.startTime}`))
@@ -105,7 +93,7 @@ export class AdminAdherentsFiche {
       })),
   );
 
-  // ── Statistiques dérivées (stats-row de la maquette) ──
+  // ── Statistiche ──
   readonly chiensCount = computed(() => this.dogs().length);
   readonly coursSuivis = computed(
     () =>
@@ -119,7 +107,7 @@ export class AdminAdherentsFiche {
         (r) => r.reservationStatus === 'CONFIRMED' && r.course.date >= this.today,
       ).length,
   );
-  /** Ancienneté en mois depuis la date d'inscription (0 si inconnue) — même arithmétique que l'âge chien. */
+  /** Anzianità in mesi dalla data di iscrizione. */
   readonly ancienneteMois = computed(() => monthsSince(this.member()?.registrationDate) ?? 0);
 
   constructor() {
@@ -131,10 +119,8 @@ export class AdminAdherentsFiche {
     this.loadError.set(null);
     forkJoin({
       member: this.memberService.getAdminDetail(this.memberId),
-      // Sous-sections tolérantes : un échec ne doit pas masquer les coordonnées.
-      // ⚠️ DÉFAUT DÉCLARÉ (précédent ticket 10) : on télécharge TOUT le registre chiens du club pour n'en
-      // afficher qu'un sous-ensemble (filtre par owner ci-dessous, côté client). Le navigateur d'un admin
-      // a donc tout le registre en mémoire pour une seule fiche. Correctif : `/dog/list?ownerId=`. §7.
+      // Se una sotto-sezione fallisce mostro comunque i dati del socio.
+      // TODO: scarico tutti i cani del club per tenere solo quelli del socio; meglio un /dog/list?ownerId= nel backend.
       dogs: this.dogService.getAdminList().pipe(catchError(() => of<AdminDogItem[]>([]))),
       reservations: this.reservationService
         .getAdminList({ memberId: this.memberId })
@@ -142,7 +128,6 @@ export class AdminAdherentsFiche {
     }).subscribe({
       next: ({ member, dogs, reservations }) => {
         this.member.set(member);
-        // GET /dog/list renvoie tous les chiens : on garde ceux de ce propriétaire.
         this.dogs.set(dogs.filter((d) => d.owner.id === this.memberId));
         this.reservations.set(reservations);
         this.loading.set(false);
@@ -158,7 +143,7 @@ export class AdminAdherentsFiche {
     });
   }
 
-  // ── Helpers membre ──
+  // ── Helper socio ──
 
   fullName(): string {
     const m = this.member();
@@ -181,26 +166,22 @@ export class AdminAdherentsFiche {
   }
 
   /**
-   * Query params pour ouvrir la messagerie admin **en composition** vers ce membre (37l) : sans eux le
-   * lien tombait sur une messagerie vide et l'admin devait repêcher le destinataire dans la rubrique.
-   * `compose` est l'id de la fiche : c'est bien le `recipientId` qu'attend `POST /messages` — le même
-   * identifiant que le `Contact.id` de la rubrique. `name` n'est que l'étiquette affichée.
+   * Query params per aprire la messaggistica admin già pronta a scrivere a questo socio.
+   * compose = id del socio (è il recipientId di POST /messages), name = nome da mostrare.
    */
   messageQuery(): Record<string, string> {
     const m = this.member();
     return m ? { compose: String(m.id), name: this.fullName() } : {};
   }
 
-  // ── Flux d'action (suspension / ban / réactivation / suppression) ──
+  // ── Azioni (sospendi / banna / riattiva / elimina) ──
 
-  /** Ouvre le dialog de confirmation pour l'action donnée (reset du résultat/erreur précédents). */
   openAction(kind: ActionKind): void {
     this.actionResult.set(null);
     this.actionError.set(null);
     this.actionTarget.set(kind);
   }
 
-  /** Libellé du bouton de confirmation, selon l'action ciblée. */
   confirmLabel(): string {
     switch (this.actionTarget()) {
       case 'suspend':
@@ -216,7 +197,6 @@ export class AdminAdherentsFiche {
     }
   }
 
-  /** Ferme le dialog (renonciation avant confirmation, ou après avoir lu le riscontro/erreur). */
   closeAction(): void {
     this.actionTarget.set(null);
     this.actionResult.set(null);
@@ -224,11 +204,8 @@ export class AdminAdherentsFiche {
   }
 
   /**
-   * Confirme l'action ciblée. Pour une sanction (suspend/ban) ou une réactivation : `PUT /member/{id}`
-   * avec le `memberStatus` voulu, l'anagrafica renvoyée inchangée. En 200 on affiche le **consuntivo réel**
-   * (`cancelledReservations`, pas la pré-estimation) et on met à jour le badge en place, sans quitter la
-   * fiche. Pour la suppression : `DELETE /member/{id}` → retour à la liste en 204, message **du serveur**
-   * en 409 (FK → la voie propre est le ban).
+   * Sospendi/banna/riattiva: PUT /member/{id} con il nuovo stato; mostro il numero di prenotazioni annullate
+   * e aggiorno il badge senza lasciare la pagina. Elimina: DELETE /member/{id} e torno alla lista.
    */
   confirmAction(): void {
     const kind = this.actionTarget();
@@ -246,10 +223,8 @@ export class AdminAdherentsFiche {
           this.submitting.set(false);
           this.actionError.set(
             err.status === 409
-              ? // Le serveur nomme la table bloquante parmi 14 contraintes ; le texte figé ici en
-                // devinait une seule et mentait dès que la cause était autre — un adhérent SANS chien
-                // mais avec des messages (fk_message_sender) ou une conversation (fk_thread_user_*)
-                // lisait « a des chiens ou des réservations ». On affiche ce que le serveur dit.
+              ? // Mostro il messaggio del server: la causa del 409 può essere
+                // diversa (messaggi, conversazioni, cani...), un testo fisso sarebbe spesso sbagliato.
                 `${apiErrorMessage(err.error) ?? "Suppression impossible : cet adhérent est référencé par d'autres données."} Bannissez-le plutôt pour conserver son historique.`
               : 'La suppression a échoué. Veuillez réessayer.',
           );
@@ -272,7 +247,7 @@ export class AdminAdherentsFiche {
         next: (result) => {
           this.submitting.set(false);
           this.actionResult.set(result);
-          // Le badge passe au nouvel état ; les actions proposées se recalculent (computed).
+          // Aggiorno lo stato: le azioni disponibili si ricalcolano (computed).
           this.member.update((cur) =>
             cur ? { ...cur, memberStatus: result.memberStatus } : cur,
           );
@@ -284,7 +259,7 @@ export class AdminAdherentsFiche {
       });
   }
 
-  /** "2026-01-15" → "15 janvier 2026" (format long de la maquette). */
+  /** "2026-01-15" → "15 janvier 2026" */
   inscription(): string {
     const m = this.member();
     if (!m) return '';
@@ -295,7 +270,7 @@ export class AdminAdherentsFiche {
     });
   }
 
-  // ── Helpers chien ──
+  // ── Helper cane ──
 
   dogInitial(dog: AdminDogItem): string {
     return dog.name.charAt(0).toUpperCase();
@@ -317,7 +292,7 @@ export class AdminAdherentsFiche {
     return sex === 'FEMALE' ? 'Femelle' : 'Mâle';
   }
 
-  // ── Helpers historique ──
+  // ── Helper storico ──
 
   rowDate(reservation: AdminReservationItem): string {
     return `${formatWeekdayShort(reservation.course.date)} ${formatTime(reservation.course.startTime)}`;

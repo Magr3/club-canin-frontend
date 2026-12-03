@@ -124,7 +124,7 @@
   margin-top: 28px;
 }
 
-/* ===== Bandeau d'anticipation du 409 (séances à venir) ===== */
+/* ===== Avviso séance future (evita il 409) ===== */
 .notice {
   background: var(--amber-light);
   border: 1px solid var(--amber, #d4941a);
@@ -140,7 +140,7 @@
   }
 }
 
-/* ===== En-tête profil ===== */
+/* ===== Intestazione ===== */
 .profile-header {
   display: flex;
   align-items: center;
@@ -195,7 +195,7 @@
   color: var(--text-muted, #9a9890);
 }
 
-/* ===== Cartes ===== */
+/* ===== Card ===== */
 .card {
   background: var(--white);
   border-radius: 14px;
@@ -227,7 +227,7 @@
   color: #378add;
 }
 
-/* ===== Tableau planning ===== */
+/* ===== Tabella planning ===== */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -263,7 +263,7 @@ tr:last-child td {
   vertical-align: middle;
 }
 
-/* ===== Occupation (mêmes seuils que occupancyClass) ===== */
+/* ===== Occupazione (stesse soglie di occupancyClass) ===== */
 .occ {
   font-size: 13px;
 }
@@ -278,7 +278,7 @@ tr:last-child td {
   font-weight: 600;
 }
 
-/* ===== Couleurs par type (pastille), reprises de la charte ===== */
+/* ===== Colori per tipo di corso ===== */
 .type-chiot {
   background: #5a8f4e;
 }
@@ -301,7 +301,7 @@ tr:last-child td {
   background: #d4941a;
 }
 
-/* ===== Dialog d'action (désactivation / réactivation / suppression, 37e) ===== */
+/* ===== Dialog azioni (disattiva / riattiva / elimina) ===== */
 .modal-overlay {
   position: fixed;
   inset: 0;
